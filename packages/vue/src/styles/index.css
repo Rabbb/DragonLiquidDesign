@@ -239,6 +239,51 @@
   box-sizing: inherit;
 }
 
+/* TodoMoe fd 的琥珀主按钮。变量只覆盖独立按钮，避免改变其他控件的主色。 */
+:where([data-dl-theme="dragon-liquid"]) [data-dl][data-slot="button"][data-variant="primary"]:not(:where([data-slot="split-button"] *)) {
+  --dl-button-radius: 14px;
+  --dl-button-motion: ease;
+  --dl-button-primary-bg: linear-gradient(180deg, rgba(255, 194, 72, 0.88), rgba(236, 158, 12, 0.82) 54%, rgba(204, 126, 10, 0.8));
+  --dl-button-primary-bg-hover: linear-gradient(180deg, rgba(255, 202, 88, 0.92), rgba(244, 166, 18, 0.86) 54%, rgba(214, 134, 14, 0.84));
+  --dl-button-primary-bg-active: linear-gradient(180deg, rgba(244, 176, 48, 0.96), rgba(226, 146, 8, 0.9) 54%, rgba(192, 112, 8, 0.88));
+  --dl-button-primary-border: rgba(255, 240, 184, 0.22);
+  --dl-button-primary-border-hover: rgba(255, 244, 210, 0.26);
+  --dl-button-primary-border-active: rgba(255, 233, 176, 0.28);
+  --dl-button-primary-text: color-mix(in srgb, var(--dragon-green-dark) 78%, black 22%);
+  --dl-button-primary-text-shadow: 0 1px 0 rgba(255, 248, 220, 0.18);
+  --dl-button-primary-text-shadow-hover: 0 1px 0 rgba(255, 248, 220, 0.22);
+  --dl-button-primary-text-shadow-active: 0 1px 0 rgba(255, 246, 210, 0.16);
+  --dl-button-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(120, 72, 0, 0.16),
+    0 10px 24px rgba(255, 140, 0, 0.22), 0 0 16px rgba(255, 223, 128, 0.12);
+  --dl-button-primary-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(120, 72, 0, 0.18),
+    0 12px 28px rgba(255, 140, 0, 0.26), 0 0 18px rgba(255, 223, 128, 0.14);
+  --dl-button-primary-shadow-active: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(102, 58, 0, 0.22),
+    0 6px 16px rgba(255, 140, 0, 0.18), 0 0 12px rgba(255, 223, 128, 0.1);
+  --dl-focus: var(--dl-button-primary-shadow);
+  transition-property: color, background, border-color, box-shadow, opacity, transform, translate;
+}
+
+:where([data-dl-theme="dragon-liquid"]) [data-dl][data-slot="button"][data-variant="primary"]:not(:where([data-slot="split-button"] *)):enabled {
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      --dl-focus: var(--dl-button-primary-shadow-hover);
+      translate: 0 -1px;
+    }
+  }
+
+  &:active {
+    --dl-focus: var(--dl-button-primary-shadow-active);
+    translate: 0 0;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dl-border-focus);
+    outline-offset: 2px;
+  }
+}
+
 [data-dl][data-slot="button"]:disabled:not([data-loading="true"]) {
   color: var(--dl-button-disabled-text);
   border-color: var(--dl-button-disabled-border);
