@@ -38,6 +38,7 @@ const props = withDefaults(defineProps<{
   title: string
   description?: string
   size?: 'sm' | 'md' | 'lg'
+  contentClass?: string
   tone?: DlTone
   closable?: boolean
   zIndex?: number
@@ -520,7 +521,7 @@ onBeforeUnmount(() => {
         :data-resizable="resizable && !compactLayout && !fullscreen && !collapsed && dock === 'none' ? 'true' : 'false'"
         :data-interaction="interaction?.type"
         :style="contentStyle"
-        :class="dialogStyles({ size, tone })"
+        :class="[dialogStyles({ size, tone }), contentClass]"
         @interact-outside="handleInteractOutside"
       >
         <header class="dl-dialog__header" @pointerdown="startHeaderDrag" @dblclick="handleHeaderDoubleClick">

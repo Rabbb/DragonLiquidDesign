@@ -4,6 +4,11 @@
 
 :root {
   color-scheme: light;
+  --dl-control-height-sm: 2rem;
+  --dl-control-height: 2.25rem;
+  --dl-control-height-lg: 3rem;
+  --dl-control-gap: 0.375rem;
+  --dl-field-gap: 0.5rem;
   --dragon-green: #294d3d;
   --dragon-green-dark: #16271f;
   --dragon-green-light: #65977c;

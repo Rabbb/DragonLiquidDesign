@@ -26,9 +26,9 @@ const iconButton = tv({
       danger: 'border-red-300/60 bg-red-50 text-red-700 hover:bg-red-100',
     },
     size: {
-      sm: 'size-9 text-sm',
-      md: 'size-11 text-base',
-      lg: 'size-[3.25rem] text-lg',
+      sm: 'size-[var(--dl-control-height-sm)] text-sm',
+      md: 'size-[var(--dl-control-height)] text-base',
+      lg: 'size-[var(--dl-control-height-lg)] text-lg',
     },
   },
 })

@@ -3559,6 +3559,12 @@ export default {
         "defaultValue": "'md'"
       },
       {
+        "prop": "contentClass",
+        "description": "设置 contentClass 属性。",
+        "type": "string",
+        "defaultValue": "undefined"
+      },
+      {
         "prop": "tone",
         "description": "设置语义色调。",
         "type": "DlTone",
@@ -9788,6 +9794,12 @@ export default {
             "description": "单选模式下是否允许收起当前已展开项。",
             "type": "boolean",
             "defaultValue": "可选"
+          },
+          {
+            "prop": "collapsedSize",
+            "description": "设置 collapsedSize 字段。",
+            "type": "number",
+            "defaultValue": "可选"
           }
         ],
         "kind": "structure",
@@ -10108,6 +10120,12 @@ export default {
         "description": "组件当前值；使用 v-model 进行双向绑定。",
         "type": "string | null",
         "defaultValue": "''"
+      },
+      {
+        "prop": "rows",
+        "description": "设置 rows 属性。",
+        "type": "number",
+        "defaultValue": "2"
       },
       {
         "prop": "size",

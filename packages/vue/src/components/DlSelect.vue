@@ -44,12 +44,12 @@ const emit = defineEmits<{
 }>()
 
 const trigger = tv({
-  base: 'flex w-full items-center justify-between gap-3 rounded-[var(--dl-radius-sm)] border border-[var(--dl-border)] bg-[var(--dl-surface)] px-3 text-left text-[var(--dl-text)] shadow-[inset_0_1px_0_rgba(255,255,255,.06),0_8px_24px_rgba(0,0,0,.08)] outline-none backdrop-blur-xl transition data-[placeholder]:text-[var(--dl-text-faint)] focus:border-[var(--dl-border-focus)] focus:[box-shadow:var(--dl-focus)] disabled:cursor-not-allowed disabled:opacity-50',
+  base: 'flex w-full items-center justify-between gap-[var(--dl-control-gap)] rounded-[var(--dl-radius-sm)] border border-[var(--dl-border)] bg-[var(--dl-surface)] px-2.5 text-left text-[var(--dl-text)] shadow-[inset_0_1px_0_rgba(255,255,255,.06),0_8px_24px_rgba(0,0,0,.08)] outline-none backdrop-blur-xl transition data-[placeholder]:text-[var(--dl-text-faint)] focus:border-[var(--dl-border-focus)] focus:[box-shadow:var(--dl-focus)] disabled:cursor-not-allowed disabled:opacity-50',
   variants: {
     size: {
-      sm: 'min-h-9 text-[0.82rem]',
-      md: 'min-h-11 text-sm',
-      lg: 'min-h-[3.25rem] px-4 text-base',
+      sm: 'min-h-[var(--dl-control-height-sm)] text-[0.82rem]',
+      md: 'min-h-[var(--dl-control-height)] text-sm',
+      lg: 'min-h-[var(--dl-control-height-lg)] px-4 text-base',
     },
   },
 })
@@ -97,7 +97,7 @@ function select(value: unknown) { if (typeof value === 'string' && value) emit('
             @pointerleave="hover.leave(option.value)"
             @focus="hover.set(option.value)"
             @blur="hover.leave(option.value)"
-            class="relative flex min-h-10 cursor-default select-none items-center rounded-xl py-2 pl-9 pr-3 text-sm outline-none transition data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-[var(--dl-surface-hover)] data-[highlighted]:text-[var(--dl-accent-text)] data-[state=checked]:bg-[var(--dl-accent-surface)]"
+            class="relative flex min-h-8 cursor-default select-none items-center rounded-lg py-1 pl-8 pr-3 text-sm outline-none transition data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-[var(--dl-surface-hover)] data-[highlighted]:text-[var(--dl-accent-text)] data-[state=checked]:bg-[var(--dl-accent-surface)]"
           >
             <SelectItemIndicator class="absolute left-3 text-[var(--dl-accent)]">◆</SelectItemIndicator>
             <SelectItemText>

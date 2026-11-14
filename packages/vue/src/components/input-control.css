@@ -3,7 +3,7 @@
   width: 100%;
   min-width: 0;
   align-items: center;
-  gap: 8px;
+  gap: var(--dl-control-gap, 6px);
   border: 1px solid var(--dl-border);
   border-radius: var(--dl-radius-sm);
   background: var(--dl-surface);
@@ -13,9 +13,9 @@
 }
 .dl-input-field:hover:not([data-disabled]) { border-color: var(--dl-border-strong); }
 .dl-input-field:focus-within { border-color: var(--dl-border-focus); box-shadow: var(--dl-focus); }
-.dl-input-field[data-size='sm'] { min-height: 36px; padding: 0 9px; font-size: .82rem; }
-.dl-input-field[data-size='md'] { min-height: 44px; padding: 0 11px; font-size: .875rem; }
-.dl-input-field[data-size='lg'] { min-height: 52px; padding: 0 14px; font-size: 1rem; }
+.dl-input-field[data-size='sm'] { min-height: var(--dl-control-height-sm, 32px); padding: 0 8px; font-size: .82rem; }
+.dl-input-field[data-size='md'] { min-height: var(--dl-control-height, 36px); padding: 0 10px; font-size: .875rem; }
+.dl-input-field[data-size='lg'] { min-height: var(--dl-control-height-lg, 48px); padding: 0 14px; font-size: 1rem; }
 .dl-input-field[data-status='success'] { border-color: color-mix(in srgb, #31a36f 58%, var(--dl-border)); }
 .dl-input-field[data-status='warning'] { border-color: color-mix(in srgb, #d89a31 58%, var(--dl-border)); }
 .dl-input-field[data-status='error'] { border-color: color-mix(in srgb, #d84d57 58%, var(--dl-border)); }
@@ -41,7 +41,7 @@
 .dl-input-stepper button + button { border-left: 1px solid var(--dl-border); }
 .dl-input-stepper button:hover:not(:disabled) { background: var(--dl-surface-hover); color: var(--dl-text); }
 .dl-input-stepper button:disabled { cursor: not-allowed; opacity: .35; }
-.dl-input-choice { position: relative; display: inline-flex; min-width: 0; align-items: flex-start; gap: 10px; color: var(--dl-text); cursor: pointer; }
+.dl-input-choice { position: relative; display: inline-flex; min-width: 0; align-items: flex-start; gap: var(--dl-control-gap, 6px); color: var(--dl-text); cursor: pointer; }
 .dl-input-choice[data-disabled] { cursor: not-allowed; opacity: .5; }
 .dl-input-choice__control { display: grid; width: 20px; height: 20px; flex: 0 0 auto; place-items: center; margin-top: 1px; border: 1px solid var(--dl-border-strong); background: var(--dl-surface); box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%); color: var(--dl-button-primary-text); transition: .16s ease; }
 .dl-input-choice[data-kind='checkbox'] .dl-input-choice__control { border-radius: 7px; }

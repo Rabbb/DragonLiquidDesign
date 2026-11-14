@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{
     data-slot="label"
     :for="props.for"
     :data-disabled="disabled || undefined"
-    class="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--dl-text)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+    class="inline-flex items-center gap-1 text-sm font-semibold text-[var(--dl-text)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
   >
     <slot />
     <span v-if="required" class="text-[var(--dl-accent)]" aria-hidden="true">*</span>

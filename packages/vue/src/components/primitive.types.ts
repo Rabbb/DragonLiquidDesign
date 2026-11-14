@@ -70,6 +70,7 @@ export interface DlSplitterPanel {
   minSize?: number
   maxSize?: number
   collapsible?: boolean
+  collapsedSize?: number
 }
 
 export interface DlTreeNode {
