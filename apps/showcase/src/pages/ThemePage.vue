@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { DlButton, dlThemePresets, useDlTheme, type DlThemeDefinition, type DlThemeMode } from '@dragon-liquid/vue'
+import { DlButton, DlThemeButton, dlThemePresets, useDlTheme, type DlThemeDefinition, type DlThemeMode } from '@dragon-liquid/vue'
 
 const theme = useDlTheme()
 const builtinThemeNames = new Set(dlThemePresets.map(item => item.name))
@@ -91,6 +91,7 @@ function previewClass(item: DlThemeDefinition) {
           <h2 id="preset-title">选择一套主题</h2>
           <p>点击即可实时预览。新增主题参考编辑器工作台的背景、侧栏、面板、边框与焦点层级，并重新适配为网站界面。</p>
         </div>
+        <DlThemeButton />
         <DlButton v-if="theme.themeOverride.value" variant="secondary" size="sm" @click="theme.clearThemeOverride()">
           恢复模式映射
         </DlButton>

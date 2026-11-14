@@ -19,6 +19,7 @@ export interface DlThemeDefinition {
   label?: string
   colorScheme: DlThemeColorScheme
   base?: string
+  previewColors?: readonly string[]
   tokens?: DlThemeTokens
 }
 
@@ -94,6 +95,7 @@ function workbenchTheme(palette: DlWorkbenchThemePalette): Readonly<DlThemeDefin
     label: palette.label,
     colorScheme: palette.colorScheme,
     base: dark ? 'black' : 'white',
+    previewColors: Object.freeze([palette.canvas, palette.surfaceStrong, palette.accent, palette.green, palette.cyan, palette.purple]),
     tokens: Object.freeze({
       '--dragon-green': palette.green,
       '--dragon-orange': palette.orange,
@@ -167,7 +169,7 @@ const builtinThemeNames = new Set([
 const dragonLiquidPrimary = 'linear-gradient(135deg, #ff8c00 0%, #ffa500 55%, #ffd700 100%)'
 const dragonLiquidPrimaryHover = 'linear-gradient(135deg, #ffa500 0%, #ffbd33 55%, #ffe08a 100%)'
 const dragonLiquidTheme: DlThemeDefinition = Object.freeze({
-  name: 'dragon-liquid',
+  name: 'dragon-liquid', previewColors: Object.freeze(['#0d2818', '#1b392a', '#ff8c00', '#32cd32', '#4169e1', '#9370db']),
   label: 'Dragon Liquid',
   colorScheme: 'dark',
   base: 'black',
@@ -230,14 +232,14 @@ const dragonLiquidTheme: DlThemeDefinition = Object.freeze({
 })
 
 export const dlThemePresets: readonly DlThemeDefinition[] = Object.freeze([
-  Object.freeze({ name: 'white', label: 'White', colorScheme: 'light' as const }),
+  Object.freeze({ name: 'white', previewColors: Object.freeze(['#f4f6f4', '#ffffff', '#477f8d', '#65977c', '#4169e1', '#9370db']), label: 'White', colorScheme: 'light' as const }),
   Object.freeze({
-    name: 'black',
+    name: 'black', previewColors: Object.freeze(['#141414', '#222222', '#1677ff', '#65977c', '#d36f58', '#9370db']),
     label: 'Black',
     colorScheme: 'dark' as const,
   }),
   Object.freeze({
-    name: 'warm',
+    name: 'warm', previewColors: Object.freeze(['#f7f2e8', '#fffdf9', '#8f5b12', '#65977c', '#d36f58', '#d9cf72']),
     label: 'Warm Paper',
     colorScheme: 'light' as const,
     base: 'white',
@@ -251,7 +253,7 @@ export const dlThemePresets: readonly DlThemeDefinition[] = Object.freeze([
     }),
   }),
   Object.freeze({
-    name: 'midnight',
+    name: 'midnight', previewColors: Object.freeze(['#08111e', '#182739', '#7fb4d8', '#20344b', '#b9daf0', '#9370db']),
     label: 'Midnight',
     colorScheme: 'dark' as const,
     base: 'black',
@@ -273,7 +275,7 @@ export const dlThemePresets: readonly DlThemeDefinition[] = Object.freeze([
     }),
   }),
   Object.freeze({
-    name: 'forest',
+    name: 'forest', previewColors: Object.freeze(['#06100b', '#133222', '#f4d35e', '#63d7a1', '#d36f58', '#ffe99a']),
     label: 'Dragon Forest',
     colorScheme: 'dark' as const,
     base: 'black',
@@ -400,7 +402,7 @@ export const dlThemePresets: readonly DlThemeDefinition[] = Object.freeze([
 export const dlThemeKey: InjectionKey<DlThemeManager> = Symbol('dragon-liquid-theme')
 
 function cloneTheme(theme: DlThemeDefinition): DlThemeDefinition {
-  return { ...theme, tokens: theme.tokens ? { ...theme.tokens } : undefined }
+  return { ...theme, previewColors: theme.previewColors ? [...theme.previewColors] : undefined, tokens: theme.tokens ? { ...theme.tokens } : undefined }
 }
 
 function validateThemeName(name: string) {

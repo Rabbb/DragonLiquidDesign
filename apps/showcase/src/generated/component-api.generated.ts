@@ -10175,6 +10175,68 @@ export default {
       }
     ]
   },
+  "theme-button": {
+    "props": [
+      {
+        "prop": "size",
+        "description": "设置控件尺寸。",
+        "type": "DlSize",
+        "defaultValue": "'sm'"
+      },
+      {
+        "prop": "variant",
+        "description": "设置控件的视觉变体。",
+        "type": "'primary' | 'secondary' | 'ghost' | 'danger'",
+        "defaultValue": "'ghost'"
+      },
+      {
+        "prop": "align",
+        "description": "设置浮层相对触发器的对齐方式。",
+        "type": "'start' | 'center' | 'end'",
+        "defaultValue": "'end'"
+      },
+      {
+        "prop": "labels",
+        "description": "设置 labels 属性。",
+        "type": "Record<string, string>",
+        "defaultValue": "() => ({})"
+      },
+      {
+        "prop": "resetKey",
+        "description": "设置 resetKey 属性。",
+        "type": "string | number",
+        "defaultValue": "undefined"
+      }
+    ],
+    "relatedTypes": [
+      {
+        "kind": "enum",
+        "name": "DlSize",
+        "title": "DlSize",
+        "description": "组件可用的标准尺寸。",
+        "rows": [
+          {
+            "prop": "sm",
+            "description": "紧凑尺寸，适合密集界面和次要操作。",
+            "type": "'sm'",
+            "defaultValue": "紧凑"
+          },
+          {
+            "prop": "md",
+            "description": "默认尺寸，适合大多数常规界面。",
+            "type": "'md'",
+            "defaultValue": "标准"
+          },
+          {
+            "prop": "lg",
+            "description": "放大尺寸，适合重点内容和宽松布局。",
+            "type": "'lg'",
+            "defaultValue": "宽松"
+          }
+        ]
+      }
+    ]
+  },
   "time-field": {
     "props": [
       {

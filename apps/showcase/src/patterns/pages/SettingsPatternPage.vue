@@ -6,6 +6,7 @@ import {
   DlAlertDialog,
   DlBadge,
   DlButton,
+  DlThemeButton,
   DlCalendar,
   DlCard,
   DlCheckbox,
@@ -82,6 +83,7 @@ const tabs: DlTabItem[] = [
   { value: 'privacy', label: '本地数据' },
 ]
 const componentGuideTabs: Record<string, string> = {
+  'theme-button': 'appearance',
   label: 'appearance',
   'radio-group': 'appearance',
   separator: 'appearance',
@@ -190,7 +192,7 @@ onBeforeUnmount(() => window.removeEventListener('dl-guide-tab-request', handleG
 <template>
   <section class="pattern-view settings-page" :data-guide-tabs="JSON.stringify(componentGuideTabs)">
     <div class="demo-page-heading">
-      <div><small>PREFERENCE · PERSISTENCE · RESET</small><h1>应用偏好设置</h1><p>持续生效的选择集中管理；即时开关和提交型设置使用不同反馈方式。</p></div>
+      <div><small>PREFERENCE · PERSISTENCE · RESET</small><h1>应用偏好设置</h1><DlThemeButton /><p>持续生效的选择集中管理；即时开关和提交型设置使用不同反馈方式。</p></div>
       <DlBadge tone="accent" variant="outline">LOCAL STATE</DlBadge>
     </div>
 

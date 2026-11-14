@@ -30,7 +30,7 @@ export {
   DlCalendar, DlCard, DlCheckbox, DlChoicePortal, DlCluster, DlCollapsible, DlColorArea, DlColorField, DlColorPicker, DlColorSlider,
   DlColorSwatch, DlColorSwatchPicker, DlCombobox, DlContainer, DlContextMenu, DlDataTable, DlDateField, DlDatePicker,
   DlDateRangeField, DlDateRangePicker, DlDialog, DlDrawer, DlDropdownMenu, DlEditable,
-  DlGrid, DlHoverCard, DlIconButton,
+  DlGrid, DlHoverCard, DlIconButton, DlThemeButton, DLThemeButton,
   DlInputButton, DlInputCheckbox, DlInputColor, DlInputDatetimeLocal, DlInputEmail,
   DlInputFile, DlInputHidden, DlInputImage, DlInputNumber, DlInputPassword,
   DlInputRadio, DlInputRange, DlInputReset, DlInputSearch, DlInputSubmit, DlInputTel, DlInputText,

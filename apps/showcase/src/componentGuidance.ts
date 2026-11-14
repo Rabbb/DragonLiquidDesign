@@ -45,6 +45,12 @@ const layoutControlGuidance: Record<string, ComponentGuidance> = Object.fromEntr
 export const componentGuidance: Record<string, ComponentGuidance> = {
   ...inputControlGuidance,
   ...layoutControlGuidance,
+  'theme-button': guide(
+    ['需要统一的主题切换入口时。', '需要预览主题并展示配色色条时。'],
+    '任意业务选项应使用 DropdownMenu，不应注册为主题。',
+    '方向键聚焦预览，Enter 确认，Escape 取消；色条仅作装饰。',
+    '悬停不保存偏好，确认后保存；路由标识通过 resetKey 传入。',
+  ),
   accordion: guide(
     ['长内容需要按主题逐段展开时。', '用户只需同时关注一个或少量内容区块时。'],
     '不要用它隐藏完成任务所必需的关键字段或错误信息。',

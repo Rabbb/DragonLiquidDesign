@@ -31,6 +31,7 @@ import RawDlDateRangePicker from './components/DlDateRangePicker.vue'
 import RawDlDialog from './components/DlDialog.vue'
 import RawDlDrawer from './components/DlDrawer.vue'
 import RawDlDropdownMenu from './components/DlDropdownMenu.vue'
+import RawDlThemeButton from './components/DlThemeButton.vue'
 import RawDlEditable from './components/DlEditable.vue'
 import RawDlHoverCard from './components/DlHoverCard.vue'
 import RawDlIconButton from './components/DlIconButton.vue'
@@ -363,6 +364,8 @@ export const DlDateRangePicker = managed(RawDlDateRangePicker, 'DlDateRangePicke
 export const DlDialog = managed(RawDlDialog, 'DlDialog')
 export const DlDrawer = managed(RawDlDrawer, 'DlDrawer')
 export const DlDropdownMenu = managed(RawDlDropdownMenu, 'DlDropdownMenu')
+export const DlThemeButton = managed(RawDlThemeButton, 'DlThemeButton')
+export const DLThemeButton = DlThemeButton
 export const DlEditable = managed(RawDlEditable, 'DlEditable', {
   domEvents: fieldEvents,
   methods: {

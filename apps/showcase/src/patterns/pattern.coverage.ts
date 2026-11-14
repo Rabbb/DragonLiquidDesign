@@ -21,6 +21,7 @@ export const componentHomes: Record<string, PatternPageId> = {
   'split-button': 'feedback',
   badge: 'feedback',
   card: 'overview',
+  'theme-button': 'settings',
   'icon-button': 'feedback',
   ...inputControlHomes,
   textarea: 'create',
@@ -104,6 +105,7 @@ export const componentHomes: Record<string, PatternPageId> = {
 }
 
 export const componentUsageLocations: Record<string, string> = {
+  'theme-button': '应用偏好设置页顶部的主题预览和选择入口',
   button: '页面主操作、表单提交、确认、恢复与危险动作',
   'split-button': '任务中心批量执行主操作，以及重试和清理等相关菜单命令',
   badge: '内容状态、任务状态、成熟度与六种语义色调标记',

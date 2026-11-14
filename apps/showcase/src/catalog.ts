@@ -32,6 +32,10 @@ export type ComponentDefinition = {
 }
 
 const readyComponents: ComponentDefinition[] = [
+  { id: 'theme-button', name: 'ThemeButton 主题按钮', category: 'foundation',
+    summary: '预览、选择主题并查看套餐配色。', since: '0.6.0-alpha.81',
+    implementation: 'ready', maturity: 'custom',
+    scenarios: [{ id: 'basic', label: '主题选择', summary: '预览、保存和配色色条' }] },
   {
     id: 'button',
     name: 'Button 按钮',

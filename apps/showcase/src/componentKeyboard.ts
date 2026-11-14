@@ -97,7 +97,7 @@ define(['segmented', 'radio-group', 'toggle-group', 'color-swatch-picker', 'tabs
   keys: ['方向键移动', 'Home / End 首尾', 'Enter / Space 激活'],
 })
 
-define(['split-button', 'context-menu', 'dropdown-menu', 'menubar', 'navigation-menu', 'toolbar-menu'], {
+define(['theme-button', 'split-button', 'context-menu', 'dropdown-menu', 'menubar', 'navigation-menu', 'toolbar-menu'], {
   summary: '菜单入口和菜单项保持标准菜单键盘模型，并提供明确的关闭与焦点返回。',
   keys: ['Enter / Space / ↓ 打开', 'Shift+F10 / Menu 打开右键菜单', '方向键移动', 'Home / End 首尾', 'Escape 关闭'],
 })

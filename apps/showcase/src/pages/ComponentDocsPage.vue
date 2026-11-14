@@ -78,6 +78,7 @@ if (missingGuidanceComponents.length) {
 
 const docLoaders: Record<string, () => Promise<{ default: Component }>> = {
   button: () => import('../docs/ButtonDocs.vue'),
+  'theme-button': () => import('../docs/ThemeButtonDocs.vue'),
   'split-button': () => import('../docs/SplitButtonDocs.vue'),
   badge: () => import('../docs/BadgeDocs.vue'),
   card: () => import('../docs/CardDocs.vue'),
