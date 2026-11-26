@@ -3,6 +3,7 @@ import type { ColorSpace } from 'reka-ui'
 import { computed, ref, watch } from 'vue'
 import type { DlOverlayBaseSide, DlOverlaySide, DlSize } from '../types'
 import { formatColorValue, safeColorValue, type DlColorFormat } from './color-controls'
+import DlChevronIcon from './DlChevronIcon.vue'
 import DlColorArea from './DlColorArea.vue'
 import DlColorField from './DlColorField.vue'
 import DlColorSlider from './DlColorSlider.vue'
@@ -166,7 +167,7 @@ function cancel() {
           >
             <span class="dl-color-picker__swatch dl-color-checker" aria-hidden="true"><i :style="{ background: visualColor }" /></span>
             <span class="dl-color-picker__value">{{ valueText }}</span>
-            <span class="dl-color-picker__chevron" aria-hidden="true">⌄</span>
+            <DlChevronIcon class="dl-color-picker__chevron" />
           </button>
         </slot>
       </template>
@@ -229,7 +230,7 @@ function cancel() {
 .dl-color-picker__swatch { width: 34px; height: 34px; padding: 3px; border: 1px solid var(--dl-border); border-radius: 8px; }
 .dl-color-picker__swatch i { display: block; width: 100%; height: 100%; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
 .dl-color-picker__value { min-width: 0; padding: 0 10px; overflow: hidden; font: 700 .72rem "Cascadia Code", Consolas, monospace; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-.dl-color-picker__chevron { color: var(--dl-text-faint); font-size: 1rem; line-height: 1; transition: transform .15s ease; }
+.dl-color-picker__chevron { color: var(--dl-text-faint); transition: transform .15s ease; }
 .dl-color-picker__trigger[aria-expanded='true'] .dl-color-picker__chevron { transform: rotate(180deg); }
 .dl-color-picker.is-sm .dl-color-picker__trigger { min-height: 38px; }
 .dl-color-picker.is-sm .dl-color-picker__swatch { width: 28px; height: 28px; }

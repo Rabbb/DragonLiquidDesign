@@ -105,6 +105,12 @@ const readyComponents: ComponentDefinition[] = [
       { id: 'card-actions', label: '卡片快捷操作', summary: '收藏、编辑与移除' },
     ],
   },
+  {
+    id: 'chevron-icon', name: 'ChevronIcon 方向图标', category: 'foundation', since: '0.6.0-alpha.84',
+    summary: '在按钮和菜单中用四个方向指示展开、收起和逐级导航。',
+    implementation: 'ready', maturity: 'custom',
+    scenarios: [{ id: 'basic', label: '方向和展开状态', summary: '四个方向与可展开触发器' }],
+  },
   ...inputControls.map(input => ({
     id: input.id,
     name: `${input.type === 'datetime-local' ? 'DlInputDatetimeLocal' : `DlInput${input.type[0].toUpperCase()}${input.type.slice(1)}`} ${input.label}`,
@@ -281,6 +287,11 @@ const readyComponents: ComponentDefinition[] = [
       { id: 'application-flow', label: '作品信息', summary: '分组呈现长篇资料' },
       { id: 'nested-composition', label: '多项展开', summary: '同时打开多个内容区块' },
     ],
+  },
+  {
+    id: 'accordion-menu', name: 'AccordionMenu 折叠菜单', category: 'general', since: '0.6.0-alpha.83', implementation: 'ready', maturity: 'custom',
+    summary: '在应用侧栏搜索和浏览分组链接，展开单个分组并标出当前页面。',
+    scenarios: [{ id: 'basic', label: '工作区导航', summary: '分组链接、菜单搜索与紧凑侧栏' }],
   },
   {
     id: 'avatar', name: 'Avatar 头像', category: 'general', since: '0.2.0', implementation: 'ready', maturity: 'stable',

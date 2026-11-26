@@ -10,6 +10,7 @@ import {
 } from 'reka-ui'
 import { useDlModalLayer } from '../composables/useDlLayer'
 import type { DlSize } from '../types'
+import DlChevronIcon from './DlChevronIcon.vue'
 import type {
   DlChoicePortalEntry,
   DlChoicePortalGroup,
@@ -307,7 +308,7 @@ watch(filteredOptions, options => {
     >{{ displayLabel }}</button>
     <span class="dl-choice-portal__actions">
       <button v-if="clearable && modelValue && !disabled" type="button" class="dl-choice-portal__clear" aria-label="清除当前选择" @click="clearValue">×</button>
-      <span aria-hidden="true">⌄</span>
+      <DlChevronIcon />
     </span>
   </div>
 

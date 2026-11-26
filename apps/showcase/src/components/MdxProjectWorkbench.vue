@@ -5,6 +5,7 @@ import {
   createDlMdxLocalStorageAdapter,
   parseDlMdxProject,
   serializeDlMdxProject,
+  DlChevronIcon,
   DlMdx,
   type DlMdxActionMap,
   type DlMdxProjectEntry,
@@ -256,7 +257,13 @@ function openRoute(file: string) {
             :style="{ '--tree-depth': row.depth }"
             @click="selectEntry(row.entry)"
           >
-            <i>{{ row.entry.kind === 'directory' ? (collapsed.has(row.entry.path) ? '▸' : '▾') : '·' }}</i>
+            <i aria-hidden="true">
+              <template v-if="row.entry.kind === 'directory'">
+                <DlChevronIcon v-if="collapsed.has(row.entry.path)" direction="right" />
+                <DlChevronIcon v-else />
+              </template>
+              <template v-else>·</template>
+            </i>
             <span>{{ fileName(row.entry.path) }}</span>
             <em v-if="row.entry.kind === 'file'">{{ row.entry.language }}</em>
           </button>

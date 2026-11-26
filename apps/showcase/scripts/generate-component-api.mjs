@@ -184,6 +184,7 @@ const descriptions = {
   siblingCount: '当前页两侧保留显示的相邻页码数量。',
   side: '设置浮层相对触发器出现的方位。',
   sideOffset: '浮层与触发器之间的间距；Popover 有箭头时默认 6、无箭头时默认 0，Tooltip 默认 4。',
+  portalTo: '浮层的挂载元素或选择器；局部全屏时可传入全屏容器。',
   size: '设置控件尺寸。',
   skipDelayDuration: '连续触发提示时跳过延迟的有效时间，单位毫秒。',
   src: '要加载的图片资源地址。',
@@ -255,6 +256,23 @@ const descriptions = {
 }
 
 const componentDescriptions = {
+  'chevron-icon': {
+    direction: '指定 SVG 箭头朝下、朝左、朝右或朝上，默认朝下。',
+  },
+  'accordion-menu': {
+    items: '由直接链接和单层分组组成的菜单列表。',
+    activeId: '当前页面对应的链接标识。',
+    collapsed: '以图标和分组弹出菜单显示紧凑侧栏。',
+    managed: '通过 select 事件把普通链接激活交给宿主应用处理。',
+    label: '导航区域的可访问名称。',
+    searchLabel: '菜单搜索输入框的可访问名称。',
+    searchPlaceholder: '菜单搜索输入框为空时的提示文字。',
+    expandSearchLabel: '紧凑侧栏中展开搜索按钮的可访问名称。',
+    clearSearchLabel: '清空菜单搜索按钮的可访问名称。',
+    emptyText: '搜索没有结果时显示的文字。',
+    expanded: '通过 v-model:expanded 指定展开的分组标识，null 表示全部收起。',
+    query: '通过 v-model:query 读写搜索文字。',
+  },
   'alert-dialog': {
     loading: '请求处理中，禁用确认和取消，并阻止 Escape 关闭。',
     confirmDisabled: '仅禁用确认操作，取消仍可使用。',
@@ -286,6 +304,8 @@ const componentDescriptions = {
 
 const structureDescriptions = {
   DlAccordionItem: 'Accordion 的单个折叠面板配置。',
+  DlAccordionMenuGroup: '可展开的菜单分组，包含一层导航链接。',
+  DlAccordionMenuLink: '可直接激活的导航链接。',
   DlDialogDimensions: 'Dialog 调整后的像素尺寸。',
   DlDialogPosition: 'Dialog 左上角相对视口的像素坐标。',
   DlChoiceOption: '列表、组合框或切换组使用的通用选择项。',
@@ -319,6 +339,14 @@ const structureDescriptions = {
 }
 
 const structureFieldDescriptions = {
+  DlAccordionMenuGroup: {
+    icon: '菜单分组的图标文字。',
+    href: '分组通过 children 提供导航链接。',
+  },
+  DlAccordionMenuLink: {
+    icon: '菜单链接的图标文字。',
+    children: '链接项通过 href 指定页面。',
+  },
   DlDataTableColumn: {
     id: '列的稳定标识；列个性化、拖动和持久化场景应显式设置。',
     property: '业务行对象中读取、排序、筛选或编辑的属性名。',
@@ -667,15 +695,27 @@ function propsFromSource(source, id) {
   }))
 }
 
-function modelFromSource(source) {
+function modelFromSource(source, id) {
   const modelMatch = source.match(/defineModel<([^>]+)>\(\)/)
-  if (!modelMatch) return []
-  return [{
-    prop: 'modelValue',
-    description: descriptions.modelValue,
-    type: modelMatch[1].replace(/\s*\|\s*undefined\s*$/, '').trim(),
-    defaultValue: 'undefined',
-  }]
+  const models = []
+  if (modelMatch) {
+    models.push({
+      prop: 'modelValue',
+      description: descriptions.modelValue,
+      type: modelMatch[1].replace(/\s*\|\s*undefined\s*$/, '').trim(),
+      defaultValue: 'undefined',
+    })
+  }
+  const namedModels = source.matchAll(/defineModel<([^>]+)>\(['"](\w+)['"],\s*\{\s*default:\s*([^}\r\n]+)\}\)/g)
+  for (const [, type, prop, defaultValue] of namedModels) {
+    models.push({
+      prop,
+      description: componentDescriptions[id]?.[prop] ?? descriptions[prop] ?? `设置 ${prop} 属性。`,
+      type: type.trim(),
+      defaultValue: defaultValue.trim(),
+    })
+  }
+  return models
 }
 
 function structuresFromSource(source) {
@@ -867,7 +907,7 @@ const filenames = (await readdir(componentsRoot))
 
 const structures = {}
 const componentEnums = {}
-for (const filename of ['primitive.types.ts', 'data-table.types.ts', 'select.types.ts', 'dialog.types.ts', 'calendar.types.ts', 'color-controls.ts', 'dl-mdx.types.ts', 'dl-mdx.registry.ts', 'dl-mdx.language.ts', 'dl-mdx.security.ts', 'dl-mdx.rust.ts']) {
+for (const filename of ['primitive.types.ts', 'accordion-menu.types.ts', 'data-table.types.ts', 'select.types.ts', 'dialog.types.ts', 'calendar.types.ts', 'color-controls.ts', 'dl-mdx.types.ts', 'dl-mdx.registry.ts', 'dl-mdx.language.ts', 'dl-mdx.security.ts', 'dl-mdx.rust.ts']) {
   const typeSource = await readFile(resolve(componentsRoot, filename), 'utf8')
   const parsed = structuresFromSource(typeSource)
   Object.assign(structures, Object.fromEntries(Object.entries(parsed).map(([name, structure]) => [name, { ...structure, kind: 'structure' }])))
@@ -879,16 +919,17 @@ const api = {}
 for (const filename of filenames) {
   const source = await readFile(resolve(componentsRoot, filename), 'utf8')
   const id = componentId(filename)
-  const rows = [...modelFromSource(source), ...propsFromSource(source, id)]
+  const rows = [...modelFromSource(source, id), ...propsFromSource(source, id)]
   if (!rows.length) throw new Error(`${filename} 未提取到任何公开属性。`)
   const localStructures = Object.fromEntries(
     Object.entries(structuresFromSource(source)).map(([name, structure]) => [name, { ...structure, kind: 'structure' }]),
   )
   const definitions = { ...structures, ...componentEnums, ...localStructures, ...sharedEnums, ...enumsFromSource(source) }
-  api[id] = {
-    props: rows,
-    relatedTypes: relatedTypesForRows(rows, definitions),
+  const relatedTypes = relatedTypesForRows(rows, definitions)
+  if (id === 'accordion-menu') {
+    relatedTypes.push(...relatedTypesForRows([{ type: 'DlAccordionMenuGroup | DlAccordionMenuLink' }], definitions))
   }
+  api[id] = { props: rows, relatedTypes }
 }
 
 delete api.input

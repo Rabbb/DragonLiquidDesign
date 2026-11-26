@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { ComboboxAnchor, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxItemIndicator, ComboboxPortal, ComboboxRoot, ComboboxTrigger, ComboboxViewport } from 'reka-ui'
 import { useDlSelectLayer } from '../composables/useDlLayer'
 import type { DlSize } from '../types'
+import DlChevronIcon from './DlChevronIcon.vue'
 import type { DlChoiceOption } from './primitive.types'
 
 const props = withDefaults(defineProps<{
@@ -34,7 +35,9 @@ const heightClass = computed(() => ({ sm: 'min-h-9 text-xs', md: 'min-h-11 text-
         class="min-w-0 flex-1 border-0 bg-transparent text-[var(--dl-text)] outline-none placeholder:text-[var(--dl-text-faint)]"
         @update:model-value="emit('update:searchTerm', $event)"
       />
-      <ComboboxTrigger class="grid size-7 place-items-center rounded-lg text-xs text-[var(--dl-text-faint)] hover:bg-[var(--dl-surface-hover)]" aria-label="打开选项">▼</ComboboxTrigger>
+      <ComboboxTrigger class="grid size-7 place-items-center rounded-lg text-[var(--dl-text-faint)] hover:bg-[var(--dl-surface-hover)]" aria-label="打开选项">
+        <DlChevronIcon />
+      </ComboboxTrigger>
     </ComboboxAnchor>
     <ComboboxPortal>
       <ComboboxContent data-dl data-dl-layer="select" :style="{ zIndex: layer }" position="popper" :side-offset="8" class="min-w-[var(--reka-combobox-trigger-width)] overflow-hidden rounded-[var(--dl-radius-md)] border border-[var(--dl-border-strong)] [background:var(--dl-panel)] p-1.5 text-[var(--dl-text)] shadow-[0_24px_70px_rgba(0,0,0,.42)] backdrop-blur-2xl">

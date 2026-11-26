@@ -17,6 +17,7 @@ const props = withDefaults(defineProps<{
   sideOffset?: number
   contentClass?: string
   manualTrigger?: boolean
+  portalTo?: string | HTMLElement
   zIndex?: number
 }>(), {
   open: undefined,
@@ -48,7 +49,7 @@ const resolvedPlacement = computed(() => resolveDlOverlayPlacement(props.side, p
         <button type="button" class="rounded-xl border border-[var(--dl-border)] bg-[var(--dl-surface)] px-3 py-2 text-sm text-[var(--dl-text)]">打开</button>
       </slot>
     </PopoverTrigger>
-    <PopoverPortal>
+    <PopoverPortal :to="portalTo">
       <PopoverContent
         data-dl
         data-slot="popover-content"

@@ -5,6 +5,7 @@ import { nextTick } from 'vue'
 import { readFileSync } from 'node:fs'
 import { DlOverlaySide } from '../types'
 import DlPopover from './DlPopover.vue'
+import DlSelect from './DlSelect.vue'
 import DlToast from './DlToast.vue'
 import DlTooltip from './DlTooltip.vue'
 import DlHoverCard from './DlHoverCard.vue'
@@ -553,6 +554,35 @@ describe('ported overlay presentation', () => {
     expect(content?.dataset.sideOffset).toBe('6')
     const arrow = content?.querySelector<HTMLElement>('.dl-popover__arrow')
     expect(arrow?.tagName).toBe('SPAN')
+  })
+
+  it('mounts a popover inside an explicit portal target', async () => {
+    const target = document.createElement('section')
+    document.body.append(target)
+    mountOverlay(DlPopover, {
+      attachTo: target,
+      props: { open: true, portalTo: target },
+      slots: { trigger: '<button>列设置</button>', default: '显示名称' },
+    })
+    await nextTick()
+
+    expect(target.querySelector('[data-slot="popover-content"]')?.textContent).toContain('显示名称')
+  })
+
+  it('forwards select trigger attributes and mounts options inside an explicit portal target', async () => {
+    const target = document.createElement('section')
+    document.body.append(target)
+    const wrapper = mountOverlay(DlSelect, {
+      attachTo: target,
+      props: { open: true, modelValue: '50', portalTo: target, options: [{ value: '50', label: '50 条 / 页' }] },
+      attrs: { 'aria-label': '每页条数', class: 'grid-page-size' },
+    })
+    await nextTick()
+
+    const trigger = wrapper.get('[role="combobox"]')
+    expect(trigger.attributes('aria-label')).toBe('每页条数')
+    expect(trigger.classes()).toContain('grid-page-size')
+    expect(target.querySelector('[role="option"]')?.textContent).toContain('50 条 / 页')
   })
 
   it('removes the popover arrow and trigger gap together', async () => {

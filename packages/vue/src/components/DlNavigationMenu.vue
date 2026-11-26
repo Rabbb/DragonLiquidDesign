@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuRoot, NavigationMenuTrigger, NavigationMenuViewport } from 'reka-ui'
+import DlChevronIcon from './DlChevronIcon.vue'
 import type { DlNavigationItem } from './primitive.types'
 
 withDefaults(defineProps<{ modelValue?: string; items: DlNavigationItem[]; delayDuration?: number }>(), { modelValue: undefined, delayDuration: 200 })
@@ -13,7 +14,10 @@ const triggerClass = 'flex min-h-10 items-center gap-2 rounded-[10px] px-3 text-
       <NavigationMenuItem v-for="item in items" :key="item.value" :value="item.value">
         <NavigationMenuLink v-if="!item.children?.length" :href="item.href" :class="triggerClass">{{ item.label }}</NavigationMenuLink>
         <template v-else>
-          <NavigationMenuTrigger :disabled="item.disabled" :class="triggerClass">{{ item.label }} <span class="text-[10px]">▼</span></NavigationMenuTrigger>
+          <NavigationMenuTrigger :disabled="item.disabled" :class="triggerClass">
+            {{ item.label }}
+            <DlChevronIcon class="shrink-0" />
+          </NavigationMenuTrigger>
           <NavigationMenuContent class="absolute left-0 top-0 w-full p-2">
             <div class="grid min-w-[420px] grid-cols-2 gap-1">
               <NavigationMenuLink v-for="child in item.children" :key="child.value" :href="child.href" class="rounded-xl p-3 outline-none transition hover:bg-[var(--dl-surface-hover)] focus-visible:[box-shadow:var(--dl-focus)]">

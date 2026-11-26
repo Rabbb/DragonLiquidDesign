@@ -3,6 +3,7 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import { DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import { useDlModalLayer } from '../composables/useDlLayer'
 import type { DlSize } from '../types'
+import DlChevronIcon from './DlChevronIcon.vue'
 import type { DlChoicePortalOverlay } from './choice-portal.types'
 import type { DlMultiChoiceEntry, DlMultiChoiceGroup, DlMultiChoiceOption } from './multi-choice.types'
 import { buildDlSearchMatchPresentation, matchesDlSearchFields, normalizeDlSearch, type DlSearchFields } from './search-match'
@@ -236,7 +237,10 @@ watch(filteredOptions, options => {
       </span>
       <span v-else>{{ placeholder }}</span>
     </button>
-    <span class="dl-multi-choice__actions"><button v-if="clearable && modelValue.length && !disabled" type="button" aria-label="清除全部选择" @click="clearValue">×</button><span aria-hidden="true">⌄</span></span>
+    <span class="dl-multi-choice__actions">
+      <button v-if="clearable && modelValue.length && !disabled" type="button" aria-label="清除全部选择" @click="clearValue">×</button>
+      <DlChevronIcon />
+    </span>
   </div>
 
   <select v-if="name" class="dl-multi-choice__native" :name="name" :value="modelValue" :disabled="disabled" :required="required" multiple tabindex="-1" aria-hidden="true">

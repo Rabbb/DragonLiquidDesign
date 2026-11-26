@@ -1,5 +1,14 @@
 # Dragon Liquid Design 版本记录
 
+## 0.6.0-alpha.84
+
+- 下拉、选择器和手风琴控件使用统一的 SVG 箭头。业务组件可以复用 `DlChevronIcon`。
+- `DlSelect` 支持向触发按钮传递 ARIA 属性和自定义样式。`DlSelect` 和 `DlPopover` 支持指定浮层挂载目标，可在元素全屏时继续操作。
+
+## 0.6.0-alpha.83
+
+- 新增 `DlAccordionMenu`。支持分组单开、跨组搜索、搜索回车选中和侧栏收起后的图标菜单。宿主可以控制当前项、展开分组与搜索输入。
+
 ## 0.6.0-alpha.79
 
 日期：2026-11-13。

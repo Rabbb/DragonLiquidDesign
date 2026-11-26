@@ -7,6 +7,7 @@ import {
   DlButton,
   DlCard,
   DlCheckbox,
+  DlChevronIcon,
   DlCombobox,
   DlContextMenu,
   DlDrawer,
@@ -153,7 +154,7 @@ function handleAction(action: string, item: ArchiveItem) {
                 <DlIconButton label="切换收藏" size="sm" :variant="favoriteIds.includes(item.id) ? 'primary' : 'ghost'" @click="toggleFavorite(item.id)">★</DlIconButton>
               </DlTooltip>
               <DlDropdownMenu :items="itemActions" align="end" @select="handleAction($event, item)">
-                <template #trigger><DlIconButton label="更多操作" size="sm" variant="ghost">•••</DlIconButton></template>
+                <template #trigger><DlIconButton label="更多操作" size="sm" variant="ghost"><DlChevronIcon /></DlIconButton></template>
               </DlDropdownMenu>
             </div>
           </footer>

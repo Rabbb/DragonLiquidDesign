@@ -131,6 +131,9 @@ describe('DlMdx', () => {
     })
     await flushPromises()
     await vi.waitFor(() => expect(wrapper.get('.cm-foldPlaceholder').text()).toContain('组件代码'))
+    const closedMarker = wrapper.get('.cm-foldGutter [title="Unfold line"] svg')
+    expect(closedMarker.attributes('aria-hidden')).toBe('true')
+    expect(closedMarker.get('path').attributes('transform')).toBe('rotate(-90 8 8)')
 
     await wrapper.setProps({ foldComponents: false })
     await vi.waitFor(() => expect(wrapper.find('.cm-foldPlaceholder').exists()).toBe(false))

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
-  DlAlertDialog, DlAspectRatio, DlButton, DlContextMenu, DlDropdownMenu, DlHoverCard, DlMenubar, DlNavigationMenu,
+  DlAlertDialog, DlAspectRatio, DlButton, DlChevronIcon, DlContextMenu, DlDropdownMenu, DlHoverCard, DlMenubar, DlNavigationMenu,
   DlPagination, DlProgress, DlScrollArea, DlSplitter, DlStepper, DlToast, DlToolbar,
   type DlMenuGroup, type DlMenuItem, type DlNavigationItem, type DlSplitterPanel, type DlStepItem, type DlTone,
 } from '@dragon-liquid/vue'
@@ -114,7 +114,7 @@ const items: DlMenuItem[] = [
   </section>`, style: `.example { display: grid; gap: 12px; }
 .target { min-height: 160px; display: grid; place-content: center; border: 1px dashed rgba(255,255,255,.2); border-radius: 16px; }
 output { color: #a9b9b0; }` }),
-  'dropdown-menu': vueSfc({ imports: ['DlButton', 'DlDropdownMenu', 'type DlMenuItem'], script: `import { ref } from 'vue'
+  'dropdown-menu': vueSfc({ imports: ['DlButton', 'DlChevronIcon', 'DlDropdownMenu', 'type DlMenuItem'], script: `import { ref } from 'vue'
 
 const selected = ref('尚未执行操作')
 const items: DlMenuItem[] = [
@@ -124,7 +124,7 @@ const items: DlMenuItem[] = [
   { value: 'delete', label: '移除记录' },
 ]`, template: `  <section class="example">
     <DlDropdownMenu :items="items" label="作品操作" @select="selected = $event">
-      <template #trigger><DlButton variant="secondary">打开操作菜单 ▾</DlButton></template>
+      <template #trigger><DlButton variant="secondary">打开操作菜单 <DlChevronIcon /></DlButton></template>
     </DlDropdownMenu>
     <output>最后动作：{{ selected }}</output>
   </section>`, style: `.example { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -394,7 +394,7 @@ function selectAction(value: string) { lastAction.value = value }
       </template>
       <DlAspectRatio v-else-if="componentDefinition.id === 'aspect-ratio'" :ratio="16 / 9"><div class="ratio-art"><b>16 : 9</b><span>媒体封面安全区域</span></div></DlAspectRatio>
       <DlContextMenu v-else-if="componentDefinition.id === 'context-menu'" :items="menuItems" label="作品操作" @select="selectAction"><div class="context-target">在这里单击右键<br><small>{{ lastAction }}</small></div></DlContextMenu>
-      <DlDropdownMenu v-else-if="componentDefinition.id === 'dropdown-menu'" :items="menuItems" label="作品操作" @select="selectAction"><template #trigger><DlButton variant="secondary">打开操作菜单 ▾</DlButton></template></DlDropdownMenu>
+      <DlDropdownMenu v-else-if="componentDefinition.id === 'dropdown-menu'" :items="menuItems" label="作品操作" @select="selectAction"><template #trigger><DlButton variant="secondary">打开操作菜单 <DlChevronIcon /></DlButton></template></DlDropdownMenu>
 
       <template v-else-if="componentDefinition.id === 'hover-card'">
         <DlHoverCard v-if="scenario === 'basic'" :open-delay="220" align="start"><template #trigger><a class="hover-link" href="/components/avatar/basic">悬停预览《来自深渊》</a></template><article class="anime-preview"><div class="anime-preview__cover">深</div><div><b>来自深渊</b><small>Made in Abyss · 2017</small></div><p>在巨大洞穴“阿比斯”边缘展开的奇幻冒险。</p><span>奇幻冒险 · 已收藏</span></article></DlHoverCard>

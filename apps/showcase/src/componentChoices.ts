@@ -42,6 +42,7 @@ const recommendedIds = new Set([
 ])
 
 const foundationIds = new Set([
+  'chevron-icon',
   'label', 'listbox', 'color-area', 'color-slider', 'color-swatch', 'date-field', 'date-range-field',
   'range-calendar', 'time-field', 'time-range-field', 'aspect-ratio', 'collapsible', 'scroll-area', 'separator',
   'stack', 'cluster',

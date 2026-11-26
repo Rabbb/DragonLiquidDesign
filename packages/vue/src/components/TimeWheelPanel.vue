@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from 'reka-ui'
 import { useDlModalLayer } from '../composables/useDlLayer'
+import DlChevronIcon from './DlChevronIcon.vue'
 import type { DlChoicePortalOverlay } from './choice-portal.types'
 import {
   buildDlTimeWheelMinutes,
@@ -493,8 +494,8 @@ onBeforeUnmount(() => {
               <button v-for="item in virtualHours" :id="item.cycle === 2 ? `${wheelId}-hour-${item.value}` : undefined" :key="item.key" type="button" :role="item.cycle === 2 ? 'option' : 'presentation'" :aria-hidden="item.cycle === 2 ? undefined : true" :aria-selected="item.cycle === 2 ? item.value === draftHour : undefined" :data-cycle="item.cycle" :data-wheel-value="item.value" tabindex="-1" :class="{ 'is-selected': item.value === draftHour }" :disabled="hourDisabled(item.value)" @click="selectClicked('hour', item.value)">{{ item.value }}</button>
             </div>
             <span class="dl-time-wheel__stepper" data-slot="time-wheel-hour-stepper">
-              <button type="button" aria-label="小时增加 1" :disabled="!canNudge('hour', 1)" @click="nudgeTime('hour', 1)">▲</button>
-              <button type="button" aria-label="小时减少 1" :disabled="!canNudge('hour', -1)" @click="nudgeTime('hour', -1)">▼</button>
+              <button type="button" aria-label="小时增加 1" :disabled="!canNudge('hour', 1)" @click="nudgeTime('hour', 1)"><DlChevronIcon direction="up" /></button>
+              <button type="button" aria-label="小时减少 1" :disabled="!canNudge('hour', -1)" @click="nudgeTime('hour', -1)"><DlChevronIcon /></button>
             </span>
           </section>
           <i v-if="granularity === 'minute'" aria-hidden="true">:</i>
@@ -503,8 +504,8 @@ onBeforeUnmount(() => {
               <button v-for="item in virtualMinutes" :id="item.cycle === 2 ? `${wheelId}-minute-${item.value}` : undefined" :key="item.key" type="button" :role="item.cycle === 2 ? 'option' : 'presentation'" :aria-hidden="item.cycle === 2 ? undefined : true" :aria-selected="item.cycle === 2 ? item.value === draftMinute : undefined" :data-cycle="item.cycle" :data-wheel-value="item.value" tabindex="-1" :class="{ 'is-selected': item.value === draftMinute }" :disabled="isDisabled(draftHour, item.value)" @click="selectClicked('minute', item.value)">{{ String(item.value).padStart(2, '0') }}</button>
             </div>
             <span class="dl-time-wheel__stepper" data-slot="time-wheel-minute-stepper">
-              <button type="button" aria-label="分钟增加 1" :disabled="!canNudge('minute', 1)" @click="nudgeTime('minute', 1)">▲</button>
-              <button type="button" aria-label="分钟减少 1" :disabled="!canNudge('minute', -1)" @click="nudgeTime('minute', -1)">▼</button>
+              <button type="button" aria-label="分钟增加 1" :disabled="!canNudge('minute', 1)" @click="nudgeTime('minute', 1)"><DlChevronIcon direction="up" /></button>
+              <button type="button" aria-label="分钟减少 1" :disabled="!canNudge('minute', -1)" @click="nudgeTime('minute', -1)"><DlChevronIcon /></button>
             </span>
           </section>
         </div>

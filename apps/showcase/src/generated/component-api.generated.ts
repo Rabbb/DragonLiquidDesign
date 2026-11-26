@@ -74,6 +74,160 @@ export default {
       }
     ]
   },
+  "accordion-menu": {
+    "props": [
+      {
+        "prop": "expanded",
+        "description": "通过 v-model:expanded 指定展开的分组标识，null 表示全部收起。",
+        "type": "string | null",
+        "defaultValue": "null"
+      },
+      {
+        "prop": "query",
+        "description": "通过 v-model:query 读写搜索文字。",
+        "type": "string",
+        "defaultValue": "''"
+      },
+      {
+        "prop": "items",
+        "description": "由直接链接和单层分组组成的菜单列表。",
+        "type": "readonly DlAccordionMenuItem[]",
+        "defaultValue": "—"
+      },
+      {
+        "prop": "activeId",
+        "description": "当前页面对应的链接标识。",
+        "type": "string",
+        "defaultValue": "undefined"
+      },
+      {
+        "prop": "collapsed",
+        "description": "以图标和分组弹出菜单显示紧凑侧栏。",
+        "type": "boolean",
+        "defaultValue": "false"
+      },
+      {
+        "prop": "managed",
+        "description": "通过 select 事件把普通链接激活交给宿主应用处理。",
+        "type": "boolean",
+        "defaultValue": "false"
+      },
+      {
+        "prop": "label",
+        "description": "导航区域的可访问名称。",
+        "type": "string",
+        "defaultValue": "'主导航'"
+      },
+      {
+        "prop": "searchLabel",
+        "description": "菜单搜索输入框的可访问名称。",
+        "type": "string",
+        "defaultValue": "'搜索菜单'"
+      },
+      {
+        "prop": "searchPlaceholder",
+        "description": "菜单搜索输入框为空时的提示文字。",
+        "type": "string",
+        "defaultValue": "'搜索菜单…'"
+      },
+      {
+        "prop": "expandSearchLabel",
+        "description": "紧凑侧栏中展开搜索按钮的可访问名称。",
+        "type": "string",
+        "defaultValue": "'展开菜单搜索'"
+      },
+      {
+        "prop": "clearSearchLabel",
+        "description": "清空菜单搜索按钮的可访问名称。",
+        "type": "string",
+        "defaultValue": "'清空菜单搜索'"
+      },
+      {
+        "prop": "emptyText",
+        "description": "搜索没有结果时显示的文字。",
+        "type": "string",
+        "defaultValue": "'没有匹配的菜单'"
+      }
+    ],
+    "relatedTypes": [
+      {
+        "name": "DlAccordionMenuGroup",
+        "description": "可展开的菜单分组，包含一层导航链接。",
+        "rows": [
+          {
+            "prop": "id",
+            "description": "控件或输入元素使用的唯一标识。",
+            "type": "string",
+            "defaultValue": "必填"
+          },
+          {
+            "prop": "label",
+            "description": "控件的显示标签或无障碍名称。",
+            "type": "string",
+            "defaultValue": "必填"
+          },
+          {
+            "prop": "icon",
+            "description": "菜单分组的图标文字。",
+            "type": "string",
+            "defaultValue": "可选"
+          },
+          {
+            "prop": "children",
+            "description": "当前节点或导航项包含的下一级项目。",
+            "type": "readonly DlAccordionMenuLink[]",
+            "defaultValue": "必填"
+          },
+          {
+            "prop": "href",
+            "description": "分组通过 children 提供导航链接。",
+            "type": "never",
+            "defaultValue": "可选"
+          }
+        ],
+        "kind": "structure",
+        "title": "DlAccordionMenuGroup"
+      },
+      {
+        "name": "DlAccordionMenuLink",
+        "description": "可直接激活的导航链接。",
+        "rows": [
+          {
+            "prop": "id",
+            "description": "控件或输入元素使用的唯一标识。",
+            "type": "string",
+            "defaultValue": "必填"
+          },
+          {
+            "prop": "label",
+            "description": "控件的显示标签或无障碍名称。",
+            "type": "string",
+            "defaultValue": "必填"
+          },
+          {
+            "prop": "icon",
+            "description": "菜单链接的图标文字。",
+            "type": "string",
+            "defaultValue": "可选"
+          },
+          {
+            "prop": "href",
+            "description": "点击导航项后前往的目标地址。",
+            "type": "string",
+            "defaultValue": "必填"
+          },
+          {
+            "prop": "children",
+            "description": "链接项通过 href 指定页面。",
+            "type": "never",
+            "defaultValue": "可选"
+          }
+        ],
+        "kind": "structure",
+        "title": "DlAccordionMenuLink[]"
+      }
+    ]
+  },
   "alert-dialog": {
     "props": [
       {
@@ -808,6 +962,17 @@ export default {
         ]
       }
     ]
+  },
+  "chevron-icon": {
+    "props": [
+      {
+        "prop": "direction",
+        "description": "指定 SVG 箭头朝下、朝左、朝右或朝上，默认朝下。",
+        "type": "'down' | 'left' | 'right' | 'up'",
+        "defaultValue": "'down'"
+      }
+    ],
+    "relatedTypes": []
   },
   "choice-portal": {
     "props": [
@@ -8430,6 +8595,12 @@ export default {
         "defaultValue": "false"
       },
       {
+        "prop": "portalTo",
+        "description": "浮层的挂载元素或选择器；局部全屏时可传入全屏容器。",
+        "type": "string | HTMLElement",
+        "defaultValue": "undefined"
+      },
+      {
         "prop": "zIndex",
         "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
         "type": "number",
@@ -9179,6 +9350,12 @@ export default {
         "prop": "name",
         "description": "参与表单提交时使用的字段名称。",
         "type": "string",
+        "defaultValue": "undefined"
+      },
+      {
+        "prop": "portalTo",
+        "description": "浮层的挂载元素或选择器；局部全屏时可传入全屏容器。",
+        "type": "string | HTMLElement",
         "defaultValue": "undefined"
       },
       {

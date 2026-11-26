@@ -15,6 +15,11 @@ define(['badge', 'aspect-ratio', 'avatar', 'input-hidden', 'label', 'progress', 
   keys: ['无独立按键'],
 })
 
+define(['chevron-icon'], {
+  summary: 'SVG 为装饰元素，焦点和键盘操作由包含它的按钮或链接负责。',
+  keys: ['Tab 聚焦触发器', 'Enter / Space 展开或收起示例面板'],
+})
+
 define(['container', 'stack', 'cluster', 'grid', 'page-frame'], {
   summary: '布局组件本身不加入 Tab 顺序，焦点只落在内容插槽中的真实交互控件上。',
   keys: ['无独立按键', 'Tab 按文档顺序进入插槽内容'],
@@ -111,6 +116,11 @@ define(['data-table'], {
 define(['accordion', 'collapsible'], {
   summary: '标题或触发器是唯一交互入口，内容展开后自然加入页面 Tab 顺序。',
   keys: ['Enter / Space 展开或折叠', '方向键在同组标题间移动'],
+})
+
+define(['accordion-menu'], {
+  summary: '搜索字段、分组按钮与可见链接按页面顺序接收键盘焦点。',
+  keys: ['Tab / Shift+Tab 在可见控件间移动', 'Enter / Space 展开分组', 'Enter 激活链接或搜索首项'],
 })
 
 define(['alert-dialog', 'dialog', 'drawer', 'popover'], {

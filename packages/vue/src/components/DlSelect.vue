@@ -15,7 +15,10 @@ import { tv } from 'tailwind-variants'
 import { useDlSelectLayer } from '../composables/useDlLayer'
 import { useDlHoverValue } from '../composables/useDlHoverValue'
 import type { DlSize } from '../types'
+import DlChevronIcon from './DlChevronIcon.vue'
 import type { DlSelectOption } from './select.types'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
   open?: boolean
@@ -26,6 +29,7 @@ const props = withDefaults(defineProps<{
   size?: DlSize
   disabled?: boolean
   name?: string
+  portalTo?: string | HTMLElement
   zIndex?: number
 }>(), {
   open: undefined,
@@ -73,11 +77,11 @@ function select(value: unknown) { if (typeof value === 'string' && value) emit('
     @update:open="openChanged"
     @update:model-value="select"
   >
-    <SelectTrigger data-dl data-slot="select-trigger" :class="triggerClasses">
+    <SelectTrigger v-bind="$attrs" data-dl data-slot="select-trigger" :class="triggerClasses">
       <SelectValue :placeholder="placeholder" />
-      <span class="text-[0.68rem] text-[var(--dl-text-faint)]" aria-hidden="true">▼</span>
+      <DlChevronIcon class="shrink-0 text-[var(--dl-text-faint)]" />
     </SelectTrigger>
-    <SelectPortal>
+    <SelectPortal :to="portalTo">
       <SelectContent
         data-dl
         data-slot="select-content"

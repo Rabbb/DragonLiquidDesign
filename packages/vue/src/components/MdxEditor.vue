@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { chevronDownPath } from './chevron'
 import type { DlMdxSelection } from './dl-mdx.commands'
 import { DL_MDX_CLIPBOARD_TYPE, writeDlMdxClipboard } from './dl-mdx.clipboard'
 import { convertDlHtmlToMdx } from './dl-mdx.html'
@@ -60,6 +61,36 @@ let disposed = false
 let pendingSelection: DlMdxSelection | undefined
 let pendingFocus = false
 
+function createFoldMarker(open: boolean): HTMLElement {
+  const marker = document.createElement('span')
+  marker.title = 'Fold line'
+
+  const namespace = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(namespace, 'svg')
+  svg.setAttribute('width', '12')
+  svg.setAttribute('height', '12')
+  svg.setAttribute('viewBox', '0 0 16 16')
+  svg.setAttribute('fill', 'none')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('focusable', 'false')
+
+  const path = document.createElementNS(namespace, 'path')
+  path.setAttribute('d', chevronDownPath)
+  path.setAttribute('stroke', 'currentColor')
+  path.setAttribute('stroke-width', '1.6')
+  path.setAttribute('stroke-linecap', 'round')
+  path.setAttribute('stroke-linejoin', 'round')
+
+  if (!open) {
+    marker.title = 'Unfold line'
+    path.setAttribute('transform', 'rotate(-90 8 8)')
+  }
+
+  svg.append(path)
+  marker.append(svg)
+  return marker
+}
+
 onMounted(async () => {
   try {
     const [commands, autocomplete, cssLanguage, javascriptLanguage, jsonLanguage, markdownModule, language, languageData, lint, highlight, loadedState, loadedView] = await Promise.all([
@@ -108,6 +139,7 @@ onMounted(async () => {
       '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: 'rgba(59, 130, 246, .16)' },
       '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--dl-accent)' },
       '.cm-foldGutter span': { color: 'var(--dl-accent)' },
+      '.cm-foldGutter svg': { display: 'inline-block', verticalAlign: 'middle' },
       '.cm-foldPlaceholder': {
         margin: '0 .28rem',
         padding: '.12rem .42rem',
@@ -317,7 +349,7 @@ onMounted(async () => {
         doc: props.modelValue,
         extensions: [
           loadedView.lineNumbers(),
-          language.foldGutter({ openText: '⌄', closedText: '›' }),
+          language.foldGutter({ markerDOM: createFoldMarker }),
           loadedView.highlightSpecialChars(),
           commands.history(),
           loadedView.drawSelection(),

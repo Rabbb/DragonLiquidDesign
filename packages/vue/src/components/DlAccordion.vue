@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from 'reka-ui'
 import { tv } from 'tailwind-variants'
+import DlChevronIcon from './DlChevronIcon.vue'
 import type { DlAccordionItem } from './primitive.types'
 
 const props = withDefaults(defineProps<{
@@ -20,7 +21,7 @@ const styles = tv({
     root: 'overflow-hidden rounded-[var(--dl-radius-md)] border border-[var(--dl-border)] bg-[var(--dl-surface)] shadow-[var(--dl-shadow)] backdrop-blur-xl',
     item: 'border-b border-[var(--dl-border)] last:border-b-0',
     trigger: 'group flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left text-sm font-semibold text-[var(--dl-text)] outline-none transition hover:bg-[var(--dl-surface-hover)] focus-visible:[box-shadow:inset_var(--dl-focus)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45',
-    icon: 'text-xs text-[var(--dl-accent)] transition-transform duration-200 group-data-[state=open]:rotate-180',
+    icon: 'shrink-0 text-[var(--dl-accent)] transition-transform duration-200 group-data-[state=open]:rotate-180',
     content: 'dl-accordion__content overflow-hidden text-sm text-[var(--dl-text-muted)]',
   },
 })
@@ -44,7 +45,7 @@ const classes = computed(() => styles())
             <span class="block">{{ item.title }}</span>
             <span v-if="item.description" class="mt-1 block text-xs font-normal text-[var(--dl-text-faint)]">{{ item.description }}</span>
           </span>
-          <span :class="classes.icon()" aria-hidden="true">▼</span>
+          <DlChevronIcon :class="classes.icon()" />
         </AccordionTrigger>
       </AccordionHeader>
       <AccordionContent :class="classes.content()">

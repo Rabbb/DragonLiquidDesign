@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  DlAccordionMenu,
   DlBadge,
   DlBreadcrumbs,
   DlButton,
@@ -14,6 +15,7 @@ import {
   DlSiteNavigation,
   DlSiteShell,
   DlStack,
+  type DlAccordionMenuItem,
   type DlNavigationItem,
   type DlSiteNavigationGroup,
 } from '@dragon-liquid/vue'
@@ -44,6 +46,17 @@ const navigationItems: DlNavigationItem[] = [
     { value: 'coverage', label: '覆盖索引', href: '/patterns/coverage' },
   ] },
 ]
+const accordionMenuItems: DlAccordionMenuItem[] = [
+  { id: 'overview', label: '工作流概览', href: '/patterns', icon: '⌂' },
+  { id: 'content', label: '内容工作流', icon: '▤', children: [
+    { id: 'library', label: '收藏库', href: '/patterns/library' },
+    { id: 'create', label: '创建收藏', href: '/patterns/create' },
+  ] },
+  { id: 'production', label: '生产工作流', icon: '▦', children: [
+    { id: 'editor', label: '编辑工作台', href: '/patterns/editor' },
+    { id: 'import', label: '导入任务', href: '/patterns/import' },
+  ] },
+]
 const siteNavigation: DlSiteNavigationGroup[] = [
   { id: 'start', label: '开始', items: [
     { id: 'home', label: '首页', href: '/', icon: '⌂' },
@@ -68,6 +81,7 @@ const siteNavigation: DlSiteNavigationGroup[] = [
           <a href="/components/button/basic"><DlButton variant="secondary" size="lg">返回组件 API</DlButton></a>
         </div>
         <div class="pattern-navigation-sample"><small>WORKFLOW NAVIGATION</small><DlNavigationMenu :items="navigationItems" /></div>
+        <DlAccordionMenu :items="accordionMenuItems" active-id="overview" label="工作区侧栏" />
       </div>
       <DlCard class="pattern-system-card" padding="lg">
         <small>OFFICIAL INTERACTION LOOP</small>

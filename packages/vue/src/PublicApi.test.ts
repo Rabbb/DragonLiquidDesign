@@ -21,6 +21,17 @@ describe('public component API', () => {
     for (const name of componentNames) expect(library).toHaveProperty(name)
   })
 
+  it('exports the accordion menu', () => {
+    expect(library).toHaveProperty('DlAccordionMenu')
+    expect(library.getDlComponentBehavior('DlAccordionMenu')).toBeDefined()
+  })
+
+  it('exports a decorative chevron for composing triggers', () => {
+    const wrapper = mount(library.DlChevronIcon, { props: { direction: 'right' } })
+    expect(wrapper.get('svg').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.get('path').attributes('d')).toBeTruthy()
+  })
+
   it('keeps the TodoMoe MarkdownX compatibility alias', () => {
     expect(library.DlMarkdownX).toBe(library.DlMdx)
     expect(library).toHaveProperty('parseDlMdx')

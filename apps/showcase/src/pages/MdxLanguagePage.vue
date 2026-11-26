@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, ref } from 'vue'
 import {
   DlBadge,
+  DlChevronIcon,
   DlInputSearch,
   DlMdx,
   DlSegmented,
@@ -255,7 +256,7 @@ const userscriptBuild = computed(() => buildDlMdxUserscript({
             <summary>
               <span class="mdx-documentation-menu-index">{{ String(groupIndex + 1).padStart(2, '0') }}</span>
               <span><b>{{ group.label }}</b><small>{{ group.description }}</small></span>
-              <i aria-hidden="true">⌄</i>
+              <i aria-hidden="true"><DlChevronIcon /></i>
             </summary>
             <div class="mdx-documentation-submenu">
               <a

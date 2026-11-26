@@ -2,6 +2,7 @@ import { createDlManagedComponent } from './component-behavior'
 import type { DlComponentBehaviorContext, DlComponentEventDefinition, DlComponentMethodDefinition, DlManagedComponent, DlManagedComponentOptions } from './control.types'
 import type { Component } from 'vue'
 import RawDlAccordion from './components/DlAccordion.vue'
+import RawDlAccordionMenu from './components/DlAccordionMenu.vue'
 import RawDlAlertDialog from './components/DlAlertDialog.vue'
 import RawDlAspectRatio from './components/DlAspectRatio.vue'
 import RawDlAutocomplete from './components/DlAutocomplete.vue'
@@ -245,6 +246,7 @@ export const DlAccordion = managed(RawDlAccordion, 'DlAccordion', {
     method('expandAll / collapseAll', '批量展开或折叠面板。', '()'),
   ],
 })
+export const DlAccordionMenu = managed(RawDlAccordionMenu, 'DlAccordionMenu')
 export const DlAlertDialog = managed(RawDlAlertDialog, 'DlAlertDialog')
 export const DlAspectRatio = managed(RawDlAspectRatio, 'DlAspectRatio')
 export const DlAutocomplete = managed(RawDlAutocomplete, 'DlAutocomplete', { domEvents: fieldEvents })

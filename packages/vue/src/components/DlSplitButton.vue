@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { DlSize } from '../types'
 import DlButton from './DlButton.vue'
+import DlChevronIcon from './DlChevronIcon.vue'
 import DlDropdownMenu from './DlDropdownMenu.vue'
 import type { DlMenuItem } from './primitive.types'
 
@@ -106,9 +107,7 @@ const updateOpen = (value: boolean): void => {
           :aria-label="resolvedMenuLabel"
           :aria-expanded="resolvedOpen"
         >
-          <svg class="dl-split-button__chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="m4.5 6 3.5 3.5L11.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <DlChevronIcon class="dl-split-button__chevron" />
         </DlButton>
       </template>
       <template #item="{ item }"><slot name="item" :item="item">{{ item.label }}</slot></template>

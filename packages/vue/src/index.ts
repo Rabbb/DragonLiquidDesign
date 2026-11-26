@@ -14,6 +14,7 @@ export type {
 } from './theme'
 
 export { CalendarDate, Time } from '@internationalized/date'
+export { default as DlChevronIcon } from './components/DlChevronIcon.vue'
 export { default as DlFocusNavigator } from './components/FocusNavigator.vue'
 export { discoverDlFocusNavigatorZones, dlFocusNavigatorTargetSelector } from './components/focus-navigator'
 export type {
@@ -26,7 +27,7 @@ export { formatColorValue, normalizeColorInput, readableColorInk, resolveColorSw
 export type { DlColorFormat, DlColorSwatchOption, DlColorSwatchSource } from './components/color-controls'
 
 export {
-  DlAccordion, DlAlertDialog, DlApiTester, DlAspectRatio, DlAutocomplete, DlAvatar, DlBadge, DlBreadcrumbs, DlButton,
+  DlAccordion, DlAccordionMenu, DlAlertDialog, DlApiTester, DlAspectRatio, DlAutocomplete, DlAvatar, DlBadge, DlBreadcrumbs, DlButton,
   DlCalendar, DlCard, DlCheckbox, DlChoicePortal, DlCluster, DlCollapsible, DlColorArea, DlColorField, DlColorPicker, DlColorSlider,
   DlColorSwatch, DlColorSwatchPicker, DlCombobox, DlContainer, DlContextMenu, DlDataTable, DlDateField, DlDatePicker,
   DlDateRangeField, DlDateRangePicker, DlDialog, DlDrawer, DlDropdownMenu, DlEditable,
@@ -74,6 +75,7 @@ export type {
   DlSiteNavigationItem,
   DlSiteNavigationMode,
 } from './components/site-layout.types'
+export type { DlAccordionMenuGroup, DlAccordionMenuItem, DlAccordionMenuLink } from './components/accordion-menu.types'
 export type {
   DlAccordionItem,
   DlChoiceOption,
