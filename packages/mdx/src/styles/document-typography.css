@@ -164,3 +164,27 @@
     --dl-mdx-heading-2: 1.625em;
   }
 }
+.dl-mdx__editor-pane--inline .cm-editor .cm-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 54rem;
+  min-width: 0;
+  margin-inline: auto;
+  padding: clamp(1.15rem, 3vw, 2.35rem);
+}
+
+.dl-mdx__editor-pane--inline .cm-editor .cm-line {
+  padding-inline: 0;
+}
+
+.dl-mdx__inline-block {
+  white-space: normal;
+  cursor: text;
+}
+
+.dl-mdx .dl-mdx__inline-block .dl-mdx__document {
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}

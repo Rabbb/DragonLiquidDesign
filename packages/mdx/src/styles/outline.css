@@ -36,10 +36,24 @@
   font-size: 0.875rem;
 }
 
-.dl-mdx__document-menu [role='menuitem'] {
+.dl-mdx__document-menu :is([role='menuitem'], [role='menuitemradio']) {
   padding: 0.45rem 0.65rem;
   border-radius: var(--dl-mdx-radius-sm);
   cursor: pointer;
+}
+
+.dl-mdx__document-menu [role='menuitemradio'],
+.dl-mdx__document-menu-trigger.dl-mdx__mode-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dl-mdx__document-menu-trigger.dl-mdx__mode-trigger {
+  margin-inline-start: 0;
+  padding-inline: 0.65rem;
+  white-space: nowrap;
 }
 
 .dl-mdx__document-menu [data-highlighted] {

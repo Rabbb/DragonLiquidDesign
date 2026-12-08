@@ -176,3 +176,4 @@ export type {
 export { getDlComponentBehavior } from '../../shared-control/component-behavior'
 export { default as DlMdxView } from './components/DlMdx.vue'
 export { default as MdxTextHighlight } from './components/MdxTextHighlight.vue'
+export { dlMdxModeLabels, dlMdxModeOptions } from './components/dl-mdx-modes';

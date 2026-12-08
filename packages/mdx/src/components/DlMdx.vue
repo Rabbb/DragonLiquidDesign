@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useId, watch, type ComponentPublicInstance } from 'vue';
-import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui';
+import { DropdownMenuContent, DropdownMenuItem, DropdownMenuItemIndicator, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui';
 import { tv } from 'tailwind-variants'
 import { applyDlMdxCommand, insertDlMdxSnippet, type DlMdxSelection } from './dl-mdx.commands'
 import {
@@ -49,6 +49,7 @@ import { dlMdxHasCode, dlMdxHeadingEntries } from './dl-mdx.outline';
 import { dlMdxCodeFoldingKey, useDlMdxFolding } from './useDlMdxFolding';
 import DlMdxOutline from './DlMdxOutline.vue';
 import { useDlMdxSplitSync } from './useDlMdxSplitSync';
+import { dlMdxModeLabels, dlMdxModeOptions } from './dl-mdx-modes';
 
 type ComponentLibraryEntry = {
   definition: DlMdxComponentDefinition
@@ -235,6 +236,18 @@ const startsInLightweightPreview = props.optimizePreview && props.mode === 'prev
 const document = shallowRef<DlMdxDocument>(startsInLightweightPreview ? parseCachedDlMdx(localSource.value) : parseDlMdx(localSource.value))
 const renderedSource = shallowRef(localSource.value);
 const previewCurrent = computed(() => renderedSource.value === localSource.value);
+const inlinePreview = computed(() => {
+  if (localMode.value !== 'inline' || props.sourceLanguage !== 'mdx') return undefined;
+  return { document: document.value, source: renderedSource.value };
+});
+const modeOptions = computed(() => {
+  if (props.sourceLanguage === 'mdx') return dlMdxModeOptions;
+  return dlMdxModeOptions.filter((option) => option.value !== 'inline');
+});
+const sourceEditorKey = computed(() => {
+  if (inlinePreview.value) return 'inline:mdx';
+  return `source:${props.sourceLanguage}`;
+});
 const splitSyncEnabled = computed(() => {
   if (localMode.value !== 'split' || !resizableSplit.value) return false;
   return activeDocument.value === 'mdx' && props.sourceLanguage === 'mdx';
@@ -282,6 +295,16 @@ const scssPending = compiledScss.pending;
 const scopedPreview = computed(() => {
   if (scssCss.value) return documentStyleScope;
   return undefined;
+});
+const inlineScope = computed(() => {
+  if (!inlinePreview.value || activeDocument.value !== 'mdx') return undefined;
+  return scopedPreview.value;
+});
+const sourcePaneLabel = computed(() => {
+  if (activeDocument.value === 'script') return '脚本附加文档';
+  if (activeDocument.value === 'style') return '样式附加文档';
+  if (inlinePreview.value) return 'Markdown 即时编辑';
+  return 'Markdown 源码';
 });
 const tabScriptLabel = computed(() => {
   if (props.scriptLanguage === 'jsx') return 'JSX';
@@ -404,7 +427,7 @@ const activeDocumentLineCount = computed(() => activeDocumentSource.value.split(
 const rootClass = computed(() => tv({
   base: 'dl-mdx',
   variants: {
-    mode: { edit: 'dl-mdx--edit', preview: 'dl-mdx--preview', split: 'dl-mdx--split' },
+    mode: { edit: 'dl-mdx--edit', preview: 'dl-mdx--preview', split: 'dl-mdx--split', inline: 'dl-mdx--inline' },
     disabled: { true: 'is-disabled', false: '' },
     density: { compact: 'dl-mdx--compact', comfortable: 'dl-mdx--comfortable' },
   },
@@ -574,6 +597,12 @@ function setMode(value: DlMdxMode) {
   localMode.value = value
   emit('update:mode', value)
   if (value !== 'preview') nextTick(() => editorRef.value?.focus())
+}
+
+function selectMode(value: unknown) {
+  const option = modeOptions.value.find((item) => item.value === value);
+  if (!option) return;
+  setMode(option.value);
 }
 
 function openRuntimeEnvironment() {
@@ -952,9 +981,28 @@ function toggleTask(bodyLine: number) {
           </DropdownMenuContent>
         </DropdownMenuPortal>
       </DropdownMenuRoot>
-      <div v-if="showModeSwitch" class="dl-mdx__mode-switch" aria-label="编辑模式">
-        <button v-for="item in ([['edit', '编辑'], ['preview', '渲染'], ['split', '编辑 + 渲染']] as const)" :key="item[0]" type="button" :class="{ active: localMode === item[0] }" :aria-pressed="localMode === item[0]" @click="setMode(item[0])">{{ item[1] }}</button>
-      </div>
+      <DropdownMenuRoot v-if="showModeSwitch">
+        <DropdownMenuTrigger class="dl-mdx__document-menu-trigger dl-mdx__mode-trigger" :aria-label="`编辑模式：${dlMdxModeLabels[localMode]}`">
+          {{ dlMdxModeLabels[localMode] }}
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </DropdownMenuTrigger>
+        <DropdownMenuPortal>
+          <DropdownMenuContent class="dl-mdx__document-menu" align="end" :side-offset="6" aria-label="编辑模式">
+            <DropdownMenuRadioGroup :model-value="localMode" @update:model-value="selectMode">
+              <DropdownMenuRadioItem v-for="option in modeOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+                <DropdownMenuItemIndicator>
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+                    <path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </DropdownMenuItemIndicator>
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenuPortal>
+      </DropdownMenuRoot>
     </header>
 
     <MdxDialog v-model:open="outlineOpen" title="文档大纲" description="按标题定位正文。">
@@ -1218,20 +1266,27 @@ function toggleTask(bodyLine: number) {
           </section>
         </template>
       </MdxSplitPane>
-      <section v-if="localMode !== 'preview' && (localMode !== 'split' || !resizableSplit)" class="dl-mdx__editor-pane" :class="{ 'dl-mdx__editor-pane--companion': activeDocument !== 'mdx' }" :aria-label="activeDocument === 'mdx' ? 'Markdown 源码' : activeDocument === 'script' ? '脚本附加文档' : '样式附加文档'">
+      <section
+        v-if="localMode !== 'preview' && (localMode !== 'split' || !resizableSplit)"
+        class="dl-mdx__editor-pane"
+        :class="{ 'dl-mdx__editor-pane--companion': activeDocument !== 'mdx', 'dl-mdx__editor-pane--inline': inlinePreview && activeDocument === 'mdx' }"
+        :data-dl-mdx-scope="inlineScope"
+        :aria-label="sourcePaneLabel"
+      >
         <MdxEditor
           v-if="activeDocument === 'mdx'"
-          :key="`source:${sourceLanguage}`"
+          :key="sourceEditorKey"
           ref="editorRef"
           :model-value="localSource"
           :placeholder="placeholder"
           :readonly="readonly"
           :disabled="disabled"
           :line-wrapping="lineWrapping"
-          :fold-components="foldComponents"
-          :fold-code="defaultCodeCollapsed"
+          :fold-components="foldComponents && !inlinePreview"
+          :fold-code="defaultCodeCollapsed && !inlinePreview"
+          :inline-preview="inlinePreview"
           :aria-label="`${ariaLabel}编辑器`"
-        :document-language="sourceLanguage"
+          :document-language="sourceLanguage"
           :registry="activeRegistry"
           :language-options="effectiveLanguageOptions"
           :attachment-adapter="attachmentAdapter"
@@ -1243,7 +1298,25 @@ function toggleTask(bodyLine: number) {
           @error="emit('error', $event)"
           @html-paste="emit('html-paste', $event)"
           @preview-request="setMode('preview')"
-        />
+        >
+          <template #inline-block="{ blocks }">
+            <MdxPreview
+              :document="document"
+              :blocks="blocks"
+              :link-policy="policy"
+              :task-interactive="taskInteractive && canEdit && previewCurrent"
+              :lock-literal-bindings="lockLiteralBindings"
+              :empty-text="emptyText"
+              :component-slots="$slots"
+              :registry="activeRegistry"
+              :actions="props.actions"
+              :security-policy="injectedSecurityPolicy"
+              @toggle-task="toggleTask"
+              @error="emit('error', $event)"
+              @action="emit('action', $event)"
+            />
+          </template>
+        </MdxEditor>
         <MdxEditor
           v-else-if="activeDocument === 'script'"
           :key="scriptLanguage"
@@ -1270,7 +1343,7 @@ function toggleTask(bodyLine: number) {
           @error="emit('error', $event)"
         />
       </section>
-      <section v-if="localMode !== 'edit' && (localMode !== 'split' || !resizableSplit)" class="dl-mdx__preview-pane" :aria-busy="parsing">
+      <section v-if="localMode === 'preview' || (localMode === 'split' && !resizableSplit)" class="dl-mdx__preview-pane" :aria-busy="parsing">
         <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
         <MdxPreview
           ref="previewRef"

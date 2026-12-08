@@ -1,4 +1,4 @@
-export type DlMdxMode = 'edit' | 'preview' | 'split'
+export type DlMdxMode = 'edit' | 'preview' | 'split' | 'inline';
 
 export interface DlMdxAttachmentUpload {
   sourceUrl: string

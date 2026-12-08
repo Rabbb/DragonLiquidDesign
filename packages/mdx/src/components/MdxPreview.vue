@@ -7,11 +7,12 @@ import MdxBlock from './MdxBlock.vue'
 
 defineProps<{
   document: DlMdxDocument
+  blocks?: DlMdxBlockValue[];
   linkPolicy: Required<DlMdxLinkPolicy>
   taskInteractive: boolean
   lockLiteralBindings: boolean
   emptyText: string
-  ariaLabel: string
+  ariaLabel?: string;
   componentSlots: Slots
   registry?: DlMdxRegistry
   actions?: DlMdxActionMap
@@ -79,12 +80,12 @@ defineExpose({ article, revealHeading });
 
 <template>
   <article ref="article" class="dl-mdx__document" :class="{ 'is-editable': editable }" :aria-label="ariaLabel" :title="editable ? '双击进入源码编辑，Esc 返回渲染' : undefined" @dblclick="editable && requestEdit($event)">
-    <div v-if="!document.blocks.length" class="dl-mdx__empty">
+    <div v-if="!(blocks ?? document.blocks).length" class="dl-mdx__empty">
       <component v-if="componentSlots.empty" :is="componentSlots.empty" />
       <template v-else>{{ emptyText }}</template>
     </div>
     <MdxBlock
-      v-for="(block, index) in document.blocks"
+      v-for="(block, index) in (blocks ?? document.blocks)"
       v-else
       :key="blockKey(block, index)"
       :block="block"

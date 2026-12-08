@@ -26,7 +26,12 @@ const source = ref('# Hello MarkdownX')
 </template>
 ```
 
+## 编辑模式
+
+工具栏的编辑模式菜单提供「编辑」「预览」「分栏」和「即时编辑」。即时编辑（`mode="inline"`）在单栏内渲染文档。点击任意内容块或将光标移入该块时，可以直接修改 Markdown 源码，移出后恢复渲染。可以使用 `v-model:mode` 控制当前模式。
+
 ## 使用 DL 官方组件块
+
 
 在已安装 `@dragon-liquid/dlmdx` 0.1.2 与 `@dragon-liquid/vue` 0.6.0-alpha.86 的项目中，从 DL Vue 的 MDX 入口加载官方注册表。
 

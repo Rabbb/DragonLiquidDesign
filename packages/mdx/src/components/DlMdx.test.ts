@@ -259,24 +259,31 @@ describe('DlMdx', () => {
     wrapper.unmount()
   })
 
-  it('lets the host hide the mode switch and control edit or preview directly', async () => {
+  it('lets the host hide the mode menu and control the mode directly', async () => {
     const wrapper = mount(DlMdx, {
       props: { modelValue: '# Controlled view', mode: 'edit', showModeSwitch: false, debounce: 0 },
-    })
+    });
 
-    expect(wrapper.attributes('data-mode-switch')).toBe('false')
-    expect(wrapper.find('.dl-mdx__mode-switch').exists()).toBe(false)
-    expect(wrapper.classes()).toContain('dl-mdx--edit')
+    expect(wrapper.attributes('data-mode-switch')).toBe('false');
+    expect(wrapper.find('.dl-mdx__mode-trigger').exists()).toBe(false);
+    expect(wrapper.classes()).toContain('dl-mdx--edit');
 
-    await wrapper.setProps({ mode: 'preview' })
-    expect(wrapper.classes()).toContain('dl-mdx--preview')
-    expect(wrapper.get('h1').text()).toContain('Controlled view')
+    await wrapper.setProps({ mode: 'preview' });
+    expect(wrapper.classes()).toContain('dl-mdx--preview');
+    expect(wrapper.get('h1').text()).toContain('Controlled view');
 
-    await wrapper.setProps({ showModeSwitch: true })
-    expect(wrapper.findAll('.dl-mdx__mode-switch button').map(button => button.text())).toEqual(['编辑', '渲染', '编辑 + 渲染'])
-    await wrapper.findAll('.dl-mdx__mode-switch button')[0]!.trigger('click')
-    expect(wrapper.emitted('update:mode')?.at(-1)).toEqual(['edit'])
-  })
+    await wrapper.setProps({ showModeSwitch: true });
+    const trigger = wrapper.get('.dl-mdx__mode-trigger');
+    expect(trigger.attributes('aria-label')).toBe('编辑模式：预览');
+    await trigger.trigger('keydown', { key: 'Enter' });
+    const choices = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    expect(choices.map((item) => item.textContent?.trim())).toEqual(['编辑', '预览', '分栏', '即时编辑']);
+    const inline = choices.find((item) => item.textContent?.trim() === '即时编辑');
+    inline?.click();
+    await nextTick();
+    expect(wrapper.emitted('update:mode')?.at(-1)).toEqual(['inline']);
+    wrapper.unmount();
+  });
 
   it('keeps literal component values immutable when the website binding policy is enabled', async () => {
     const ValueControl = defineComponent({

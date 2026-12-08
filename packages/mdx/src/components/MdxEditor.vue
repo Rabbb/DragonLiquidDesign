@@ -9,6 +9,7 @@ import { createDlMdxEditorTypography } from './dl-mdx-editor-typography';
 import { analyzeDlMdx, completeDlMdx, hoverDlMdx, type DlMdxLanguageOptions } from './dl-mdx.language'
 import type { DlMdxRegistry } from './dl-mdx.registry'
 import type { DlMdxAttachmentAdapter, DlMdxHtmlPasteResult } from './dl-mdx.types'
+import { useDlMdxInlinePreview, type DlMdxInlinePreview } from './useDlMdxInlinePreview';
 
 export type DlMdxEditorDocumentLanguage = 'mdx' | 'javascript' | 'typescript' | 'jsx' | 'json' | 'css' | 'scss';
 
@@ -23,6 +24,7 @@ const props = withDefaults(defineProps<{
   foldComponents?: boolean
   foldCode?: boolean
   syncViewport?: boolean;
+  inlinePreview?: DlMdxInlinePreview;
   registry?: DlMdxRegistry
   languageOptions?: DlMdxLanguageOptions
   attachmentAdapter?: DlMdxAttachmentAdapter
@@ -59,6 +61,7 @@ const emit = defineEmits<{
 
 const host = ref<HTMLElement>()
 let view: import('@codemirror/view').EditorView | undefined
+const { createExtension: createInlinePreview, widgets: inlineWidgets } = useDlMdxInlinePreview(() => props.inlinePreview);
 let editable: import('@codemirror/state').Compartment | undefined
 let wrapping: import('@codemirror/state').Compartment | undefined
 let viewModule: typeof import('@codemirror/view') | undefined
@@ -351,13 +354,22 @@ onMounted(async () => {
       })
       : []
 
+    const gutterExtensions = [];
+    const inlineExtensions = [];
+    if (props.inlinePreview) {
+      const inlineExtension = createInlinePreview(loadedState, loadedView, () => view);
+      inlineExtensions.push(inlineExtension);
+    } else {
+      gutterExtensions.push(loadedView.lineNumbers(), language.foldGutter({ markerDOM: createFoldMarker }));
+    }
+
     view = new loadedView.EditorView({
       parent: host.value,
       state: loadedState.EditorState.create({
         doc: props.modelValue,
         extensions: [
-          loadedView.lineNumbers(),
-          language.foldGutter({ markerDOM: createFoldMarker }),
+          ...gutterExtensions,
+          ...inlineExtensions,
           loadedView.highlightSpecialChars(),
           commands.history(),
           loadedView.drawSelection(),
@@ -515,6 +527,7 @@ function foldInitialSource() {
 }
 
 function setAllFolding(collapsed: boolean) {
+  if (props.inlinePreview) return;
   if (!view || !languageModule || props.documentLanguage !== 'mdx') return;
   if (collapsed) {
     if (props.foldComponents) setComponentFolding(true);
@@ -608,5 +621,9 @@ defineExpose({ getSelection, getCursorLine, getViewportPosition, replaceDocument
     ref="host"
     class="dl-mdx__editor-host"
     :class="{ 'is-disabled': disabled, 'dl-mdx__editor-host--text': documentLanguage === 'mdx' }"
-  />
+  >
+    <Teleport v-for="[target, widget] in inlineWidgets" :key="widget.key" :to="target">
+      <slot name="inline-block" :blocks="widget.blocks" />
+    </Teleport>
+  </div>
 </template>
