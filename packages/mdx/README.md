@@ -112,6 +112,31 @@ const document = parseDlMdx('# Archive\n\n- [x] indexed')
 
 语言服务提供组件、属性、事件、动作和枚举补全，悬浮类型说明、可修复诊断，以及由 `formatOptions` 控制的确定性格式化。按 `Ctrl+Space` 主动补全，按 `Shift+Alt+F` 格式化 MDX 主文档。
 
+「文档工具」菜单可打开大纲，也可批量展开或折叠。大纲按标题层级展示正文，点击标题定位到预览或源码。大纲与菜单的批量操作同时作用于大纲分支和文档代码。代码块默认折叠，每个预览代码块可单独切换、复制，打印时呈现完整代码。传入 `:fold-code="false"` 可以默认展开。
+
+双栏模式下，移动 Markdown 光标会定位到对应的预览内容，滚动预览也会移动源码光标和编辑区视口。已折叠的代码按代码块定位，展开后可定位到代码行。切换到 SCSS 或 JSX 编辑区时暂停 Markdown 光标同步。
+
+宿主可通过 `openOutline()`、`expandAll()` 和 `collapseAll()` 接入自己的文档工具栏。需要独立显示大纲时，可将 `createDlMdxOutline()` 的结果传给 `<DlMdxOutline :items="outline" @select="jumpToHeading" />`。
+
+### 文档排版与随文档保存的伴随源码
+
+Markdown 编辑区与预览共享正文字体、标题字号、行高和缩进。行内代码、代码块及伴随源码编辑区使用等宽字体。通过 `typography` 传入 `fontSize`（px）、`lineHeight`（倍数）、`paragraphGap`（px）、`firstLineIndent`（em）和 `align`（`start`、`center`、`end`、`justify`）。省略的字段继承当前密度的默认排版。
+
+需要用一个字符串保存全文的宿主可以通过 `parseDlMdxDocumentOptions` 和 `writeDlMdxDocumentOptions` 读写排版、SCSS 和 JSX，再让编辑器和阅读器解析同一份源文档。对编辑器打开伴随文档页签，阅读器使用 `mode="preview"`。
+
+```vue
+<DlMdx
+  v-model="source"
+  embedded-document-options
+  show-companion-documents
+  execute-companion-script
+  script-language="jsx"
+  style-language="scss"
+/>
+```
+
+在 JSX 页签声明 `export function Note() { return <p className="note">说明</p>; }`，在 MDX 正文使用 `<Note />`。JSX 由 DlMdx 模板运行时解释。SCSS 支持变量、嵌套和 mixin，编译后的选择器限定在当前预览正文内，禁止外部资源及全局样式规则。打印宿主可等待 `[data-mdx-style-loading="true"]` 消失再排版。
+
 编辑态粘贴富文本时优先读取 `text/html`：标题、段落、显式换行、粗斜体、删除线、下划线、背景标记、上下标、链接、嵌套/任务列表、引用、代码块和表格都会转换为可维护的 MarkdownX。Word/WPS 的 `MsoHeading`、`mso-list` 与常见内联样式会先归一为语义结构；`rowspan` / `colspan` 会展开为规则表格，并保留列对齐。脚本、iframe、对象节点、危险 URL 和网页布局样式始终丢弃。
 
 普通复制会同时写入精确 MarkdownX、`text/markdown`、纯文本和语义 HTML：粘贴回 `DlMdx` 时使用私有 MIME 保持组件源码无损，粘贴到邮件、Word 等富编辑器时使用 HTML。渲染态双击正文即可进入源码编辑，按 `Escape` 返回渲染，保留“预览优先、需要时看源码”的文档体验。

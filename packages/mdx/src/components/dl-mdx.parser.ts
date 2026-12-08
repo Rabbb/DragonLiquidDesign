@@ -161,7 +161,7 @@ function htmlElementToBlocks(element: Element, sourceLine: number, slugCounts: M
   const nestedBlocks = () => Array.from(element.childNodes).flatMap((child) => {
     if (child.nodeType === 3) {
       const value = child.textContent?.trim()
-      return value ? [{ type: 'paragraph', tokens: parseDlMdxInline(value) } as DlMdxBlock] : []
+      return value ? [{ type: 'paragraph', tokens: parseDlMdxInline(value), sourceLine } as DlMdxBlock] : []
     }
     return child.nodeType === 1 ? htmlElementToBlocks(child as Element, sourceLine, slugCounts) : []
   })
@@ -172,13 +172,13 @@ function htmlElementToBlocks(element: Element, sourceLine: number, slugCounts: M
     const rawSlug = headingText.toLowerCase().replace(/[`*_~]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'section'
     const count = slugCounts.get(rawSlug) ?? 0
     slugCounts.set(rawSlug, count + 1)
-    return [{ type: 'heading', level, id: count ? `${rawSlug}-${count + 1}` : rawSlug, tokens: inlineChildren() }]
+    return [{ type: 'heading', level, id: count ? `${rawSlug}-${count + 1}` : rawSlug, tokens: inlineChildren(), sourceLine }];
   }
-  if (tag === 'p') return [{ type: 'paragraph', tokens: inlineChildren() }]
+  if (tag === 'p') return [{ type: 'paragraph', tokens: inlineChildren(), sourceLine }];
   if (tag === 'div' || tag === 'blockquote') {
     const hasBlockChild = Array.from(element.children).some(child => blockTags.has(child.tagName.toLowerCase()))
-    const blocks = hasBlockChild ? nestedBlocks() : [{ type: 'paragraph', tokens: inlineChildren() } as DlMdxBlock]
-    return tag === 'blockquote' ? [{ type: 'blockquote', blocks }] : blocks
+    const blocks = hasBlockChild ? nestedBlocks() : [{ type: 'paragraph', tokens: inlineChildren(), sourceLine } as DlMdxBlock];
+    return tag === 'blockquote' ? [{ type: 'blockquote', blocks, sourceLine }] : blocks;
   }
   if (tag === 'ul' || tag === 'ol') {
     const ordered = tag === 'ol'
@@ -199,15 +199,21 @@ function htmlElementToBlocks(element: Element, sourceLine: number, slugCounts: M
         }
         return { tokens, sourceLine, children }
       })
-    return items.length ? [{ type: 'list', ordered, start: Number.isFinite(parsedStart) && parsedStart > 0 ? parsedStart : 1, items }] : []
+    return items.length ? [{ type: 'list', ordered, start: Number.isFinite(parsedStart) && parsedStart > 0 ? parsedStart : 1, items, sourceLine }] : [];
   }
   if (tag === 'pre') {
     const code = element.querySelector(':scope > code')
     const language = code?.getAttribute('class')?.match(/(?:^|\s)language-([\w+-]+)/i)?.[1]?.toLowerCase() ?? 'text'
-    return [{ type: 'code', language, value: code?.textContent ?? element.textContent ?? '', id: `code-${sourceLine}` }]
+    const base = `code-${sourceLine}`;
+    const key = `\0${base}`;
+    const count = slugCounts.get(key) ?? 0;
+    slugCounts.set(key, count + 1);
+    let id = base;
+    if (count) id = `${base}-${count + 1}`;
+    return [{ type: 'code', language, value: code?.textContent ?? element.textContent ?? '', id, sourceLine }];
   }
-  if (tag === 'hr') return [{ type: 'divider' }]
-  return [{ type: 'paragraph', tokens: textToken(element.outerHTML) }]
+  if (tag === 'hr') return [{ type: 'divider', sourceLine }];
+  return [{ type: 'paragraph', tokens: textToken(element.outerHTML), sourceLine }];
 }
 
 function parseHtmlBlocks(source: string, sourceLine: number, slugCounts: Map<string, number>): DlMdxBlock[] | undefined {
@@ -216,7 +222,7 @@ function parseHtmlBlocks(source: string, sourceLine: number, slugCounts: Map<str
   return Array.from(document.body.childNodes).flatMap((node) => {
     if (node.nodeType === 3) {
       const value = node.textContent?.trim()
-      return value ? [{ type: 'paragraph', tokens: parseDlMdxInline(value) } as DlMdxBlock] : []
+      return value ? [{ type: 'paragraph', tokens: parseDlMdxInline(value), sourceLine } as DlMdxBlock] : []
     }
     return node.nodeType === 1 ? htmlElementToBlocks(node as Element, sourceLine, slugCounts) : []
   })
@@ -314,7 +320,9 @@ function parseBlocks(lines: SourceLine[], slugCounts: Map<string, number>): DlMd
         body.push(lines[cursor].text)
         cursor += 1
       }
-      blocks.push({ type: 'code', language: (fence[2] || 'text').toLowerCase(), value: body.join('\n'), id: `code-${line.number}` })
+      const language = (fence[2] || 'text').toLowerCase();
+      const value = body.join('\n');
+      blocks.push({ type: 'code', language, value, id: `code-${line.number}`, sourceLine: line.number, sourceContentLine: line.number + 1 });
       index = cursor < lines.length ? cursor + 1 : cursor
       continue
     }
@@ -334,13 +342,13 @@ function parseBlocks(lines: SourceLine[], slugCounts: Map<string, number>): DlMd
       const rawSlug = heading[2].toLowerCase().replace(/[`*_~]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'section'
       const count = slugCounts.get(rawSlug) ?? 0
       slugCounts.set(rawSlug, count + 1)
-      blocks.push({ type: 'heading', level: heading[1].length, id: count ? `${rawSlug}-${count + 1}` : rawSlug, tokens: parseDlMdxInline(heading[2]) })
+      blocks.push({ type: 'heading', level: heading[1].length, id: count ? `${rawSlug}-${count + 1}` : rawSlug, tokens: parseDlMdxInline(heading[2]), sourceLine: line.number });
       index += 1
       continue
     }
 
     if (dividerLine.test(line.text)) {
-      blocks.push({ type: 'divider' })
+      blocks.push({ type: 'divider', sourceLine: line.number });
       index += 1
       continue
     }
@@ -351,7 +359,8 @@ function parseBlocks(lines: SourceLine[], slugCounts: Map<string, number>): DlMd
         quoted.push({ ...lines[index], text: lines[index].text.replace(/^\s*>\s?/, '') })
         index += 1
       }
-      blocks.push({ type: 'blockquote', blocks: parseBlocks(quoted, slugCounts) })
+      const quotedBlocks = parseBlocks(quoted, slugCounts);
+      blocks.push({ type: 'blockquote', blocks: quotedBlocks, sourceLine: line.number });
       continue
     }
 
@@ -382,7 +391,7 @@ function parseBlocks(lines: SourceLine[], slugCounts: Map<string, number>): DlMd
         })
         cursor = nestedEnd
       }
-      blocks.push({ type: 'list', ordered, start, items })
+      blocks.push({ type: 'list', ordered, start, items, sourceLine: line.number });
       index = cursor
       continue
     }
@@ -402,7 +411,8 @@ function parseBlocks(lines: SourceLine[], slugCounts: Map<string, number>): DlMd
         rows.push(splitTableRow(lines[index].text).map(parseDlMdxInline))
         index += 1
       }
-      blocks.push({ type: 'table', headers: headers.map(parseDlMdxInline), rows, alignments })
+      const headerTokens = headers.map(parseDlMdxInline);
+      blocks.push({ type: 'table', headers: headerTokens, rows, alignments, sourceLine: line.number });
       continue
     }
 
@@ -412,7 +422,10 @@ function parseBlocks(lines: SourceLine[], slugCounts: Map<string, number>): DlMd
       paragraph.push(lines[index].text.trimStart())
       index += 1
     }
-    blocks.push({ type: 'paragraph', tokens: parseDlMdxInline(paragraph.join('\n')) })
+    const body = paragraph.join('\n');
+    const tokens = parseDlMdxInline(body);
+    const sourceEndLine = lines[index - 1].number;
+    blocks.push({ type: 'paragraph', tokens, sourceLine: line.number, sourceEndLine });
   }
   return blocks
 }
@@ -436,12 +449,25 @@ export function parseDlMdxWithTypeScript(source: string): DlMdxDocument {
 }
 
 export function parseDlMdx(source: string): DlMdxDocument {
-  source = parseDlMdxFrontMatter(source).body
+  const frontMatter = parseDlMdxFrontMatter(source);
+  const body = frontMatter.body;
+  let document: DlMdxDocument;
   // DOMParser remains the allowlisted HTML adapter. Pure Markdown and MarkdownX
   // component blocks use the synchronous Rust/WASM core.
-  if (htmlBlockStart.test(source) || inlineHtmlTag.test(source)) return parseDlMdxWithTypeScript(source)
-  try { return parseDlMdxWithRust(source) }
-  catch { return parseDlMdxWithTypeScript(source) }
+  if (htmlBlockStart.test(body) || inlineHtmlTag.test(body)) {
+    document = parseDlMdxWithTypeScript(body);
+  } else {
+    try {
+      document = parseDlMdxWithRust(body);
+    } catch {
+      document = parseDlMdxWithTypeScript(body);
+    }
+  }
+  if (frontMatter.raw) {
+    const sourceLines = source.split(/\r\n?|\n/).length;
+    document.sourceLineOffset = sourceLines - document.stats.lineCount;
+  }
+  return document;
 }
 
 function inspectDlMdxUrl(value: string): DlMdxUrlInspection {

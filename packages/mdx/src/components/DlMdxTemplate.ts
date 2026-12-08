@@ -47,7 +47,13 @@ function attributeValue(attribute: DlMdxTemplateAttribute, scope: DlMdxTemplateS
 }
 
 function attributes(node: Extract<DlMdxTemplateNode, { type: 'element' }>, scope: DlMdxTemplateScope) {
-  return Object.fromEntries(node.attributes.map(attribute => [attribute.name, attributeValue(attribute, scope)]))
+  const props: Record<string, unknown> = Object.create(null);
+  for (const attribute of node.attributes) {
+    let name = attribute.name;
+    if (name === 'className') name = 'class';
+    props[name] = attributeValue(attribute, scope);
+  }
+  return props;
 }
 
 function primitive(value: unknown): VNodeChild {
@@ -135,7 +141,25 @@ function namedChildren(node: Extract<DlMdxTemplateNode, { type: 'element' }>) {
   return { named, defaults }
 }
 
-function templateRenderer(program: DlMdxTemplateProgram, registry: DlMdxRegistry | undefined, hostSlots: Slots, lockLiteralBindings: boolean, entry?: string) {
+function templateRenderer(program: DlMdxTemplateProgram, registry: DlMdxRegistry | undefined, hostSlots: Slots, lockLiteralBindings: boolean, entry: string | undefined, bounded: boolean) {
+  let depth = 0;
+  let renderedNodes = 0;
+
+  function renderNode(node: DlMdxTemplateNode, scope: DlMdxTemplateScope): VNodeChild {
+    if (!bounded) return renderNodeContent(node, scope);
+
+    renderedNodes += 1;
+    if (renderedNodes > 2000) return null;
+    if (depth >= 64) return h('span', { class: 'dl-mdx-template__error' }, 'JSX 组件嵌套超过限制。');
+
+    depth += 1;
+    try {
+      return renderNodeContent(node, scope);
+    } finally {
+      depth -= 1;
+    }
+  }
+
   const renderNodes = (nodes: DlMdxTemplateNode[], scope: DlMdxTemplateScope): VNodeChild[] => nodes.flatMap(node => {
     const rendered = renderNode(node, scope)
     return Array.isArray(rendered) ? rendered : [rendered]
@@ -147,7 +171,7 @@ function templateRenderer(program: DlMdxTemplateProgram, registry: DlMdxRegistry
     return renderNode(component.root, scope)
   }
 
-  const renderNode = (node: DlMdxTemplateNode, scope: DlMdxTemplateScope): VNodeChild => {
+  const renderNodeContent = (node: DlMdxTemplateNode, scope: DlMdxTemplateScope): VNodeChild => {
     if (node.type === 'text') return node.value.trim() ? node.value : null
     if (node.type === 'expression') return primitive(evaluateDlMdxTemplateExpression(node.expression, scope))
     const props = attributes(node, scope)
@@ -188,6 +212,7 @@ function templateRenderer(program: DlMdxTemplateProgram, registry: DlMdxRegistry
   }
 
   return (scope: DlMdxTemplateScope) => {
+    renderedNodes = 0;
     const selected = program.functions[entry || program.entry]
     return selected ? renderFunction(selected, scope) : renderError(program)
   }
@@ -201,6 +226,7 @@ export default defineComponent({
     registry: { type: Object as PropType<DlMdxRegistry>, default: undefined },
     entry: { type: String, default: undefined },
     lockLiteralBindings: { type: Boolean, default: true },
+    bounded: { type: Boolean, default: false },
     ariaLabel: { type: String, default: 'DL-MDX 函数模板' },
   },
   emits: {
@@ -211,7 +237,11 @@ export default defineComponent({
     useDlMdxSecurityPolicy()
     const registry = computed(() => props.registry ?? injectedRegistry)
     const program = computed(() => parseDlMdxTemplate(props.source, registry.value))
-    const renderer = computed(() => templateRenderer(program.value, registry.value, slots, props.lockLiteralBindings, props.entry))
+    const renderer = computed(() => {
+      const template = program.value;
+      const components = registry.value;
+      return templateRenderer(template, components, slots, props.lockLiteralBindings, props.entry, props.bounded);
+    });
     watch(program, current => emit('diagnostics', current.diagnostics), { immediate: true })
     return () => {
       const current = program.value

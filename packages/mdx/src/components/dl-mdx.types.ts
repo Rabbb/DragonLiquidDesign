@@ -131,17 +131,19 @@ export interface DlMdxListItem {
   children: DlMdxBlock[]
 }
 
-export type DlMdxBlock =
+export type DlMdxBlock = { sourceLine?: number } & (
   | { type: 'heading'; level: number; id: string; tokens: DlMdxInlineToken[] }
-  | { type: 'paragraph'; tokens: DlMdxInlineToken[] }
+  | { type: 'paragraph'; tokens: DlMdxInlineToken[]; sourceEndLine?: number }
   | { type: 'blockquote'; blocks: DlMdxBlock[] }
   | { type: 'list'; ordered: boolean; start: number; items: DlMdxListItem[] }
   | { type: 'table'; headers: DlMdxInlineToken[][]; rows: DlMdxInlineToken[][][]; alignments: Array<'left' | 'center' | 'right'> }
-  | { type: 'code'; language: string; value: string; id: string }
+  | { type: 'code'; language: string; value: string; id: string; sourceContentLine?: number }
   | { type: 'divider' }
   | { type: 'component'; context: DlMdxComponentContext }
+);
 
 export interface DlMdxDocument {
   blocks: DlMdxBlock[]
   stats: DlMdxParseResult
+  sourceLineOffset?: number;
 }

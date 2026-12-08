@@ -7,6 +7,18 @@ export const DlMdx = createDlManagedComponent(DlMdxView, {
   methods: {
     setMode: (context, mode: 'edit' | 'preview' | 'split') => context.set('mode', mode),
     setSource: (context, source: string) => context.set('modelValue', source),
+    openOutline(context) {
+      const inner = context.inner as InstanceType<typeof DlMdxView> | null;
+      return inner?.openOutline();
+    },
+    expandAll(context) {
+      const inner = context.inner as InstanceType<typeof DlMdxView> | null;
+      return inner?.expandAll();
+    },
+    collapseAll(context) {
+      const inner = context.inner as InstanceType<typeof DlMdxView> | null;
+      return inner?.collapseAll();
+    },
     openRuntimeEnvironment(context) {
       const inner = context.inner as { openRuntimeEnvironment?: () => boolean } | null
       return inner?.openRuntimeEnvironment?.()
@@ -15,6 +27,9 @@ export const DlMdx = createDlManagedComponent(DlMdxView, {
   methodDefinitions: [
     { name: 'setMode', description: '切换编辑、预览或分栏模式。', signature: "(mode: 'edit' | 'preview' | 'split')", returns: 'boolean' },
     { name: 'setSource', description: '替换 MarkdownX 文档源。', signature: '(source: string)', returns: 'boolean' },
+    { name: 'openOutline', description: '打开当前文档的大纲。', signature: '()', returns: 'boolean' },
+    { name: 'expandAll', description: '展开当前文档的大纲和代码块。', signature: '()', returns: 'boolean' },
+    { name: 'collapseAll', description: '折叠当前文档的大纲和代码块。', signature: '()', returns: 'boolean' },
     { name: 'openRuntimeEnvironment', description: '打开当前文档的 DLENV 变量与开放方法页面。', signature: '()', returns: 'boolean' },
   ],
 })

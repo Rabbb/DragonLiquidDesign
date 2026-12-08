@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { StateEffect } from '@codemirror/state';
 import type { DlMdxSelection } from './dl-mdx.commands'
 import { DL_MDX_CLIPBOARD_TYPE, writeDlMdxClipboard } from './dl-mdx.clipboard'
 import { convertDlHtmlToMdx } from './dl-mdx.html'
 import { findDlMdxComponentFoldRangeAtLine, findDlMdxComponentFoldRanges } from './dl-mdx.folding'
+import { createDlMdxEditorTypography } from './dl-mdx-editor-typography';
 import { analyzeDlMdx, completeDlMdx, hoverDlMdx, type DlMdxLanguageOptions } from './dl-mdx.language'
 import type { DlMdxRegistry } from './dl-mdx.registry'
 import type { DlMdxAttachmentAdapter, DlMdxHtmlPasteResult } from './dl-mdx.types'
 
-export type DlMdxEditorDocumentLanguage = 'mdx' | 'javascript' | 'typescript' | 'json' | 'css'
+export type DlMdxEditorDocumentLanguage = 'mdx' | 'javascript' | 'typescript' | 'jsx' | 'json' | 'css' | 'scss';
 
 const props = withDefaults(defineProps<{
   modelValue: string
@@ -19,6 +21,7 @@ const props = withDefaults(defineProps<{
   ariaLabel?: string
   documentLanguage?: DlMdxEditorDocumentLanguage
   foldComponents?: boolean
+  foldCode?: boolean
   registry?: DlMdxRegistry
   languageOptions?: DlMdxLanguageOptions
   attachmentAdapter?: DlMdxAttachmentAdapter
@@ -31,6 +34,7 @@ const props = withDefaults(defineProps<{
   lineWrapping: true,
   documentLanguage: 'mdx',
   foldComponents: true,
+  foldCode: true,
   registry: undefined,
   languageOptions: undefined,
   attachmentAdapter: undefined,
@@ -42,6 +46,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   'update:modelValue': [value: string]
   'selection-change': [selection: DlMdxSelection]
+  'cursor-line-change': [line: number];
+  'editor-ready': [];
   command: [action: 'bold' | 'italic' | 'link' | 'format']
   error: [error: Error]
   'html-paste': [result: DlMdxHtmlPasteResult]
@@ -56,9 +62,11 @@ let viewModule: typeof import('@codemirror/view') | undefined
 let stateModule: typeof import('@codemirror/state') | undefined
 let lintModule: typeof import('@codemirror/lint') | undefined
 let languageModule: typeof import('@codemirror/language') | undefined
+let markdownParser: import('@codemirror/language').Language['parser'] | undefined;
 let disposed = false
 let pendingSelection: DlMdxSelection | undefined
 let pendingFocus = false
+let syncingFromPreview = false;
 
 function createFoldMarker(open: boolean): HTMLElement {
   const marker = document.createElement('span')
@@ -112,12 +120,13 @@ onMounted(async () => {
     stateModule = loadedState
     lintModule = lint
     languageModule = language
+    markdownParser = markdownModule.markdownLanguage.parser;
     editable = new loadedState.Compartment()
     wrapping = new loadedState.Compartment()
     const dragonTheme = loadedView.EditorView.theme({
       '&': { height: '100%', minHeight: 'inherit', color: 'var(--dl-mdx-text)', backgroundColor: 'transparent', fontSize: '0.84rem' },
       '&.cm-focused': { outline: 'none' },
-      '.cm-scroller': { minHeight: 'inherit', fontFamily: '"Cascadia Code", "SFMono-Regular", Consolas, monospace', lineHeight: '1.52', overscrollBehavior: 'auto' },
+      '.cm-scroller': { minHeight: 'inherit', fontFamily: 'var(--dl-mdx-console-font)', lineHeight: '1.52', overscrollBehavior: 'auto' },
       '.cm-content': { padding: '0.72rem 0.6rem 2.5rem', caretColor: 'var(--dl-mdx-accent)' },
       '.cm-line': { padding: '0 0.4rem' },
       '.cm-gutters': {
@@ -181,33 +190,7 @@ onMounted(async () => {
       { tag: [highlight.tags.link, highlight.tags.url], color: 'var(--dl-mdx-accent-text)', textDecoration: 'underline' },
       { tag: highlight.tags.monospace, color: 'var(--dl-mdx-code-keyword)' },
     ])
-    const codeDomainDecorations = (editorView: import('@codemirror/view').EditorView) => {
-      const lineStarts = new Set<number>()
-      language.syntaxTree(editorView.state).iterate({
-        from: editorView.viewport.from,
-        to: editorView.viewport.to,
-        enter(node) {
-          if (node.name !== 'FencedCode') return
-          const first = editorView.state.doc.lineAt(node.from).number
-          const last = editorView.state.doc.lineAt(node.to).number
-          for (let lineNumber = first; lineNumber <= last; lineNumber += 1) {
-            lineStarts.add(editorView.state.doc.line(lineNumber).from)
-          }
-        },
-      })
-      return loadedView.Decoration.set(
-        [...lineStarts].sort((left, right) => left - right).map(position => loadedView.Decoration.line({ class: 'cm-dl-code-domain' }).range(position)),
-        true,
-      )
-    }
-    const codeDomainPlugin = loadedView.ViewPlugin.define(editorView => ({
-      decorations: codeDomainDecorations(editorView),
-      update(update) {
-        if (update.docChanged || update.viewportChanged || language.syntaxTree(update.startState) !== language.syntaxTree(update.state)) {
-          this.decorations = codeDomainDecorations(update.view)
-        }
-      },
-    }), { decorations: value => value.decorations })
+    const editorTypography = createDlMdxEditorTypography(language, loadedView);
 
     const mdxLanguageExtensions = props.documentLanguage === 'mdx' ? [
       markdownModule.markdown({ codeLanguages: languageData.languages }),
@@ -229,7 +212,7 @@ onMounted(async () => {
           return marker
         },
       }),
-      codeDomainPlugin,
+      editorTypography,
       autocomplete.autocompletion({
         override: [context => {
           const result = completeDlMdx(context.state.doc.toString(), context.pos, props.registry, props.languageOptions, context.explicit)
@@ -278,11 +261,31 @@ onMounted(async () => {
           },
         }
       }),
-    ] : props.documentLanguage === 'css'
-      ? [cssLanguage.css()]
-      : props.documentLanguage === 'json'
-        ? [jsonLanguage.json()]
-      : [javascriptLanguage.javascript({ typescript: props.documentLanguage === 'typescript' })]
+    ] : [];
+
+    let languageExtensions = mdxLanguageExtensions;
+    switch (props.documentLanguage) {
+      case 'scss': {
+        const { sCSS } = await import('@codemirror/legacy-modes/mode/css');
+        languageExtensions = [language.StreamLanguage.define(sCSS)];
+        break;
+      }
+      case 'css':
+        languageExtensions = [cssLanguage.css()];
+        break;
+      case 'json':
+        languageExtensions = [jsonLanguage.json()];
+        break;
+      case 'jsx':
+      case 'javascript':
+      case 'typescript': {
+        const jsx = props.documentLanguage === 'jsx';
+        const typescript = props.documentLanguage === 'typescript';
+        languageExtensions = [javascriptLanguage.javascript({ jsx, typescript })];
+        break;
+      }
+    }
+    if (disposed || !host.value) return;
 
     const clipboardExtension = props.documentLanguage === 'mdx'
       ? loadedView.EditorView.domEventHandlers({
@@ -356,7 +359,7 @@ onMounted(async () => {
           language.indentOnInput(),
           language.bracketMatching(),
           language.syntaxHighlighting(dragonHighlightStyle, { fallback: true }),
-          ...mdxLanguageExtensions,
+          ...languageExtensions,
           clipboardExtension,
           loadedView.highlightActiveLine(),
           loadedView.placeholder(props.placeholder),
@@ -383,21 +386,26 @@ onMounted(async () => {
             if (update.selectionSet || update.docChanged) {
               const selection = update.state.selection.main
               emit('selection-change', { start: selection.from, end: selection.to })
+              if (!syncingFromPreview) {
+                const line = update.state.doc.lineAt(selection.head).number - 1;
+                emit('cursor-line-change', line);
+              }
             }
           }),
         ],
       }),
     })
-    if (props.documentLanguage === 'mdx' && props.foldComponents) setComponentFolding(true)
+    foldInitialSource();
     if (pendingSelection) {
       const length = view.state.doc.length
-      view.dispatch({ selection: { anchor: Math.min(pendingSelection.start, length), head: Math.min(pendingSelection.end, length) } })
+      view.dispatch({ selection: { anchor: Math.min(pendingSelection.start, length), head: Math.min(pendingSelection.end, length) }, scrollIntoView: true });
       pendingSelection = undefined
     }
     if (pendingFocus) {
       pendingFocus = false
       view.focus()
     }
+    emit('editor-ready');
   } catch (cause) {
     emit('error', cause instanceof Error ? cause : new Error(String(cause)))
   }
@@ -406,7 +414,7 @@ onMounted(async () => {
 watch(() => props.modelValue, value => {
   if (!view || value === view.state.doc.toString()) return
   view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
-  if (props.documentLanguage === 'mdx' && props.foldComponents) setComponentFolding(true)
+  foldInitialSource();
 })
 
 watch(() => props.foldComponents, value => setComponentFolding(value))
@@ -462,9 +470,89 @@ function setComponentFolding(collapsed: boolean) {
   if (effects.length) view.dispatch({ effects })
 }
 
-defineExpose({ getSelection, replaceDocument, focus })
+function foldCodeBlocks() {
+  if (!view || !languageModule || !markdownParser || props.documentLanguage !== 'mdx') return;
+
+  const { state } = view;
+  const source = state.doc.toString();
+  const tree = languageModule.ensureSyntaxTree(state, state.doc.length, 18) ?? markdownParser.parse(source);
+  const foldEffect = languageModule.foldEffect;
+  const effects: ReturnType<typeof foldEffect.of>[] = [];
+  tree.iterate({
+    enter(node) {
+      if (node.name !== 'FencedCode' && node.name !== 'CodeBlock') return;
+      const from = state.doc.lineAt(node.from).to;
+      if (from < node.to) effects.push(foldEffect.of({ from, to: node.to }));
+      return false;
+    },
+  });
+  if (effects.length) view.dispatch({ effects });
+}
+
+function foldInitialSource() {
+  if (props.documentLanguage !== 'mdx') return;
+  if (props.foldComponents) setComponentFolding(true);
+  if (props.foldCode) foldCodeBlocks();
+}
+
+function setAllFolding(collapsed: boolean) {
+  if (!view || !languageModule || props.documentLanguage !== 'mdx') return;
+  if (collapsed) {
+    if (props.foldComponents) setComponentFolding(true);
+    foldCodeBlocks();
+    return;
+  }
+  languageModule.unfoldAll(view);
+}
+
+function getCursorLine() {
+  if (!view) return;
+  const { doc, selection } = view.state;
+  return doc.lineAt(selection.main.head).number - 1;
+}
+
+function revealLine(sourceLine: number, focusEditor = true) {
+  if (!view || !languageModule || !viewModule) {
+    if (!focusEditor) return;
+    const lines = props.modelValue.split(/\r\n?|\n/);
+    const index = Math.min(Math.max(sourceLine, 0), lines.length - 1);
+    let position = 0;
+    for (let line = 0; line < index; line += 1) position += lines[line].length + 1;
+    pendingSelection = { start: position, end: position };
+    pendingFocus = true;
+    return;
+  }
+
+  if (!focusEditor && view.composing) return;
+  const state = view.state;
+  const target = Math.min(Math.max(sourceLine + 1, 1), state.doc.lines);
+  const line = state.doc.line(target);
+  const current = state.doc.lineAt(state.selection.main.head);
+  if (!focusEditor && target === current.number) return;
+
+  const position = line.from;
+  const unfold = languageModule.unfoldEffect;
+  const scroll = viewModule.EditorView.scrollIntoView(position, { y: 'start', yMargin: 12 });
+  const effects: StateEffect<unknown>[] = [scroll];
+  languageModule.foldedRanges(state).between(position, position, (from, to) => {
+    effects.push(unfold.of({ from, to }));
+  });
+  syncingFromPreview = !focusEditor;
+  try {
+    view.dispatch({ selection: { anchor: position }, effects });
+  } finally {
+    syncingFromPreview = false;
+  }
+  if (focusEditor) view.focus();
+}
+
+defineExpose({ getSelection, getCursorLine, replaceDocument, focus, setAllFolding, revealLine });
 </script>
 
 <template>
-  <div ref="host" class="dl-mdx__editor-host" :class="{ 'is-disabled': disabled }" />
+  <div
+    ref="host"
+    class="dl-mdx__editor-host"
+    :class="{ 'is-disabled': disabled, 'dl-mdx__editor-host--text': documentLanguage === 'mdx' }"
+  />
 </template>

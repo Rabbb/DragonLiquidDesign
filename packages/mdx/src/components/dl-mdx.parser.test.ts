@@ -9,6 +9,25 @@ const defaultPolicy = {
 }
 
 describe('MarkdownX parser', () => {
+  it('retains source anchors in both parsers after a multiline front matter header', () => {
+    const body = ['# Heading', '', 'First line', 'Second line', '', '> Quote', '', '- Item', '', '| A |', '| --- |', '| Cell |', '', '```js', 'run();', '```'].join('\n');
+    const source = `---\r\ntitle: Guide\r\n---\r\n\r\n\r\n${body}`;
+    const rendered = parseDlMdx(source);
+    const fallback = parseDlMdxWithTypeScript(body);
+
+    expect(rendered.sourceLineOffset).toBe(5);
+    const anchors = [
+      { type: 'heading', sourceLine: 0 },
+      { type: 'paragraph', sourceLine: 2, sourceEndLine: 3 },
+      { type: 'blockquote', sourceLine: 5, blocks: [{ sourceLine: 5 }] },
+      { type: 'list', items: [{ sourceLine: 7 }] },
+      { type: 'table', sourceLine: 9 },
+      { type: 'code', sourceLine: 13, sourceContentLine: 14 },
+    ];
+    expect(rendered.blocks).toMatchObject(anchors);
+    expect(fallback.blocks).toMatchObject(anchors);
+  });
+
   it('parses the migrated document features without generating HTML', () => {
     const document = parseDlMdx(`# 星海档案
 

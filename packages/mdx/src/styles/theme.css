@@ -1,7 +1,7 @@
 @import "../../../shared-control/document-palette.css";
 
 /* 独立使用时跟随系统，嵌入 DL 时使用宿主的实际主题。 */
-.dl-mdx, .dl-mdx__dialog-layer, .dl-mdx__component-library-window {
+.dl-mdx, .dl-mdx__dialog-layer, .dl-mdx__component-library-window, .dl-mdx__document-menu, .dl-mdx-outline {
   color-scheme: var(--dl-color-scheme, light dark);
   box-sizing: border-box;
   font-family: var(--dl-mdx-font-sans);

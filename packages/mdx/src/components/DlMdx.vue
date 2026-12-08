@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, h, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch, type ComponentPublicInstance } from 'vue'
+import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useId, watch, type ComponentPublicInstance } from 'vue';
+import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui';
 import { tv } from 'tailwind-variants'
 import { applyDlMdxCommand, insertDlMdxSnippet, type DlMdxSelection } from './dl-mdx.commands'
 import {
@@ -42,6 +43,12 @@ import MdxEditor, { type DlMdxEditorDocumentLanguage } from './MdxEditor.vue'
 import MdxPreview from './MdxPreview.vue'
 import MdxImage from './MdxImage.vue'
 import MdxRuntimeJsonTree from './MdxRuntimeJsonTree.vue'
+import { dlMdxTypographyStyle, parseDlMdxDocumentOptions, writeDlMdxDocumentOptions, type DlMdxDocumentTypography } from './dl-mdx-document-options';
+import { useDlMdxScss } from './useDlMdxScss';
+import { dlMdxHasCode, dlMdxHeadingEntries } from './dl-mdx.outline';
+import { dlMdxCodeFoldingKey, useDlMdxFolding } from './useDlMdxFolding';
+import DlMdxOutline from './DlMdxOutline.vue';
+import { useDlMdxSplitSync } from './useDlMdxSplitSync';
 
 type ComponentLibraryEntry = {
   definition: DlMdxComponentDefinition
@@ -81,12 +88,17 @@ const props = withDefaults(defineProps<{
   scriptValue?: string | null
   styleValue?: string | null
   showCompanionDocuments?: boolean
-  scriptLanguage?: 'javascript' | 'typescript'
+  scriptLanguage?: 'javascript' | 'typescript' | 'jsx'
+  styleLanguage?: 'css' | 'scss'
+  typography?: DlMdxDocumentTypography
+  embeddedDocumentOptions?: boolean
   languageOptions?: DlMdxLanguageOptions
   formatOptions?: DlMdxFormatOptions
   sourceLanguage?: DlMdxEditorDocumentLanguage
   runtimeSymbols?: DlMdxRuntimeSymbol[]
   foldComponents?: boolean
+  foldCode?: boolean
+  showDocumentMenu?: boolean
   density?: 'compact' | 'comfortable'
   bordered?: boolean
   optimizePreview?: boolean
@@ -123,11 +135,16 @@ const props = withDefaults(defineProps<{
   styleValue: null,
   showCompanionDocuments: false,
   scriptLanguage: 'typescript',
+  styleLanguage: 'css',
+  typography: undefined,
+  embeddedDocumentOptions: false,
   languageOptions: undefined,
   formatOptions: undefined,
   sourceLanguage: 'mdx',
   runtimeSymbols: () => [],
   foldComponents: true,
+  foldCode: true,
+  showDocumentMenu: true,
   density: 'compact',
   bordered: true,
   optimizePreview: true,
@@ -173,12 +190,24 @@ const toolbarLabels: Record<DlMdxToolbarAction, { symbol: string; label: string;
   format: { symbol: '↹', label: '格式化主文档', shortcut: 'Shift+Alt+F' },
 }
 
-const localSource = ref(props.modelValue ?? '')
-const localScript = ref(props.scriptValue ?? '')
-const localStyle = ref(props.styleValue ?? '')
+const storedDocument = computed(() => {
+  const source = props.modelValue ?? '';
+  if (props.embeddedDocumentOptions) return parseDlMdxDocumentOptions(source);
+  return { body: source, options: {} };
+});
+const localSource = ref(storedDocument.value.body);
+const localScript = ref(storedDocument.value.options.jsx ?? props.scriptValue ?? '');
+const localStyle = ref(storedDocument.value.options.scss ?? props.styleValue ?? '');
 const activeDocument = ref<DlMdxWorkspaceDocument>('mdx')
 const localMode = ref<DlMdxMode>(props.mode)
 const editorRef = ref<InstanceType<typeof MdxEditor>>()
+const previewRef = ref<InstanceType<typeof MdxPreview>>();
+const previewPane = ref<HTMLElement>();
+const outlineOpen = ref(false);
+const outlineCollapsed = ref(false);
+const codeFolding = useDlMdxFolding(props.foldCode);
+const { allCollapsed: defaultCodeCollapsed } = codeFolding;
+provide(dlMdxCodeFoldingKey, codeFolding);
 const lastEditorSelection = ref<DlMdxSelection>({ start: localSource.value.length, end: localSource.value.length })
 const componentLibraryOpen = ref(false)
 const attachmentManagerOpen = ref(false)
@@ -204,6 +233,16 @@ const injectedSecurityPolicy = useDlMdxSecurityPolicy()
 const startsInLightweightPreview = props.optimizePreview && props.mode === 'preview'
   && !props.showCompanionDocuments && props.scriptValue === null && props.styleValue === null
 const document = shallowRef<DlMdxDocument>(startsInLightweightPreview ? parseCachedDlMdx(localSource.value) : parseDlMdx(localSource.value))
+const renderedSource = shallowRef(localSource.value);
+const previewCurrent = computed(() => renderedSource.value === localSource.value);
+const splitSyncEnabled = computed(() => {
+  if (localMode.value !== 'split' || !resizableSplit.value) return false;
+  return activeDocument.value === 'mdx' && props.sourceLanguage === 'mdx';
+});
+const splitSync = useDlMdxSplitSync(splitSyncEnabled, previewCurrent, document, editorRef, previewRef, previewPane);
+const headings = computed(() => dlMdxHeadingEntries(document.value));
+const hasCode = computed(() => dlMdxHasCode(document.value.blocks));
+const canOpenOutline = computed(() => props.sourceLanguage === 'mdx' && (headings.value.length > 0 || hasCode.value));
 const languageAnalysis = shallowRef<DlMdxLanguageAnalysis>({ diagnostics: [], components: [], errorCount: 0, warningCount: 0 })
 const parsing = ref(false)
 let parseTimer: ReturnType<typeof setTimeout> | undefined
@@ -215,7 +254,48 @@ const policy = computed<Required<DlMdxLinkPolicy>>(() => ({
   allowDataImages: props.linkPolicy?.allowDataImages ?? false,
 }))
 const baseRegistry = computed(() => props.registry ?? injectedRegistry)
-const companionProgram = computed(() => props.executeCompanionScript ? parseDlMdxTemplate(localScript.value, baseRegistry.value) : null)
+const companionProgram = computed(() => {
+  if (!props.executeCompanionScript || !localScript.value.trim()) return null;
+  if (props.embeddedDocumentOptions && localScript.value.length > 24_000) return null;
+
+  const source = localScript.value;
+  const registry = baseRegistry.value;
+  return parseDlMdxTemplate(source, registry);
+});
+const scriptError = computed(() => {
+  if (!props.executeCompanionScript) return '';
+  if (props.embeddedDocumentOptions && localScript.value.length > 24_000) return 'JSX 不能超过 24,000 字符。';
+
+  const issue = companionProgram.value?.diagnostics.find((item) => item.severity === 'error');
+  if (!issue) return '';
+  return `第 ${issue.line} 行，第 ${issue.column} 列 ${issue.message}`;
+});
+const documentStyleScope = `dl-mdx-document-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
+const scssSource = computed(() => {
+  if (props.styleLanguage !== 'scss') return '';
+  return localStyle.value;
+});
+const compiledScss = useDlMdxScss(scssSource, documentStyleScope);
+const scssCss = compiledScss.css;
+const scssError = compiledScss.error;
+const scssPending = compiledScss.pending;
+const scopedPreview = computed(() => {
+  if (scssCss.value) return documentStyleScope;
+  return undefined;
+});
+const tabScriptLabel = computed(() => {
+  if (props.scriptLanguage === 'jsx') return 'JSX';
+  if (props.scriptLanguage === 'typescript') return 'TS';
+  return 'JS';
+});
+const tabStyleLabel = computed(() => {
+  if (props.styleLanguage === 'scss') return 'SCSS';
+  return 'CSS';
+});
+const companionTabsDescription = computed(() => {
+  if (props.embeddedDocumentOptions) return 'JSX 和 SCSS 随本文档保存';
+  return 'MDX 为主文档，脚本与样式独立保存';
+});
 const activeRegistry = computed(() => {
   const base = baseRegistry.value
   const program = companionProgram.value
@@ -234,6 +314,7 @@ const activeRegistry = computed(() => {
         context: props.templateContext,
         registry: merged,
         lockLiteralBindings: props.lockLiteralBindings,
+        bounded: props.embeddedDocumentOptions,
       }),
     })
   }
@@ -241,7 +322,7 @@ const activeRegistry = computed(() => {
 })
 const showDocumentTabs = computed(() => props.showCompanionDocuments || props.scriptValue !== null || props.styleValue !== null)
 const lightweightPreview = computed(() => props.optimizePreview && localMode.value === 'preview' && !showDocumentTabs.value)
-const effectiveShowToolbar = computed(() => props.showToolbar && (localMode.value !== 'preview' || props.showModeSwitch))
+const effectiveShowToolbar = computed(() => props.showToolbar && (localMode.value !== 'preview' || props.showModeSwitch));
 const effectiveShowStatus = computed(() => props.showStatus && localMode.value !== 'preview')
 const effectiveBordered = computed(() => props.bordered && localMode.value !== 'preview')
 const splitPaneMinSize = computed(() => Math.max(10, Math.min(45, props.splitMinSize)))
@@ -328,15 +409,34 @@ const rootClass = computed(() => tv({
     density: { compact: 'dl-mdx--compact', comfortable: 'dl-mdx--comfortable' },
   },
 })({ mode: localMode.value, disabled: props.disabled, density: props.density }))
-const rootStyle = computed(() => ({ '--dl-mdx-min-height': props.minHeight, '--dl-mdx-preview-max-height': props.maxPreviewHeight }))
+const rootStyle = computed(() => {
+  const typography = props.typography ?? storedDocument.value.options.typography;
+  const documentStyle = dlMdxTypographyStyle(typography);
+  return {
+    ...documentStyle,
+    '--dl-mdx-min-height': props.minHeight,
+    '--dl-mdx-preview-max-height': props.maxPreviewHeight,
+  };
+});
 
-watch(() => props.modelValue, value => {
-  if ((value ?? '') !== localSource.value) localSource.value = value ?? ''
-})
+watch(storedDocument, (value) => {
+  if (localSource.value !== value.body) {
+    codeFolding.setAll(props.foldCode);
+    outlineCollapsed.value = false;
+  }
+  localSource.value = value.body;
+  if (props.embeddedDocumentOptions) {
+    localScript.value = value.options.jsx ?? '';
+    localStyle.value = value.options.scss ?? '';
+  }
+});
+watch(() => props.foldCode, (value) => codeFolding.setAll(value));
 watch(() => props.scriptValue, value => {
+  if (props.embeddedDocumentOptions) return;
   if ((value ?? '') !== localScript.value) localScript.value = value ?? ''
 })
 watch(() => props.styleValue, value => {
+  if (props.embeddedDocumentOptions) return;
   if ((value ?? '') !== localStyle.value) localStyle.value = value ?? ''
 })
 watch(() => props.mode, value => { localMode.value = value })
@@ -379,7 +479,10 @@ function scheduleParse() {
   parsing.value = true
   const run = () => {
     try {
-      document.value = lightweightPreview.value ? parseCachedDlMdx(localSource.value) : parseDlMdx(localSource.value)
+      const source = localSource.value;
+      if (lightweightPreview.value) document.value = parseCachedDlMdx(source);
+      else document.value = parseDlMdx(source);
+      renderedSource.value = source;
       languageAnalysis.value = lightweightPreview.value
         ? { diagnostics: [], components: [], errorCount: 0, warningCount: 0 }
         : analyzeDlMdx(localSource.value, activeRegistry.value, effectiveLanguageOptions.value)
@@ -395,19 +498,37 @@ function scheduleParse() {
   else parseTimer = setTimeout(run, props.debounce)
 }
 
+function emitDocumentSource() {
+  const markdown = localSource.value;
+  if (!props.embeddedDocumentOptions) {
+    emit('update:modelValue', markdown);
+    return;
+  }
+
+  const options = {
+    ...storedDocument.value.options,
+    jsx: localScript.value,
+    scss: localStyle.value,
+  };
+  const value = writeDlMdxDocumentOptions(markdown, options);
+  emit('update:modelValue', value);
+}
+
 function updateSource(value: string) {
-  localSource.value = value
-  emit('update:modelValue', value)
+  localSource.value = value;
+  emitDocumentSource();
 }
 
 function updateScript(value: string) {
-  localScript.value = value
-  emit('update:scriptValue', value)
+  localScript.value = value;
+  if (props.embeddedDocumentOptions) emitDocumentSource();
+  emit('update:scriptValue', value);
 }
 
 function updateStyle(value: string) {
-  localStyle.value = value
-  emit('update:styleValue', value)
+  localStyle.value = value;
+  if (props.embeddedDocumentOptions) emitDocumentSource();
+  emit('update:styleValue', value);
 }
 
 function normalizeRuntimeValue(value: unknown, seen = new WeakSet<object>(), depth = 0): unknown {
@@ -461,9 +582,57 @@ function openRuntimeEnvironment() {
   return true
 }
 
+function openOutline() {
+  if (!canOpenOutline.value) return false;
+  outlineOpen.value = true;
+  return true;
+}
+
+function setAllFolding(collapsed: boolean) {
+  codeFolding.setAll(collapsed);
+  outlineCollapsed.value = collapsed;
+  editorRef.value?.setAllFolding(collapsed);
+  return true;
+}
+
+function expandAll() {
+  return setAllFolding(false);
+}
+
+function collapseAll() {
+  return setAllFolding(true);
+}
+
+async function revealOutlineHeading(id: string) {
+  const entry = headings.value.find((heading) => heading.id === id);
+  if (!entry) return;
+
+  outlineOpen.value = false;
+  await nextTick();
+  const synchronize = splitSyncEnabled.value && entry.sourceLine !== undefined;
+  const found = previewRef.value?.revealHeading(id, !synchronize);
+  if (entry.sourceLine === undefined) return;
+  const offset = document.value.sourceLineOffset ?? 0;
+  const line = entry.sourceLine + offset;
+  if (found) {
+    if (synchronize) {
+      editorRef.value?.revealLine(line, false);
+      splitSync.fromEditor(line);
+    }
+    return;
+  }
+
+  activeDocument.value = 'mdx';
+  await nextTick();
+  editorRef.value?.revealLine(line);
+}
+
 defineExpose({
   focus: () => editorRef.value?.focus(),
   openRuntimeEnvironment,
+  openOutline,
+  expandAll,
+  collapseAll,
   closeRuntimeEnvironment: () => { runtimePanelOpen.value = false },
 })
 
@@ -697,10 +866,11 @@ function insertRegisteredComponent(entry: ComponentLibraryEntry) {
   })
 }
 
-function toggleTask(line: number) {
-  if (!props.taskInteractive || !canEdit.value) return
-  const lines = localSource.value.split('\n')
-  if (!lines[line]) return
+function toggleTask(bodyLine: number) {
+  if (!props.taskInteractive || !canEdit.value) return;
+  const line = bodyLine + (document.value.sourceLineOffset ?? 0);
+  const lines = localSource.value.split('\n');
+  if (!lines[line]) return;
   lines[line] = lines[line].replace(/^(\s*(?:>\s*)*(?:[-+*]|\d+[.)])\s+\[)([ xX])(\]\s+)/, (_, start: string, state: string, end: string) => `${start}${state.toLowerCase() === 'x' ? ' ' : 'x'}${end}`)
   updateSource(lines.join('\n'))
 }
@@ -717,10 +887,13 @@ function toggleTask(line: number) {
     data-runtime="false"
     :data-bordered="effectiveBordered ? 'true' : 'false'"
     :data-lightweight-preview="lightweightPreview ? 'true' : 'false'"
+    :data-mdx-style-loading="scssPending"
+    :data-split-sync="splitSyncEnabled"
     :class="rootClass"
     :style="rootStyle"
   >
-    <component :is="'style'" v-if="executeCompanionScript && localStyle">{{ localStyle }}</component>
+    <component :is="'style'" v-if="scssCss">{{ scssCss }}</component>
+    <component :is="'style'" v-else-if="!embeddedDocumentOptions && styleLanguage === 'css' && executeCompanionScript && localStyle">{{ localStyle }}</component>
     <header v-if="effectiveShowToolbar" class="dl-mdx__toolbar">
       <div v-if="localMode !== 'preview' && activeDocument === 'mdx'" class="dl-mdx__format-actions" role="toolbar" aria-label="Markdown 格式工具">
         <slot name="toolbar-start" />
@@ -765,10 +938,34 @@ function toggleTask(line: number) {
           <path d="m7.5 9 3 3-3 3M13 15h3.5" />
         </svg>
       </button>
+      <DropdownMenuRoot v-if="showDocumentMenu && canOpenOutline">
+        <DropdownMenuTrigger class="dl-mdx__document-menu-trigger" aria-label="文档工具" title="文档工具">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" />
+          </svg>
+        </DropdownMenuTrigger>
+        <DropdownMenuPortal>
+          <DropdownMenuContent class="dl-mdx__document-menu" align="end" :side-offset="6">
+            <DropdownMenuItem @select="openOutline">文档大纲</DropdownMenuItem>
+            <DropdownMenuItem @select="expandAll">展开全部</DropdownMenuItem>
+            <DropdownMenuItem @select="collapseAll">折叠全部</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenuPortal>
+      </DropdownMenuRoot>
       <div v-if="showModeSwitch" class="dl-mdx__mode-switch" aria-label="编辑模式">
         <button v-for="item in ([['edit', '编辑'], ['preview', '渲染'], ['split', '编辑 + 渲染']] as const)" :key="item[0]" type="button" :class="{ active: localMode === item[0] }" :aria-pressed="localMode === item[0]" @click="setMode(item[0])">{{ item[1] }}</button>
       </div>
     </header>
+
+    <MdxDialog v-model:open="outlineOpen" title="文档大纲" description="按标题定位正文。">
+      <DlMdxOutline
+        :items="headings"
+        :initially-collapsed="outlineCollapsed"
+        :has-code="hasCode"
+        @select="revealOutlineHeading"
+        @fold-all="setAllFolding"
+      />
+    </MdxDialog>
 
     <MdxDialog
       v-if="localMode !== 'preview' && runtimeSymbols.length"
@@ -920,12 +1117,14 @@ function toggleTask(line: number) {
       </section>
     </Teleport>
 
-    <nav v-if="showDocumentTabs" class="dl-mdx__document-tabs" aria-label="MarkdownX 文档工作区">
+    <nav v-if="showDocumentTabs && (!embeddedDocumentOptions || localMode !== 'preview')" class="dl-mdx__document-tabs" aria-label="MarkdownX 文档工作区">
       <button type="button" :class="{ active: activeDocument === 'mdx' }" :aria-pressed="activeDocument === 'mdx'" @click="activeDocument = 'mdx'">MDX <small>STRUCTURE</small></button>
-      <button type="button" :class="{ active: activeDocument === 'script' }" :aria-pressed="activeDocument === 'script'" @click="activeDocument = 'script'">{{ scriptLanguage === 'typescript' ? 'TS' : 'JS' }} <small>FUNCTIONS</small></button>
-      <button type="button" :class="{ active: activeDocument === 'style' }" :aria-pressed="activeDocument === 'style'" @click="activeDocument = 'style'">CSS <small>STYLES</small></button>
-      <span>MDX 为主文档，脚本与样式独立保存</span>
+      <button type="button" :class="{ active: activeDocument === 'script' }" :aria-pressed="activeDocument === 'script'" @click="activeDocument = 'script'">{{ tabScriptLabel }} <small>FUNCTIONS</small></button>
+      <button type="button" :class="{ active: activeDocument === 'style' }" :aria-pressed="activeDocument === 'style'" @click="activeDocument = 'style'">{{ tabStyleLabel }} <small>STYLES</small></button>
+      <span>{{ companionTabsDescription }}</span>
     </nav>
+    <p v-if="showDocumentTabs && localMode !== 'preview' && scriptError" class="dl-mdx__companion-error" role="status">JSX · {{ scriptError }}</p>
+    <p v-if="showDocumentTabs && localMode !== 'preview' && scssError" class="dl-mdx__companion-error" role="status">SCSS · {{ scssError }}</p>
 
     <div class="dl-mdx__workspace">
       <MdxSplitPane
@@ -948,6 +1147,7 @@ function toggleTask(line: number) {
               :disabled="disabled"
               :line-wrapping="lineWrapping"
               :fold-components="foldComponents"
+              :fold-code="defaultCodeCollapsed"
               :aria-label="`${ariaLabel}编辑器`"
               :document-language="sourceLanguage"
               :registry="activeRegistry"
@@ -957,6 +1157,8 @@ function toggleTask(line: number) {
               :rich-copy="richCopy"
               @update:model-value="updateSource"
               @selection-change="updateEditorSelection"
+              @cursor-line-change="splitSync.fromEditor"
+              @editor-ready="splitSync.editorReady"
               @command="execute"
               @error="emit('error', $event)"
               @html-paste="emit('html-paste', $event)"
@@ -983,16 +1185,18 @@ function toggleTask(line: number) {
               :disabled="disabled"
               :line-wrapping="lineWrapping"
               :aria-label="`${ariaLabel}样式附加文档`"
-              document-language="css"
+              :document-language="styleLanguage"
               @update:model-value="updateStyle"
               @error="emit('error', $event)"
             />
           </section>
         </template>
         <template #preview>
-          <section class="dl-mdx__preview-pane" :aria-busy="parsing">
+          <section ref="previewPane" class="dl-mdx__preview-pane" :aria-busy="parsing" @scroll.passive="splitSync.fromPreview">
             <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
             <MdxPreview
+              ref="previewRef"
+              :data-dl-mdx-scope="scopedPreview"
               :document="document"
               :link-policy="policy"
               :task-interactive="taskInteractive && canEdit"
@@ -1023,6 +1227,7 @@ function toggleTask(line: number) {
           :disabled="disabled"
           :line-wrapping="lineWrapping"
           :fold-components="foldComponents"
+          :fold-code="defaultCodeCollapsed"
           :aria-label="`${ariaLabel}编辑器`"
         :document-language="sourceLanguage"
           :registry="activeRegistry"
@@ -1058,7 +1263,7 @@ function toggleTask(line: number) {
           :disabled="disabled"
           :line-wrapping="lineWrapping"
           :aria-label="`${ariaLabel}样式附加文档`"
-          document-language="css"
+          :document-language="styleLanguage"
           @update:model-value="updateStyle"
           @error="emit('error', $event)"
         />
@@ -1066,6 +1271,8 @@ function toggleTask(line: number) {
       <section v-if="localMode !== 'edit' && (localMode !== 'split' || !resizableSplit)" class="dl-mdx__preview-pane" :aria-busy="parsing">
         <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
         <MdxPreview
+          ref="previewRef"
+          :data-dl-mdx-scope="scopedPreview"
           :document="document"
           :link-policy="policy"
           :task-interactive="taskInteractive && canEdit"

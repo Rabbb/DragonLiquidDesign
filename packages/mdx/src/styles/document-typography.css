@@ -10,52 +10,133 @@
   --dl-doc-measure: 76ch;
 }
 
+.dl-mdx {
+  --dl-mdx-reading-size: var(--dl-doc-body-size);
+  --dl-mdx-reading-line-height: 1.8;
+  --dl-mdx-reading-gap: 14px;
+  --dl-mdx-heading-1: 2.25em;
+  --dl-mdx-heading-2: 1.75em;
+  --dl-mdx-heading-3: 1.375em;
+  --dl-mdx-heading-4: 1.1875em;
+  --dl-mdx-heading-5: 1.0625em;
+  --dl-mdx-heading-6: 0.9375em;
+  --dl-mdx-heading-line-height: 1.35;
+  --dl-mdx-heading-1-line-height: 1.2;
+  --dl-mdx-heading-2-line-height: 1.25;
+  --dl-mdx-list-indent: 1.4rem;
+  --dl-mdx-quote-indent: 1rem;
+  --dl-mdx-console-font: 'Cascadia Mono', 'Cascadia Code', Consolas, 'SFMono-Regular', monospace;
+}
+
+.dl-mdx--compact {
+  --dl-mdx-reading-size: 0.875rem;
+  --dl-mdx-reading-line-height: 1.46;
+  --dl-mdx-reading-gap: 0.34rem;
+  --dl-mdx-heading-1: calc(1.18em / 0.875);
+  --dl-mdx-heading-2: calc(1.06em / 0.875);
+  --dl-mdx-heading-3: calc(1.02em / 0.875);
+  --dl-mdx-heading-4: calc(0.99em / 0.875);
+  --dl-mdx-heading-5: calc(0.96em / 0.875);
+  --dl-mdx-heading-6: calc(0.93em / 0.875);
+  --dl-mdx-heading-line-height: 1.18;
+  --dl-mdx-heading-1-line-height: 1.18;
+  --dl-mdx-heading-2-line-height: 1.18;
+  --dl-mdx-list-indent: 1.18rem;
+  --dl-mdx-quote-indent: 0.62rem;
+}
+
+.dl-mdx__document,
+.dl-mdx__editor-host--text .cm-editor .cm-scroller {
+  font-family: var(--dl-mdx-font-sans, inherit);
+  font-size: var(--dl-mdx-document-font-size, var(--dl-mdx-reading-size));
+  line-height: var(--dl-mdx-document-line-height, var(--dl-mdx-reading-line-height));
+}
+
 .dl-mdx__document {
-  gap: 14px;
-  font-size: var(--dl-doc-body-size);
-  line-height: 1.8;
+  gap: var(--dl-mdx-document-gap, var(--dl-mdx-reading-gap));
+  text-align: var(--dl-mdx-document-align, start);
+}
+
+.dl-mdx__heading,
+.dl-mdx__editor-host--text .cm-editor .cm-dl-heading {
+  font-weight: 760;
+  line-height: var(--dl-mdx-heading-line-height);
+  letter-spacing: -0.02em;
 }
 
 .dl-mdx__heading {
   margin: 0.7em 0 0;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
 }
 
 .dl-mdx__heading:where(:first-child) {
   margin-top: 0;
 }
 
-.dl-mdx__heading:is(h1) {
-  font-size: 2.25em;
-  line-height: 1.2;
+.dl-mdx__heading:is(h1), .dl-mdx__editor-host--text .cm-editor .cm-dl-heading-1 {
+  font-size: var(--dl-mdx-heading-1);
+  line-height: var(--dl-mdx-heading-1-line-height);
 }
 
-.dl-mdx__heading:is(h2) {
-  font-size: 1.75em;
-  line-height: 1.25;
+.dl-mdx__heading:is(h2), .dl-mdx__editor-host--text .cm-editor .cm-dl-heading-2 {
+  font-size: var(--dl-mdx-heading-2);
+  line-height: var(--dl-mdx-heading-2-line-height);
 }
 
-.dl-mdx__heading:is(h3) {
-  font-size: 1.375em;
+.dl-mdx__heading:is(h3), .dl-mdx__editor-host--text .cm-editor .cm-dl-heading-3 {
+  font-size: var(--dl-mdx-heading-3);
 }
 
-.dl-mdx__heading:is(h4) {
-  font-size: 1.1875em;
+.dl-mdx__heading:is(h4), .dl-mdx__editor-host--text .cm-editor .cm-dl-heading-4 {
+  font-size: var(--dl-mdx-heading-4);
 }
 
-.dl-mdx__heading:is(h5) {
-  font-size: 1.0625em;
+.dl-mdx__heading:is(h5), .dl-mdx__editor-host--text .cm-editor .cm-dl-heading-5 {
+  font-size: var(--dl-mdx-heading-5);
 }
 
-.dl-mdx__heading:is(h6) {
-  font-size: 0.9375em;
+.dl-mdx__heading:is(h6), .dl-mdx__editor-host--text .cm-editor .cm-dl-heading-6 {
+  font-size: var(--dl-mdx-heading-6);
 }
 
 .dl-mdx__paragraph {
   max-inline-size: var(--dl-doc-measure);
   margin: 0;
   line-height: inherit;
+  text-indent: var(--dl-mdx-document-indent, 0);
+}
+
+.dl-mdx__editor-host--text .cm-editor .cm-line {
+  text-align: var(--dl-mdx-document-align, start);
+}
+
+.dl-mdx__editor-host--text .cm-editor .cm-dl-paragraph-start {
+  text-indent: var(--dl-mdx-document-indent, 0);
+}
+
+.dl-mdx__editor-host--text .cm-editor .cm-dl-block-gap {
+  line-height: 1;
+  font-size: max(1px, var(--dl-mdx-document-gap, var(--dl-mdx-reading-gap)));
+}
+
+.dl-mdx__editor-host--text .cm-editor .cm-dl-quote {
+  padding-inline-start: var(--dl-mdx-quote-indent);
+}
+
+.dl-mdx__editor-host--text .cm-editor .cm-dl-list {
+  padding-inline-start: var(--dl-mdx-list-indent);
+}
+
+.dl-mdx__editor-host--text .cm-editor .cm-dl-code-domain {
+  font-family: var(--dl-mdx-console-font);
+  font-size: 0.875em;
+  line-height: 1.65;
+  text-align: start;
+  text-indent: 0;
+}
+
+.dl-mdx__editor-host--text .cm-editor .cm-dl-inline-code {
+  font-family: var(--dl-mdx-console-font);
+  font-size: 0.9em;
 }
 
 .dl-mdx__list {
@@ -78,11 +159,8 @@
 }
 
 @media (max-width: 600px) {
-  .dl-mdx__heading:is(h1) {
-    font-size: 2em;
-  }
-
-  .dl-mdx__heading:is(h2) {
-    font-size: 1.625em;
+  .dl-mdx:where(:not(.dl-mdx--compact)) {
+    --dl-mdx-heading-1: 2em;
+    --dl-mdx-heading-2: 1.625em;
   }
 }

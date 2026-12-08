@@ -112,6 +112,7 @@ describe('DlMdx', () => {
         modelValue: '```javascript\nconst ready = true\n```',
         mode: 'edit',
         debounce: 0,
+        foldCode: false,
       },
     })
     await flushPromises()
@@ -119,6 +120,49 @@ describe('DlMdx', () => {
     expect(wrapper.find('.cm-content').text()).toContain('const ready = true')
     wrapper.unmount()
   })
+
+  it('folds code on open and applies the same bulk controls to source and preview', async () => {
+    const wrapper = mount(DlMdx, {
+      attachTo: document.body,
+      props: { modelValue: '# Root\n\n```js\nlet answer = 42;\n```\n\n```css\np { color: red; }\n```', mode: 'split', debounce: 0 },
+    });
+    const blocks = () => wrapper.findAll('.dl-mdx__code').map((block) => block.attributes('data-collapsed'));
+    const codeToggle = wrapper.get('.dl-mdx__code-toggle');
+
+    expect(blocks()).toEqual(['true', 'true']);
+    await vi.waitFor(() => expect(wrapper.findAll('.cm-foldPlaceholder')).toHaveLength(2));
+    await codeToggle.trigger('click');
+    expect(blocks()).toEqual(['false', 'true']);
+
+    wrapper.vm.expandAll();
+    await nextTick();
+    expect(blocks()).toEqual(['false', 'false']);
+    expect(wrapper.findAll('.cm-foldPlaceholder')).toHaveLength(0);
+    wrapper.vm.collapseAll();
+    await nextTick();
+    expect(blocks()).toEqual(['true', 'true']);
+    expect(wrapper.findAll('.cm-foldPlaceholder')).toHaveLength(2);
+
+    await wrapper.setProps({ modelValue: '# A different document\n\n```\nnew text\n```' });
+    expect(blocks()).toEqual(['true']);
+    wrapper.unmount();
+  });
+
+  it('can unfold one rendered HTML code block without unfolding its same-line sibling', async () => {
+    const wrapper = mount(DlMdx, {
+      props: {
+        modelValue: '<blockquote><pre>first</pre><pre>second</pre></blockquote>',
+        mode: 'preview',
+        debounce: 0,
+      },
+    });
+
+    const blocks = wrapper.findAll('.dl-mdx__code');
+    expect(blocks).toHaveLength(2);
+    await blocks[0].get('.dl-mdx__code-toggle').trigger('click');
+    expect(blocks.map((block) => block.attributes('data-collapsed'))).toEqual(['false', 'true']);
+    wrapper.unmount();
+  });
 
   it('folds MarkdownX component source by default and allows opting out', async () => {
     const wrapper = mount(DlMdx, {

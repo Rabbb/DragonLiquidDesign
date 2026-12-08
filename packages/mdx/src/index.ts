@@ -1,4 +1,10 @@
 export { DlMdx, DlMarkdownX } from './managed-mdx'
+export { dlMdxTypographyLimits, parseDlMdxDocumentOptions, writeDlMdxDocumentOptions } from './components/dl-mdx-document-options';
+export type {
+  DlMdxDocumentAlignment,
+  DlMdxDocumentOptions,
+  DlMdxDocumentTypography,
+} from './components/dl-mdx-document-options';
 export { createDlMdxImageLoader, dlMdxImageLoaderKey } from './components/dl-mdx.images'
 export type { DlMdxImageLoader } from './components/dl-mdx.images'
 export type {
@@ -43,6 +49,7 @@ export type { DlMdxEditorDocumentLanguage } from './components/MdxEditor.vue'
 export { createDlMdxPageFrontMatter, parseDlMdxFrontMatter } from './components/dl-mdx.frontmatter'
 export type { DlMdxFrontMatterDiagnostic, DlMdxFrontMatterResult, DlMdxPageMetadata } from './components/dl-mdx.frontmatter'
 export { createDlMdxOutline } from './components/dl-mdx.outline'
+export { default as DlMdxOutline } from './components/DlMdxOutline.vue';
 export type { DlMdxOutlineItem } from './components/dl-mdx.outline'
 export { analyzeDlMdx, completeDlMdx, extractDlMdxActionSymbols, formatDlMdx, hoverDlMdx } from './components/dl-mdx.language'
 export type {

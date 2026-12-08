@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, type Slots } from 'vue'
+import { ref, type Slots } from 'vue';
 import type { DlMdxActionInvocation, DlMdxActionMap, DlMdxRegistry } from './dl-mdx.registry'
 import type { DlMdxSecurityPolicy } from './dl-mdx.security'
 import type { DlMdxBlock as DlMdxBlockValue, DlMdxDocument, DlMdxLinkPolicy } from './dl-mdx.types'
@@ -27,6 +27,7 @@ const emit = defineEmits<{
 }>()
 
 const copiedCodeId = ref<string>()
+const article = ref<HTMLElement>();
 const copyFailedId = ref<string>()
 let resetTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -60,10 +61,24 @@ function requestEdit(event: MouseEvent) {
   if (!event.currentTarget || (event.target as Element | null)?.closest('a, button, input, textarea, select, [contenteditable="true"]')) return
   emit('edit-request')
 }
+
+function revealHeading(id: string, scroll = true) {
+  const headings = article.value?.querySelectorAll<HTMLElement>('.dl-mdx__heading[id]');
+  if (!headings) return false;
+  for (const heading of headings) {
+    if (heading.id !== id) continue;
+    if (scroll) heading.scrollIntoView?.({ block: 'start' });
+    heading.focus({ preventScroll: true });
+    return true;
+  }
+  return false;
+}
+
+defineExpose({ article, revealHeading });
 </script>
 
 <template>
-  <article class="dl-mdx__document" :class="{ 'is-editable': editable }" :aria-label="ariaLabel" :title="editable ? '双击进入源码编辑，Esc 返回渲染' : undefined" @dblclick="editable && requestEdit($event)">
+  <article ref="article" class="dl-mdx__document" :class="{ 'is-editable': editable }" :aria-label="ariaLabel" :title="editable ? '双击进入源码编辑，Esc 返回渲染' : undefined" @dblclick="editable && requestEdit($event)">
     <div v-if="!document.blocks.length" class="dl-mdx__empty">
       <component v-if="componentSlots.empty" :is="componentSlots.empty" />
       <template v-else>{{ emptyText }}</template>

@@ -650,7 +650,7 @@ fn parse_blocks(lines: &[SourceLine], slug_counts: &mut HashMap<String, usize>) 
                 body.push(lines[cursor].text.clone());
                 cursor += 1;
             }
-            blocks.push(json!({ "type": "code", "language": if language.is_empty() { "text" } else { &language }, "value": body.join("\n"), "id": format!("code-{}", line.number) }));
+            blocks.push(json!({ "type": "code", "language": if language.is_empty() { "text" } else { &language }, "value": body.join("\n"), "id": format!("code-{}", line.number), "sourceLine": line.number, "sourceContentLine": line.number + 1 }));
             index = if cursor < lines.len() {
                 cursor + 1
             } else {
@@ -665,13 +665,13 @@ fn parse_blocks(lines: &[SourceLine], slug_counts: &mut HashMap<String, usize>) 
                 .trim()
                 .trim_end_matches('#')
                 .trim_end();
-            blocks.push(json!({ "type": "heading", "level": hashes, "id": slug(heading, slug_counts), "tokens": parse_inline(heading) }));
+            blocks.push(json!({ "type": "heading", "level": hashes, "id": slug(heading, slug_counts), "tokens": parse_inline(heading), "sourceLine": line.number }));
             index += 1;
             continue;
         }
 
         if divider(&line.text) {
-            blocks.push(json!({ "type": "divider" }));
+            blocks.push(json!({ "type": "divider", "sourceLine": line.number }));
             index += 1;
             continue;
         }
@@ -692,7 +692,7 @@ fn parse_blocks(lines: &[SourceLine], slug_counts: &mut HashMap<String, usize>) 
                 index += 1;
             }
             blocks.push(
-                json!({ "type": "blockquote", "blocks": parse_blocks(&quoted, slug_counts) }),
+                json!({ "type": "blockquote", "blocks": parse_blocks(&quoted, slug_counts), "sourceLine": line.number }),
             );
             continue;
         }
@@ -749,7 +749,7 @@ fn parse_blocks(lines: &[SourceLine], slug_counts: &mut HashMap<String, usize>) 
                 items.push(Value::Object(entry));
                 cursor = nested_end;
             }
-            blocks.push(json!({ "type": "list", "ordered": first.ordered, "start": first.start, "items": items }));
+            blocks.push(json!({ "type": "list", "ordered": first.ordered, "start": first.start, "items": items, "sourceLine": line.number }));
             index = cursor;
             continue;
         }
@@ -792,7 +792,7 @@ fn parse_blocks(lines: &[SourceLine], slug_counts: &mut HashMap<String, usize>) 
                 ));
                 index += 1;
             }
-            blocks.push(json!({ "type": "table", "headers": headers, "rows": rows, "alignments": alignments }));
+            blocks.push(json!({ "type": "table", "headers": headers, "rows": rows, "alignments": alignments, "sourceLine": line.number }));
             continue;
         }
 
@@ -805,7 +805,7 @@ fn parse_blocks(lines: &[SourceLine], slug_counts: &mut HashMap<String, usize>) 
             paragraph.push(lines[index].text.trim_start().into());
             index += 1;
         }
-        blocks.push(json!({ "type": "paragraph", "tokens": parse_inline(&paragraph.join("\n")) }));
+        blocks.push(json!({ "type": "paragraph", "tokens": parse_inline(&paragraph.join("\n")), "sourceLine": line.number, "sourceEndLine": lines[index - 1].number }));
     }
     blocks
 }

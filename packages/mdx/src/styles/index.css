@@ -1,6 +1,7 @@
 @import "./theme.css";
 @import "./controls.css";
 @import "./document-typography.css";
+@import "./outline.css";
 
 .dl-mdx {
   position: relative;
@@ -236,7 +237,25 @@
 .dl-mdx__document-tabs button.active { border-color: var(--dl-mdx-border); color: var(--dl-mdx-accent-text); background: var(--dl-mdx-surface); }
 .dl-mdx__document-tabs > span { align-self: center; margin-left: auto; padding: 0 0.45rem; color: var(--dl-mdx-text-faint); font-size: 0.62rem; }
 
+.dl-mdx__companion-error {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  color: var(--dl-mdx-danger);
+  border-bottom: 1px solid var(--dl-mdx-border);
+  white-space: pre-wrap;
+}
+
+@media screen {
+  .dl-mdx__document[data-dl-mdx-scope] {
+    contain: paint;
+  }
+}
+
 .dl-mdx--split .dl-mdx__workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (min-width: 801px) {
+  /* Long previews scroll inside their pane even when the host has no fixed height. */
+  .dl-mdx--split .dl-mdx__workspace { contain: size; }
+}
 .dl-mdx--edit .dl-mdx__workspace,
 .dl-mdx--preview .dl-mdx__workspace { grid-template-columns: minmax(0, 1fr); }
 .dl-mdx .dl-mdx__workspace.is-companion { grid-template-columns: minmax(0, 1fr); }
@@ -254,6 +273,7 @@
 .dl-mdx--split .dl-mdx__editor-pane { border-right: 1px solid var(--dl-mdx-border); }
 .dl-mdx--split .dl-mdx__workspace.is-companion .dl-mdx__editor-pane { border-right: 0; }
 .dl-mdx--split .dl-mdx__preview-pane { max-height: none; }
+.dl-mdx[data-split-sync='true'] .dl-mdx__preview-pane { overflow-anchor: none; }
 
 .dl-mdx__editor-host {
   height: 100%;
@@ -346,7 +366,7 @@
   border-radius: 8px;
   color: var(--dl-mdx-accent-text);
   background: var(--dl-mdx-accent-surface);
-  font: 0.9em/1.5 "Cascadia Code", Consolas, monospace;
+  font: 0.9em/1.5 var(--dl-mdx-console-font);
 }
 
 .dl-mdx__link { color: var(--dl-mdx-accent-text); text-decoration-color: var(--dl-mdx-accent-border); text-underline-offset: 0.18em; }
@@ -378,7 +398,7 @@
   display: grid;
   gap: 0.65rem;
   margin: 0;
-  padding: 0.85rem 1rem;
+  padding: 0.85rem var(--dl-mdx-quote-indent);
   border: 1px solid var(--dl-mdx-border);
   border-radius: 18px;
   background: var(--dl-mdx-surface-hover);
@@ -390,7 +410,7 @@
   box-shadow: inset 3px 0 0 var(--dl-mdx-accent-border);
 }
 
-.dl-mdx__list { display: grid; margin: 0; padding-left: 1.4rem; }
+.dl-mdx__list { display: grid; margin: 0; padding-inline-start: var(--dl-mdx-list-indent); }
 .dl-mdx__list:not(.is-task-list) { list-style: disc outside; }
 .dl-mdx__list.is-ordered:not(.is-task-list) { list-style-type: decimal; }
 .dl-mdx__list li { padding-left: 0.12rem; }
@@ -438,7 +458,7 @@
 .dl-mdx__code-toolbar button:hover { color: var(--dl-mdx-text); background: var(--dl-mdx-surface-hover); }
 .dl-mdx__code-toolbar button.is-copied { color: var(--dl-mdx-success); border-color: currentColor; }
 .dl-mdx__code-toolbar button.is-failed { color: var(--dl-mdx-danger); border-color: currentColor; }
-.dl-mdx__code pre { max-width: 100%; margin: 0; padding: 0.8rem 0; overflow: auto; color: var(--dl-mdx-text); font-family: "Cascadia Code", Consolas, monospace; }
+.dl-mdx__code pre { max-width: 100%; margin: 0; padding: 0.8rem 0; overflow: auto; color: var(--dl-mdx-text); font-family: var(--dl-mdx-console-font); text-align: start; }
 .dl-mdx__code pre > code { display: grid; min-width: max-content; }
 .dl-mdx__code-line { display: grid; grid-template-columns: 3.15rem minmax(0, 1fr); min-width: 100%; padding-right: 1rem; white-space: pre; }
 .dl-mdx__code-line-number {
@@ -501,30 +521,19 @@
 .dl-mdx--compact .dl-mdx__mode-switch { padding: 2px; border-radius: 8px; }
 .dl-mdx--compact .dl-mdx__mode-switch button { min-height: 1.62rem; padding: 0 0.5rem; font-size: 0.66rem; }
 .dl-mdx--compact .dl-mdx__document {
-  gap: 0.34rem;
   max-width: 68rem;
   padding: clamp(0.62rem, 1.6vw, 1rem);
-  font-size: 0.875rem;
-  line-height: 1.46;
 }
 .dl-mdx--compact .dl-mdx__heading {
   margin: 0.18rem 0 0;
-  line-height: 1.18;
   letter-spacing: -0.012em;
 }
-.dl-mdx--compact .dl-mdx__heading:is(h1) { font-size: 1.18rem; }
-.dl-mdx--compact .dl-mdx__heading:is(h2) { font-size: 1.06rem; }
-.dl-mdx--compact .dl-mdx__heading:is(h3) { font-size: 1.02rem; }
-.dl-mdx--compact .dl-mdx__heading:is(h4) { font-size: 0.99rem; }
-.dl-mdx--compact .dl-mdx__heading:is(h5) { font-size: 0.96rem; }
-.dl-mdx--compact .dl-mdx__heading:is(h6) { font-size: 0.93rem; }
 .dl-mdx--compact .dl-mdx__heading > a { padding-right: 0.25rem; }
-.dl-mdx--compact .dl-mdx__paragraph { line-height: 1.46; }
 .dl-mdx--compact .dl-mdx__inline-code,
 .dl-mdx--compact .dl-mdx__unknown-component code { padding: 0.08rem 0.28rem; border-radius: 5px; line-height: 1.3; }
 .dl-mdx--compact .dl-mdx__image { max-height: 24rem; margin: 0.28rem auto; border-radius: 9px; }
 .dl-mdx--compact .dl-mdx__blockquote { gap: 0.28rem; padding: 0.46rem 0.62rem; border-radius: 9px; }
-.dl-mdx--compact .dl-mdx__list { gap: 0.12rem; padding-left: 1.18rem; }
+.dl-mdx--compact .dl-mdx__list { gap: 0.12rem; }
 .dl-mdx--compact .dl-mdx__list .dl-mdx__list { margin-top: 0.12rem; }
 .dl-mdx--compact .dl-mdx__task { grid-template-columns: 0.9rem minmax(0, 1fr); gap: 0.35rem; }
 .dl-mdx--compact .dl-mdx__task input { width: 0.84rem; height: 0.84rem; margin-top: 0.2rem; border-radius: 4px; }
