@@ -114,7 +114,7 @@ const document = parseDlMdx('# Archive\n\n- [x] indexed')
 
 「文档工具」菜单可打开大纲，也可批量展开或折叠。大纲按标题层级展示正文，点击标题定位到预览或源码。大纲与菜单的批量操作同时作用于大纲分支和文档代码。代码块默认折叠，每个预览代码块可单独切换、复制，打印时呈现完整代码。传入 `:fold-code="false"` 可以默认展开。
 
-双栏模式下，移动 Markdown 光标会定位到对应的预览内容，滚动预览也会移动源码光标和编辑区视口。已折叠的代码按代码块定位，展开后可定位到代码行。切换到 SCSS 或 JSX 编辑区时暂停 Markdown 光标同步。
+双栏模式下，滚动 Markdown 源码会联动预览，移动源码光标也会定位到对应的预览内容。滚动预览、点击预览正文或移动预览文字选区时，编辑区会定位对应的源码行。已折叠的代码按代码块定位，展开后可定位到代码行。切换到 SCSS 或 JSX 编辑区时暂停 Markdown 定位同步。
 
 宿主可通过 `openOutline()`、`expandAll()` 和 `collapseAll()` 接入自己的文档工具栏。需要独立显示大纲时，可将 `createDlMdxOutline()` 的结果传给 `<DlMdxOutline :items="outline" @select="jumpToHeading" />`。
 

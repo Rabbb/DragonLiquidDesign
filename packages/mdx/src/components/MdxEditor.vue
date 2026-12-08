@@ -22,6 +22,7 @@ const props = withDefaults(defineProps<{
   documentLanguage?: DlMdxEditorDocumentLanguage
   foldComponents?: boolean
   foldCode?: boolean
+  syncViewport?: boolean;
   registry?: DlMdxRegistry
   languageOptions?: DlMdxLanguageOptions
   attachmentAdapter?: DlMdxAttachmentAdapter
@@ -35,6 +36,7 @@ const props = withDefaults(defineProps<{
   documentLanguage: 'mdx',
   foldComponents: true,
   foldCode: true,
+  syncViewport: false,
   registry: undefined,
   languageOptions: undefined,
   attachmentAdapter: undefined,
@@ -47,6 +49,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
   'selection-change': [selection: DlMdxSelection]
   'cursor-line-change': [line: number];
+  'viewport-scroll': [];
   'editor-ready': [];
   command: [action: 'bold' | 'italic' | 'link' | 'format']
   error: [error: Error]
@@ -67,6 +70,8 @@ let disposed = false
 let pendingSelection: DlMdxSelection | undefined
 let pendingFocus = false
 let syncingFromPreview = false;
+let lastScrollTop = 0;
+let programmaticScrollTop: number | undefined;
 
 function createFoldMarker(open: boolean): HTMLElement {
   const marker = document.createElement('span')
@@ -378,6 +383,17 @@ onMounted(async () => {
             commands.indentWithTab,
           ]),
           dragonTheme,
+          loadedView.EditorView.scrollHandler.of((editorView) => {
+            if (!props.syncViewport) return false;
+            const scroller = editorView.scrollDOM;
+            const previousTop = scroller.scrollTop;
+            // CodeMirror performs its default scroll after this hook returns.
+            queueMicrotask(() => {
+              const top = scroller.scrollTop;
+              if (top !== previousTop) programmaticScrollTop = top;
+            });
+            return false;
+          }),
           loadedView.EditorView.contentAttributes.of({ 'aria-label': props.ariaLabel, spellcheck: 'true' }),
           editable.of([loadedView.EditorView.editable.of(!props.readonly && !props.disabled), loadedState.EditorState.readOnly.of(props.readonly || props.disabled)]),
           wrapping.of(props.lineWrapping ? loadedView.EditorView.lineWrapping : []),
@@ -395,6 +411,8 @@ onMounted(async () => {
         ],
       }),
     })
+    lastScrollTop = view.scrollDOM.scrollTop;
+    view.scrollDOM.addEventListener('scroll', reportViewportScroll, { passive: true });
     foldInitialSource();
     if (pendingSelection) {
       const length = view.state.doc.length
@@ -435,6 +453,7 @@ watch(() => [props.registry, props.languageOptions] as const, () => {
 
 onBeforeUnmount(() => {
   disposed = true
+  view?.scrollDOM.removeEventListener('scroll', reportViewportScroll);
   view?.destroy()
 })
 
@@ -511,6 +530,33 @@ function getCursorLine() {
   return doc.lineAt(selection.main.head).number - 1;
 }
 
+function reportViewportScroll() {
+  if (!view) return;
+  const top = view.scrollDOM.scrollTop;
+  if (top === lastScrollTop) return;
+  lastScrollTop = top;
+  const expected = programmaticScrollTop;
+  programmaticScrollTop = undefined;
+  if (expected !== undefined && Math.abs(top - expected) <= 1) return;
+  if (props.syncViewport) emit('viewport-scroll');
+}
+
+function getViewportPosition(inset: number) {
+  if (!view) return;
+  const scroller = view.scrollDOM;
+  const top = scroller.getBoundingClientRect().top + scroller.clientTop + inset;
+  const height = (top - view.documentTop) / view.scaleY;
+  const block = view.lineBlockAtHeight(height);
+  const line = view.state.doc.lineAt(block.from).number - 1;
+  let progress = 0;
+  if (block.height > 0) progress = Math.max(0, Math.min(1, (height - block.top) / block.height));
+
+  const maximum = scroller.scrollHeight - scroller.clientHeight;
+  const atStart = scroller.scrollTop <= 1;
+  const atEnd = maximum > 1 && scroller.scrollTop >= maximum - 1;
+  return { line, progress, atStart, atEnd };
+}
+
 function revealLine(sourceLine: number, focusEditor = true) {
   if (!view || !languageModule || !viewModule) {
     if (!focusEditor) return;
@@ -528,7 +574,15 @@ function revealLine(sourceLine: number, focusEditor = true) {
   const target = Math.min(Math.max(sourceLine + 1, 1), state.doc.lines);
   const line = state.doc.line(target);
   const current = state.doc.lineAt(state.selection.main.head);
-  if (!focusEditor && target === current.number) return;
+  if (!focusEditor && target === current.number) {
+    const head = state.selection.main.head;
+    const caret = view.coordsAtPos(head);
+    const bounds = view.scrollDOM.getBoundingClientRect();
+    if (caret && caret.top >= bounds.top && caret.bottom <= bounds.bottom) return;
+    const scroll = viewModule.EditorView.scrollIntoView(head, { y: 'nearest' });
+    view.dispatch({ effects: scroll });
+    return;
+  }
 
   const position = line.from;
   const unfold = languageModule.unfoldEffect;
@@ -546,7 +600,7 @@ function revealLine(sourceLine: number, focusEditor = true) {
   if (focusEditor) view.focus();
 }
 
-defineExpose({ getSelection, getCursorLine, replaceDocument, focus, setAllFolding, revealLine });
+defineExpose({ getSelection, getCursorLine, getViewportPosition, replaceDocument, focus, setAllFolding, revealLine });
 </script>
 
 <template>
