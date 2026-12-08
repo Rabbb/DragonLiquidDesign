@@ -43,11 +43,22 @@
 }
 
 .dl-mdx__document-menu :is([role='menuitemradio'], [role='menuitemcheckbox']),
+.dl-mdx__menu-sub-trigger,
 .dl-mdx__document-menu-trigger.dl-mdx__mode-trigger {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+}
+
+.dl-mdx__menu-check {
+  inline-size: 0.65rem;
+  block-size: 0.35rem;
+  margin-inline: 0.15rem;
+  border-inline-start: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  color: var(--dl-mdx-accent-text);
+  transform: rotate(-45deg);
 }
 
 .dl-mdx__document-menu-trigger.dl-mdx__mode-trigger {

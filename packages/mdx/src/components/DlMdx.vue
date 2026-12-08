@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useId, watch, type ComponentPublicInstance } from 'vue';
-import { DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuItemIndicator, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuRoot, DropdownMenuSeparator, DropdownMenuTrigger } from 'reka-ui';
+import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui';
 import { tv } from 'tailwind-variants'
 import { applyDlMdxCommand, insertDlMdxSnippet, type DlMdxSelection } from './dl-mdx.commands'
 import {
@@ -43,7 +43,8 @@ import MdxEditor, { type DlMdxEditorDocumentLanguage } from './MdxEditor.vue'
 import MdxPreview from './MdxPreview.vue'
 import MdxOutlineWorkspace from './MdxOutlineWorkspace.vue';
 import MdxRulerLayout from './MdxRulerLayout.vue';
-import { dlMdxOutlineWidth, dlMdxPreviewWidth } from './dl-mdx-view-settings';
+import DlMdxViewMenu from './DlMdxViewMenu.vue';
+import { dlMdxOutlineWidth, dlMdxPreviewWidth, type DlMdxRulerMode } from './dl-mdx-view-settings';
 import MdxImage from './MdxImage.vue'
 import MdxRuntimeJsonTree from './MdxRuntimeJsonTree.vue'
 import { dlMdxTypographyStyle, parseDlMdxDocumentOptions, writeDlMdxDocumentOptions, type DlMdxDocumentTypography } from './dl-mdx-document-options';
@@ -52,7 +53,7 @@ import { dlMdxHasCode, dlMdxHeadingEntries } from './dl-mdx.outline';
 import { dlMdxCodeFoldingKey, useDlMdxFolding } from './useDlMdxFolding';
 import DlMdxOutline from './DlMdxOutline.vue';
 import { useDlMdxSplitSync } from './useDlMdxSplitSync';
-import { dlMdxModeLabels, dlMdxModeOptions } from './dl-mdx-modes';
+import { dlMdxModeOptions } from './dl-mdx-modes';
 
 type ComponentLibraryEntry = {
   definition: DlMdxComponentDefinition
@@ -220,10 +221,16 @@ const outlineOpen = defineModel<boolean>('outlineOpen', { default: true });
 const compactOutlineOpen = defineModel<boolean>('compactOutlineOpen', { default: false });
 const outlineWidth = defineModel<number>('outlineWidth', { default: dlMdxOutlineWidth.default });
 const previewWidth = defineModel<number>('previewWidth', { default: dlMdxPreviewWidth.default });
+const rulerVisible = defineModel<boolean>('rulerVisible', { default: true });
+const rulerMode = defineModel<DlMdxRulerMode>('rulerMode', { default: 'width' });
 const outlineDialogOpen = ref(false);
 const outlineWorkspace = ref<InstanceType<typeof MdxOutlineWorkspace>>();
 const outlineEnabled = computed(() => props.sourceLanguage === 'mdx' && (props.showOutlinePane || props.showPreviewOutline));
 const outlineVisible = computed(() => outlineWorkspace.value?.visible ?? false);
+const outlineMenuValue = computed(() => {
+  if (outlineEnabled.value) return outlineVisible.value;
+  return undefined;
+});
 watch(outlineVisible, (visible) => emit('outline-visibility-change', visible));
 const outlineCollapsed = ref(false);
 const codeFolding = useDlMdxFolding(props.foldCode);
@@ -1027,37 +1034,17 @@ function toggleTask(bodyLine: number) {
           </DropdownMenuContent>
         </DropdownMenuPortal>
       </DropdownMenuRoot>
-      <DropdownMenuRoot v-if="showModeSwitch">
-        <DropdownMenuTrigger class="dl-mdx__document-menu-trigger dl-mdx__mode-trigger" :aria-label="`视图：${dlMdxModeLabels[localMode]}`">
-          视图 · {{ dlMdxModeLabels[localMode] }}
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </DropdownMenuTrigger>
-        <DropdownMenuPortal>
-          <DropdownMenuContent class="dl-mdx__document-menu" align="end" :side-offset="6" aria-label="视图">
-            <DropdownMenuRadioGroup :model-value="localMode" @update:model-value="selectMode">
-              <DropdownMenuRadioItem v-for="option in modeOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-                <DropdownMenuItemIndicator>
-                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
-                    <path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </DropdownMenuItemIndicator>
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator v-if="outlineEnabled" class="dl-mdx__view-separator" />
-            <DropdownMenuCheckboxItem v-if="outlineEnabled" :model-value="outlineVisible" @update:model-value="setOutlineVisible">
-              大纲
-              <DropdownMenuItemIndicator>
-                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
-                  <path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </DropdownMenuItemIndicator>
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuContent>
-        </DropdownMenuPortal>
-      </DropdownMenuRoot>
+      <DlMdxViewMenu
+        v-if="showModeSwitch"
+        v-model:ruler-visible="rulerVisible"
+        v-model:ruler-mode="rulerMode"
+        :mode="localMode"
+        :mode-options="modeOptions"
+        :outline-visible="outlineMenuValue"
+        :show-ruler="showPreviewRuler"
+        @update:mode="selectMode"
+        @toggle-outline="toggleOutline"
+      />
     </header>
 
     <MdxDialog v-model:open="outlineDialogOpen" title="文档大纲" description="按标题定位正文。">
@@ -1313,7 +1300,7 @@ function toggleTask(bodyLine: number) {
           </section>
         </template>
         <template #preview>
-          <MdxRulerLayout v-model="previewWidth" :enabled="showPreviewRuler">
+          <MdxRulerLayout v-model="previewWidth" :enabled="showPreviewRuler" :visible="rulerVisible" :mode="rulerMode">
             <section ref="previewPane" class="dl-mdx__preview-pane" :aria-busy="parsing" @scroll.passive="splitSync.fromPreview">
               <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
               <MdxPreview
@@ -1343,6 +1330,8 @@ function toggleTask(bodyLine: number) {
         v-if="localMode !== 'preview' && (localMode !== 'split' || !resizableSplit)"
         v-model="previewWidth"
         :enabled="showPreviewRuler && inlinePreview !== undefined && activeDocument === 'mdx'"
+        :visible="rulerVisible"
+        :mode="rulerMode"
       >
         <section
           class="dl-mdx__editor-pane"
@@ -1421,7 +1410,13 @@ function toggleTask(bodyLine: number) {
           />
         </section>
       </MdxRulerLayout>
-      <MdxRulerLayout v-if="localMode === 'preview' || (localMode === 'split' && !resizableSplit)" v-model="previewWidth" :enabled="showPreviewRuler">
+      <MdxRulerLayout
+        v-if="localMode === 'preview' || (localMode === 'split' && !resizableSplit)"
+        v-model="previewWidth"
+        :enabled="showPreviewRuler"
+        :visible="rulerVisible"
+        :mode="rulerMode"
+      >
         <section class="dl-mdx__preview-pane" :aria-busy="parsing">
           <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
           <MdxPreview
