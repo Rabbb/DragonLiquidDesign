@@ -51,6 +51,7 @@ export type { DlMdxFrontMatterDiagnostic, DlMdxFrontMatterResult, DlMdxPageMetad
 export { createDlMdxOutline } from './components/dl-mdx.outline'
 export { default as DlMdxOutline } from './components/DlMdxOutline.vue';
 export { default as DlMdxWidthRuler } from './components/DlMdxWidthRuler.vue';
+export { dlMdxOutlineWidth, dlMdxPreviewWidth } from './components/dl-mdx-view-settings';
 export type { DlMdxOutlineItem } from './components/dl-mdx.outline'
 export { analyzeDlMdx, completeDlMdx, extractDlMdxActionSymbols, formatDlMdx, hoverDlMdx } from './components/dl-mdx.language'
 export type {

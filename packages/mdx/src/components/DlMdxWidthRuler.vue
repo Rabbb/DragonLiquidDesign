@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { SliderRoot, SliderThumb } from 'reka-ui';
+import { dlMdxPreviewWidth } from './dl-mdx-view-settings';
 
 const props = withDefaults(defineProps<{ min?: number; max?: number; step?: number }>(), {
-  min: 240,
-  max: 1280,
+  min: dlMdxPreviewWidth.min,
+  max: dlMdxPreviewWidth.max,
   step: 20,
 });
 const width = defineModel<number>({ required: true });
@@ -22,26 +23,24 @@ watch(track, (element, _previous, onCleanup) => {
 
 const maximum = computed(() => {
   const available = trackWidth.value || props.max;
-  return Math.max(1, Math.floor(Math.min(available, props.max) / 2));
+  return Math.max(1, Math.floor(Math.min(available, props.max)));
 });
-const requestedMinimum = computed(() => Math.floor(props.min / 2));
-const minimum = computed(() => Math.min(requestedMinimum.value, maximum.value - 1));
-const disabled = computed(() => maximum.value <= requestedMinimum.value);
-const step = computed(() => Math.max(1, props.step / 2));
-const selected = computed(() => Math.min(maximum.value, Math.max(minimum.value, width.value / 2)));
+const minimum = computed(() => Math.min(props.min, maximum.value - 1));
+const disabled = computed(() => maximum.value <= props.min);
+const selected = computed(() => Math.min(maximum.value, Math.max(minimum.value, width.value)));
 const handleValues = computed(() => [selected.value]);
-const effectiveWidth = computed(() => `${selected.value * 2} px`);
+const effectiveWidth = computed(() => `${selected.value} px`);
 const maxTrackWidth = computed(() => `${props.max}px`);
 const handleRangeWidth = computed(() => {
   const fraction = (maximum.value - minimum.value) / (maximum.value * 2);
   return `${fraction * 100}%`;
 });
 const ticks = computed(() => {
-  const halfWidth = maximum.value;
+  const halfWidth = maximum.value / 2;
   const marks: Array<{ position: string; label?: number }> = [{ position: '50%', label: 0 }];
   for (let offset = 20; offset <= halfWidth; offset += 20) {
     let label: number | undefined;
-    if (offset % 100 === 0 && offset + 12 <= halfWidth) label = offset;
+    if (offset % 100 === 0 && offset + 12 <= halfWidth) label = offset * 2;
     const distance = (offset / halfWidth) * 50;
     marks.push({ position: `${50 - distance}%`, label });
     marks.push({ position: `${50 + distance}%`, label });
@@ -50,9 +49,8 @@ const ticks = computed(() => {
 });
 
 function readHandle(values: number[] | undefined) {
-  const halfWidth = values?.[0];
-  if (halfWidth === undefined || !Number.isFinite(halfWidth)) return;
-  const fullWidth = halfWidth * 2;
+  const fullWidth = values?.[0];
+  if (fullWidth === undefined || !Number.isFinite(fullWidth)) return;
   return fullWidth;
 }
 
@@ -99,7 +97,9 @@ const handles = [
         @update:model-value="moveHandle"
         @value-commit="commitHandle"
       >
-        <SliderThumb class="dl-mdx-width-ruler__handle" :aria-label="handle.label" :aria-valuetext="effectiveWidth" />
+        <SliderThumb class="dl-mdx-width-ruler__handle" :aria-label="handle.label" :aria-valuetext="effectiveWidth">
+          <span class="dl-mdx-width-ruler__value" aria-hidden="true">{{ effectiveWidth }}</span>
+        </SliderThumb>
       </SliderRoot>
     </div>
   </div>

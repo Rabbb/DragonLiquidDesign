@@ -43,6 +43,7 @@ import MdxEditor, { type DlMdxEditorDocumentLanguage } from './MdxEditor.vue'
 import MdxPreview from './MdxPreview.vue'
 import MdxOutlineWorkspace from './MdxOutlineWorkspace.vue';
 import MdxRulerLayout from './MdxRulerLayout.vue';
+import { dlMdxOutlineWidth, dlMdxPreviewWidth } from './dl-mdx-view-settings';
 import MdxImage from './MdxImage.vue'
 import MdxRuntimeJsonTree from './MdxRuntimeJsonTree.vue'
 import { dlMdxTypographyStyle, parseDlMdxDocumentOptions, writeDlMdxDocumentOptions, type DlMdxDocumentTypography } from './dl-mdx-document-options';
@@ -104,6 +105,7 @@ const props = withDefaults(defineProps<{
   showDocumentMenu?: boolean
   showPreviewOutline?: boolean;
   showOutlinePane?: boolean;
+  outlineDialogActive?: boolean;
   showPreviewRuler?: boolean;
   density?: 'compact' | 'comfortable'
   bordered?: boolean
@@ -153,6 +155,7 @@ const props = withDefaults(defineProps<{
   showDocumentMenu: true,
   showPreviewOutline: false,
   showOutlinePane: false,
+  outlineDialogActive: true,
   showPreviewRuler: false,
   density: 'compact',
   bordered: true,
@@ -173,6 +176,7 @@ const emit = defineEmits<{
   'update:scriptValue': [value: string]
   'update:styleValue': [value: string]
   'update:mode': [mode: DlMdxMode]
+  'outline-visibility-change': [visible: boolean];
   parse: [result: DlMdxParseResult]
   error: [error: Error]
   action: [invocation: DlMdxActionInvocation]
@@ -213,10 +217,14 @@ const editorRef = ref<InstanceType<typeof MdxEditor>>()
 const previewRef = ref<InstanceType<typeof MdxPreview>>();
 const previewPane = ref<HTMLElement>();
 const outlineOpen = defineModel<boolean>('outlineOpen', { default: true });
-const previewWidth = defineModel<number>('previewWidth', { default: 864 });
+const compactOutlineOpen = defineModel<boolean>('compactOutlineOpen', { default: false });
+const outlineWidth = defineModel<number>('outlineWidth', { default: dlMdxOutlineWidth.default });
+const previewWidth = defineModel<number>('previewWidth', { default: dlMdxPreviewWidth.default });
 const outlineDialogOpen = ref(false);
 const outlineWorkspace = ref<InstanceType<typeof MdxOutlineWorkspace>>();
 const outlineEnabled = computed(() => props.sourceLanguage === 'mdx' && (props.showOutlinePane || props.showPreviewOutline));
+const outlineVisible = computed(() => outlineWorkspace.value?.visible ?? false);
+watch(outlineVisible, (visible) => emit('outline-visibility-change', visible));
 const outlineCollapsed = ref(false);
 const codeFolding = useDlMdxFolding(props.foldCode);
 const { allCollapsed: defaultCodeCollapsed } = codeFolding;
@@ -634,11 +642,22 @@ function openRuntimeEnvironment() {
 
 function openOutline() {
   if (outlineEnabled.value) {
-    outlineOpen.value = true;
+    setOutlineVisible(true);
     return true;
   }
   if (!canOpenOutline.value) return false;
   outlineDialogOpen.value = true;
+  return true;
+}
+
+function setOutlineVisible(value: unknown) {
+  outlineWorkspace.value?.setVisible(value === true);
+}
+
+function toggleOutline() {
+  if (!outlineEnabled.value) return false;
+  const visible = !outlineVisible.value;
+  setOutlineVisible(visible);
   return true;
 }
 
@@ -686,6 +705,7 @@ defineExpose({
   focus: () => editorRef.value?.focus(),
   openRuntimeEnvironment,
   openOutline,
+  toggleOutline,
   expandAll,
   collapseAll,
   closeRuntimeEnvironment: () => { runtimePanelOpen.value = false },
@@ -1027,7 +1047,7 @@ function toggleTask(bodyLine: number) {
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
             <DropdownMenuSeparator v-if="outlineEnabled" class="dl-mdx__view-separator" />
-            <DropdownMenuCheckboxItem v-if="outlineEnabled" v-model="outlineOpen">
+            <DropdownMenuCheckboxItem v-if="outlineEnabled" :model-value="outlineVisible" @update:model-value="setOutlineVisible">
               大纲
               <DropdownMenuItemIndicator>
                 <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
@@ -1209,7 +1229,14 @@ function toggleTask(bodyLine: number) {
     <p v-if="showDocumentTabs && localMode !== 'preview' && scriptError" class="dl-mdx__companion-error" role="status">JSX · {{ scriptError }}</p>
     <p v-if="showDocumentTabs && localMode !== 'preview' && scssError" class="dl-mdx__companion-error" role="status">SCSS · {{ scssError }}</p>
 
-    <MdxOutlineWorkspace ref="outlineWorkspace" v-model:open="outlineOpen" :enabled="outlineEnabled">
+    <MdxOutlineWorkspace
+      ref="outlineWorkspace"
+      v-model:open="outlineOpen"
+      v-model:compact-open="compactOutlineOpen"
+      v-model:width="outlineWidth"
+      :enabled="outlineEnabled"
+      :compact-active="outlineDialogActive"
+    >
       <template #outline>
         <DlMdxOutline
           :items="headings"
