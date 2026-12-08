@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
-import { DlBadge, useDlTheme } from '@dragon-liquid/vue'
+import { DlBadge, DlSelect, useDlTheme } from '@dragon-liquid/vue'
 import ComponentSwitcher from './components/ComponentSwitcher.vue'
 import GlobalSearch from './components/GlobalSearch.vue'
 import HomePage from './pages/HomePage.vue'
@@ -17,10 +17,20 @@ const theme = useDlTheme()
 const themeChoice = computed<string>({
   get: () => theme.themeOverride.value ?? theme.mode.value,
   set: (value) => {
-    if (value === 'system' || value === 'light' || value === 'dark') theme.setMode(value)
-    else theme.setTheme(value)
+    if (value === 'system' || value === 'light' || value === 'dark') {
+      theme.setMode(value);
+      return;
+    }
+    theme.setTheme(value);
   },
 })
+
+const themeOptions = computed(() => [
+  { value: 'system', label: '跟随系统' },
+  { value: 'light', label: '日间方案' },
+  { value: 'dark', label: '夜间方案' },
+  ...theme.themes.value.map(preset => ({ value: preset.name, label: preset.label ?? preset.name })),
+])
 
 type ShowcaseRoute = {
   page: 'home' | 'components' | 'instance-api' | 'keyboard' | 'mdx' | 'patterns' | 'themes'
@@ -108,15 +118,11 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="showcase-shell dragon-liquid-theme" :class="{ 'docs-mode': route.page === 'components' }">
-    <div class="ambient ambient-a" />
-    <div class="ambient ambient-b" />
-    <div class="grid-field" />
-
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Dragon Liquid Design 首页">
+      <a class="brand" href="/" aria-label="龍琉首页">
         <span class="brand-glyph">D</span>
         <span>
-          <strong>Dragon Liquid</strong>
+          <strong>龍琉</strong>
           <small>DESIGN SYSTEM · VUE</small>
         </span>
       </a>
@@ -136,18 +142,7 @@ onBeforeUnmount(() => {
         <GlobalSearch />
         <label class="theme-picker">
           <span>主题</span>
-          <select v-model="themeChoice" aria-label="切换配色主题">
-            <optgroup label="模式">
-              <option value="system">跟随系统</option>
-              <option value="light">日间方案</option>
-              <option value="dark">夜间方案</option>
-            </optgroup>
-            <optgroup label="固定主题">
-              <option v-for="preset in theme.themes.value" :key="preset.name" :value="preset.name">
-                {{ preset.label ?? preset.name }}
-              </option>
-            </optgroup>
-          </select>
+          <DlSelect v-model="themeChoice" :options="themeOptions" aria-label="切换配色主题" size="sm" />
         </label>
         <DlBadge tone="success" variant="outline" size="md">
           <span class="live-dot" /> v0.6.0-alpha.37 · ALPHA
@@ -174,7 +169,7 @@ onBeforeUnmount(() => {
     <footer v-if="route.page === 'home'" class="site-footer">
       <div class="brand compact">
         <span class="brand-glyph">D</span>
-        <span><strong>Dragon Liquid</strong><small>DESIGN SYSTEM</small></span>
+        <span><strong>龍琉</strong><small>DESIGN SYSTEM</small></span>
       </div>
       <p>从 TodoMoe 的视觉语言中独立提取 · Vue 3 Component Library</p>
       <DlBadge tone="success" variant="outline">STATIC · ONLINE</DlBadge>

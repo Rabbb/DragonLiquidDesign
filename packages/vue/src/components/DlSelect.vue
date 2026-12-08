@@ -48,7 +48,7 @@ const emit = defineEmits<{
 }>()
 
 const trigger = tv({
-  base: 'flex w-full items-center justify-between gap-[var(--dl-control-gap)] rounded-[var(--dl-radius-sm)] border border-[var(--dl-border)] bg-[var(--dl-surface)] px-2.5 text-left text-[var(--dl-text)] shadow-[inset_0_1px_0_rgba(255,255,255,.06),0_8px_24px_rgba(0,0,0,.08)] outline-none backdrop-blur-xl transition data-[placeholder]:text-[var(--dl-text-faint)] focus:border-[var(--dl-border-focus)] focus:[box-shadow:var(--dl-focus)] disabled:cursor-not-allowed disabled:opacity-50',
+  base: 'flex w-full items-center justify-between gap-[var(--dl-control-gap)] rounded-[var(--dl-radius-sm)] border border-[var(--dl-border)] bg-[var(--dl-surface)] px-2.5 text-left text-[var(--dl-text)] outline-none transition data-[placeholder]:text-[var(--dl-text-faint)] focus:border-[var(--dl-border-focus)] focus:[box-shadow:var(--dl-focus)] disabled:cursor-not-allowed disabled:opacity-50',
   variants: {
     size: {
       sm: 'min-h-[var(--dl-control-height-sm)] text-[0.82rem]',
@@ -89,7 +89,7 @@ function select(value: unknown) { if (typeof value === 'string' && value) emit('
         :style="{ zIndex: contentZIndex }"
         position="popper"
         :side-offset="8"
-        class="min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-[var(--dl-radius-md)] border border-[var(--dl-border-strong)] [background:var(--dl-panel)] p-1.5 text-[var(--dl-text)] shadow-[0_24px_70px_rgba(0,0,0,.42),inset_0_1px_0_rgba(255,255,255,.12)] backdrop-blur-2xl data-[state=open]:animate-in data-[state=closed]:animate-out"
+        class="min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-[var(--dl-radius-md)] border border-[var(--dl-border-strong)] [background:var(--dl-panel)] p-1.5 text-[var(--dl-text)] [box-shadow:var(--dl-shadow)] data-[state=open]:animate-in data-[state=closed]:animate-out"
       >
         <SelectViewport class="dl-scrollbar max-h-72">
           <SelectItem

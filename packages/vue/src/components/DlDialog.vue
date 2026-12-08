@@ -598,21 +598,11 @@ onBeforeUnmount(() => {
 .dl-dialog-overlay {
   position: fixed;
   inset: 0;
-  background:
-    radial-gradient(circle at 50% 12%, rgba(190, 126, 22, 0.05), transparent 24%),
-    rgba(15, 23, 42, 0.28);
-  backdrop-filter: blur(10px) saturate(104%);
+  background: var(--dl-scrim);
 }
 
 .dl-dialog {
   --dl-dialog-width: 640px;
-  --dl-dialog-background: var(--dl-panel-background, var(--dl-panel));
-  --dl-dialog-inset-highlight: rgba(255, 255, 255, 0.9);
-  --dl-dialog-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.65), transparent 24%);
-  --dl-dialog-sheen-opacity: 0.6;
-  --dl-overlay-border: rgba(15, 23, 42, 0.14);
-  --dl-overlay-rail: linear-gradient(90deg, rgba(164, 105, 11, 0.12), rgba(148, 163, 184, 0.32), rgba(71, 85, 105, 0.08));
-  --dl-overlay-glow: rgba(15, 23, 42, 0.04);
   position: fixed;
   left: 50%;
   top: 50%;
@@ -626,46 +616,20 @@ onBeforeUnmount(() => {
   transform: translate(-50%, -50%);
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid var(--dl-overlay-border);
+  border: 1px solid var(--dl-overlay-outline, var(--dl-border-strong));
   border-radius: 28px;
-  background: var(--dl-dialog-background);
-  box-shadow:
-    inset 0 1px 0 var(--dl-dialog-inset-highlight),
-    0 24px 60px rgba(15, 23, 42, 0.18),
-    0 0 40px var(--dl-overlay-glow);
+  background: var(--dl-panel-background, var(--dl-surface-solid));
+  box-shadow: var(--dl-shadow);
   color: var(--dl-text);
   outline: none;
-  backdrop-filter: blur(24px) saturate(106%);
   box-sizing: border-box;
-}
-
-.dl-dialog::before {
-  content: '';
-  position: absolute;
-  inset: 1px;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: var(--dl-dialog-sheen);
-  opacity: var(--dl-dialog-sheen-opacity);
-}
-
-.dl-dialog::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--dl-overlay-rail);
-  opacity: 0.92;
-  pointer-events: none;
 }
 
 .dl-dialog--sm { --dl-dialog-width: 500px; gap: 16px; padding: 20px; border-radius: 22px; }
 .dl-dialog--md { --dl-dialog-width: 640px; }
 .dl-dialog--lg { --dl-dialog-width: 840px; gap: 24px; padding: 28px; border-radius: 32px; }
 .dl-dialog[data-fullscreen='true']{inset:12px;width:auto;max-width:none;height:auto;max-height:none;transform:none;border-radius:20px}
-.dl-dialog[data-floating='true']{gap:0;padding:0;border-color:var(--dl-border-strong);border-radius:12px;background:var(--dl-surface-solid);box-shadow:0 12px 34px rgba(15,23,42,.2),0 2px 8px rgba(15,23,42,.1);backdrop-filter:blur(14px) saturate(104%)}
-.dl-dialog[data-floating='true']::before,.dl-dialog[data-floating='true']::after{display:none}
+.dl-dialog[data-floating='true']{gap:0;padding:0;border-color:var(--dl-border-strong);border-radius:12px;background:var(--dl-surface-solid);box-shadow:var(--dl-shadow)}
 .dl-dialog[data-floating='true'] .dl-dialog__header{align-items:center;gap:8px;padding:6px 7px 6px 10px;border-bottom:1px solid var(--dl-border)}
 .dl-dialog[data-floating='true'] .dl-dialog__meta{gap:2px}.dl-dialog[data-floating='true'] .dl-dialog__title{font-size:.74rem;line-height:1.15;letter-spacing:.02em}.dl-dialog[data-floating='true'] .dl-dialog__description{font-size:.62rem;line-height:1.25}
 .dl-dialog[data-floating='true'] .dl-dialog__body{gap:4px;padding:6px}.dl-dialog[data-floating='true'] .dl-dialog__footer{gap:5px;padding:6px;border-top:1px solid var(--dl-border)}
@@ -676,11 +640,6 @@ onBeforeUnmount(() => {
 .dl-dialog[data-collapsed='true'] .dl-dialog__meta{display:block;overflow:hidden}
 .dl-dialog[data-collapsed='true'] .dl-dialog__title{overflow:hidden;font-size:.72rem;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}
 .dl-dialog[data-collapsed='true'] .dl-dialog__drag-handle{display:none}
-.dl-tone-accent { --dl-overlay-border: rgba(255, 223, 128, 0.34); --dl-overlay-rail: linear-gradient(90deg, rgba(104, 225, 255, 0.18), rgba(255, 215, 110, 0.74), rgba(104, 225, 255, 0.24)); --dl-overlay-glow: rgba(104, 225, 255, 0.12); }
-.dl-tone-success { --dl-overlay-border: rgba(113, 209, 173, 0.34); --dl-overlay-rail: linear-gradient(90deg, rgba(124, 255, 190, 0.22), rgba(0, 206, 209, 0.62), rgba(124, 255, 190, 0.18)); --dl-overlay-glow: rgba(124, 255, 190, 0.12); }
-.dl-tone-warning { --dl-overlay-border: rgba(255, 179, 71, 0.34); --dl-overlay-rail: linear-gradient(90deg, rgba(255, 178, 89, 0.24), rgba(255, 215, 110, 0.74), rgba(255, 178, 89, 0.2)); --dl-overlay-glow: rgba(255, 178, 89, 0.14); }
-.dl-tone-danger { --dl-overlay-border: rgba(255, 123, 123, 0.34); --dl-overlay-rail: linear-gradient(90deg, rgba(255, 112, 112, 0.24), rgba(255, 140, 0, 0.68), rgba(255, 112, 112, 0.22)); --dl-overlay-glow: rgba(255, 112, 112, 0.14); }
-.dl-tone-muted { --dl-overlay-border: rgba(116, 134, 160, 0.28); --dl-overlay-rail: linear-gradient(90deg, rgba(148, 163, 184, 0.2), rgba(104, 225, 255, 0.22), rgba(148, 163, 184, 0.14)); --dl-overlay-glow: rgba(148, 163, 184, 0.08); }
 
 .dl-dialog__header { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .dl-dialog[data-draggable='true'] .dl-dialog__header { cursor: grab; touch-action: none; }

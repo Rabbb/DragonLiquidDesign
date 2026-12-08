@@ -5,7 +5,7 @@ import DocExampleShell from '../components/DocExampleShell.vue'
 import { vueSfc } from './exampleCode'
 
 const props = defineProps<{ scenario: string }>()
-const basic = ref('液态玻璃、深林绿与龙焰金，共同构成 Dragon Liquid Design 的视觉基因。')
+const basic = ref('液态玻璃、深林绿与龙焰金，共同构成龍琉的视觉基因。')
 const synopsis = ref('勇者结束旅程以后，时间仍在向前。她重新踏上曾经走过的道路，试着理解短暂却明亮的人类生命。')
 const feedback = ref('')
 const category = ref('interaction')

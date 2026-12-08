@@ -43,7 +43,7 @@ withDefaults(defineProps<{
 .dl-picker-trigger__icon { flex: 0 0 auto; color: var(--dl-accent); }
 .dl-picker-trigger[data-size='sm'] { min-height: 36px; font-size: .82rem; }
 .dl-picker-trigger[data-size='lg'] { min-height: 52px; font-size: 1rem; }
-.dl-picker-trigger[data-status='success'] { border-color: color-mix(in srgb, #31a36f 58%, var(--dl-border)); }
-.dl-picker-trigger[data-status='warning'] { border-color: color-mix(in srgb, #d89a31 58%, var(--dl-border)); }
-.dl-picker-trigger[data-status='error'] { border-color: color-mix(in srgb, #d84d57 58%, var(--dl-border)); }
+.dl-picker-trigger[data-status='success'] { border-color: color-mix(in srgb, var(--dl-success) 58%, var(--dl-border)); }
+.dl-picker-trigger[data-status='warning'] { border-color: color-mix(in srgb, var(--dl-warning) 58%, var(--dl-border)); }
+.dl-picker-trigger[data-status='error'] { border-color: color-mix(in srgb, var(--dl-danger) 58%, var(--dl-border)); }
 </style>

@@ -12,7 +12,6 @@ import {
   DlInputText,
   DlLabel,
   DlMenubar,
-  DlMdx,
   DlProgress,
   DlSelect,
   DlSplitter,
@@ -31,6 +30,9 @@ import {
   type DlTreeNode,
   type DlTreeMenuItem,
 } from '@dragon-liquid/vue'
+import {
+  DlMdx,
+} from '@dragon-liquid/dlmdx'
 import { useArchiveDemo } from '../useArchiveDemo'
 
 const { selectedItem, updateItem, notify } = useArchiveDemo()
@@ -41,7 +43,7 @@ const status = ref(selectedItem.value.status)
 const accent = ref(selectedItem.value.accent)
 const publishDate = shallowRef(new CalendarDate(2026, 8, 5))
 const mdxMode = ref<'edit' | 'split' | 'preview'>('split')
-const documentSource = ref(`# ${selectedItem.value.title}\n\n> 一份由 Dragon Liquid 工作台维护的收藏笔记。\n\n## 观看印象\n\n${selectedItem.value.summary}\n\n- [x] 建立收藏记录\n- [x] 补充标签与评分\n- [ ] 完成长评\n\n::Callout{tone="accent" title="编辑提示"}`)
+const documentSource = ref(`# ${selectedItem.value.title}\n\n> 一份由龍琉工作台维护的收藏笔记。\n\n## 观看印象\n\n${selectedItem.value.summary}\n\n- [x] 建立收藏记录\n- [x] 补充标签与评分\n- [ ] 完成长评\n\n::Callout{tone="accent" title="编辑提示"}`)
 const selectedSection = ref<DlTreeNode>()
 const expanded = ref(['document'])
 const routeExpanded = ref(['project', 'notes'])

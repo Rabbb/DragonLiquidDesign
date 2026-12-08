@@ -12,7 +12,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: DateRange] }>()
     <div class="flex flex-wrap gap-4">
       <RangeCalendarGrid v-for="month in grid" :key="month.value.toString()" class="border-collapse">
         <RangeCalendarGridHead><RangeCalendarGridRow class="grid grid-cols-7"><RangeCalendarHeadCell v-for="day in weekDays" :key="day" class="grid size-9 place-items-center text-[11px] font-semibold text-[var(--dl-text-faint)]">{{ day }}</RangeCalendarHeadCell></RangeCalendarGridRow></RangeCalendarGridHead>
-        <RangeCalendarGridBody><RangeCalendarGridRow v-for="(weekDates, index) in month.rows" :key="index" class="grid grid-cols-7"><RangeCalendarCell v-for="date in weekDates" :key="date.toString()" :date="date"><RangeCalendarCellTrigger :day="date" :month="month.value" :class="[dlCalendarCellClass, 'data-[highlighted]:bg-amber-300/10 data-[selection-start]:rounded-l-[9px] data-[selection-end]:rounded-r-[9px]']">{{ date.day }}</RangeCalendarCellTrigger></RangeCalendarCell></RangeCalendarGridRow></RangeCalendarGridBody>
+        <RangeCalendarGridBody><RangeCalendarGridRow v-for="(weekDates, index) in month.rows" :key="index" class="grid grid-cols-7"><RangeCalendarCell v-for="date in weekDates" :key="date.toString()" :date="date"><RangeCalendarCellTrigger :day="date" :month="month.value" :class="[dlCalendarCellClass, 'data-[highlighted]:bg-[var(--dl-accent-surface)] data-[selection-start]:rounded-l-[9px] data-[selection-end]:rounded-r-[9px]']">{{ date.day }}</RangeCalendarCellTrigger></RangeCalendarCell></RangeCalendarGridRow></RangeCalendarGridBody>
       </RangeCalendarGrid>
     </div>
   </RangeCalendarRoot>

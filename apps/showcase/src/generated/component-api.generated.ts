@@ -286,7 +286,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -415,7 +415,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -543,7 +543,7 @@ export default {
         "kind": "enum",
         "name": "DlTone",
         "title": "DlTone",
-        "description": "Dragon Liquid 组件共享的语义色调。",
+        "description": "龍琉组件共享的语义色调。",
         "rows": [
           {
             "prop": "default",
@@ -1068,7 +1068,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -1477,7 +1477,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -1932,7 +1932,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -2043,7 +2043,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -3373,7 +3373,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -3643,7 +3643,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -3743,7 +3743,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       },
@@ -3855,7 +3855,7 @@ export default {
         "kind": "enum",
         "name": "DlTone",
         "title": "DlTone",
-        "description": "Dragon Liquid 组件共享的语义色调。",
+        "description": "龍琉组件共享的语义色调。",
         "rows": [
           {
             "prop": "default",
@@ -4021,7 +4021,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -4057,7 +4057,7 @@ export default {
         "kind": "enum",
         "name": "DlTone",
         "title": "DlTone",
-        "description": "Dragon Liquid 组件共享的语义色调。",
+        "description": "龍琉组件共享的语义色调。",
         "rows": [
           {
             "prop": "default",
@@ -4145,7 +4145,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -4343,7 +4343,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -7738,7 +7738,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -7898,7 +7898,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -7945,7 +7945,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -8046,7 +8046,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -8165,7 +8165,7 @@ export default {
       {
         "prop": "items",
         "description": "用于渲染控件内容的结构化项目列表。",
-        "type": "DlMdxOutlineItem[]",
+        "type": "DlNavigationPaneItem[]",
         "defaultValue": "undefined"
       },
       {
@@ -8199,7 +8199,34 @@ export default {
         "defaultValue": "196"
       }
     ],
-    "relatedTypes": []
+    "relatedTypes": [
+      {
+        "name": "DlNavigationPaneItem",
+        "description": "文档导航窗格中的章节标题与锚点。",
+        "rows": [
+          {
+            "prop": "id",
+            "description": "控件或输入元素使用的唯一标识。",
+            "type": "string",
+            "defaultValue": "必填"
+          },
+          {
+            "prop": "label",
+            "description": "控件的显示标签或无障碍名称。",
+            "type": "string",
+            "defaultValue": "必填"
+          },
+          {
+            "prop": "level",
+            "description": "设置 level 字段。",
+            "type": "number",
+            "defaultValue": "必填"
+          }
+        ],
+        "kind": "structure",
+        "title": "DlNavigationPaneItem[]"
+      }
+    ]
   },
   "number-field": {
     "props": [
@@ -8602,7 +8629,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -8854,7 +8881,7 @@ export default {
         "kind": "enum",
         "name": "DlTone",
         "title": "DlTone",
-        "description": "Dragon Liquid 组件共享的语义色调。",
+        "description": "龍琉组件共享的语义色调。",
         "rows": [
           {
             "prop": "default",
@@ -9360,7 +9387,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -9776,7 +9803,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -10660,7 +10687,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -10837,7 +10864,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -10847,7 +10874,7 @@ export default {
         "kind": "enum",
         "name": "DlTone",
         "title": "DlTone",
-        "description": "Dragon Liquid 组件共享的语义色调。",
+        "description": "龍琉组件共享的语义色调。",
         "rows": [
           {
             "prop": "default",
@@ -11197,7 +11224,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -11387,7 +11414,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -11397,7 +11424,7 @@ export default {
         "kind": "enum",
         "name": "DlTone",
         "title": "DlTone",
-        "description": "Dragon Liquid 组件共享的语义色调。",
+        "description": "龍琉组件共享的语义色调。",
         "rows": [
           {
             "prop": "default",
@@ -11882,7 +11909,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }
@@ -11929,7 +11956,7 @@ export default {
       },
       {
         "prop": "zIndex",
-        "description": "覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。",
+        "description": "覆盖默认浮层层级；不传时由龍琉层级系统计算。",
         "type": "number",
         "defaultValue": "undefined"
       }

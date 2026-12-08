@@ -29,8 +29,8 @@ defineExpose({
         @collapse="emit('panelCollapse', panel.id)" @expand="emit('panelExpand', panel.id)" class="min-h-0 min-w-0 overflow-auto">
         <slot :name="`panel-${panel.id}`" :panel="panel"><slot :panel="panel" :index="index" /></slot>
       </SplitterPanel>
-      <SplitterResizeHandle v-if="index < panels.length - 1" :class="['group relative grid shrink-0 place-items-center bg-[var(--dl-border)] touch-none outline-none transition hover:bg-amber-200/45 focus-visible:bg-amber-200/55 data-[state=drag]:bg-amber-200/65', direction === 'horizontal' ? 'w-1 cursor-col-resize' : 'h-1 cursor-row-resize']">
-        <span :class="['absolute rounded-full border border-[var(--dl-border-strong)] bg-[var(--dl-surface-strong)] shadow-lg transition group-hover:border-amber-200/40', direction === 'horizontal' ? 'h-10 w-2' : 'h-2 w-10']" />
+      <SplitterResizeHandle v-if="index < panels.length - 1" :class="['group relative grid shrink-0 place-items-center bg-[var(--dl-border)] touch-none outline-none transition hover:bg-[var(--dl-accent)] focus-visible:bg-[var(--dl-accent)] data-[state=drag]:bg-[var(--dl-accent)]', direction === 'horizontal' ? 'w-1 cursor-col-resize' : 'h-1 cursor-row-resize']">
+        <span :class="['absolute rounded-full border border-[var(--dl-border-strong)] bg-[var(--dl-surface-strong)] shadow-lg transition group-hover:border-[var(--dl-accent-border)]', direction === 'horizontal' ? 'h-10 w-2' : 'h-2 w-10']" />
       </SplitterResizeHandle>
     </template>
   </SplitterGroup>

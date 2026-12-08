@@ -40,7 +40,7 @@ const checked = ref(false)
 const release = ref<string | number | null>('stable')
 const fileNames = ref<string[]>([])
 const result = ref('尚未触发操作')
-const projectName = ref('Dragon Liquid')
+const projectName = ref('龍琉')
 
 const componentAttributes: Record<string, string> = {
   button: 'value="执行操作"',
@@ -69,7 +69,7 @@ const code = computed(() => {
   const name = componentName.value
   if (input.type === 'reset') return vueSfc({
     imports: ['DlInputReset', 'DlInputText'],
-    script: `import { ref } from 'vue'\n\nconst projectName = ref('Dragon Liquid')`,
+    script: `import { ref } from 'vue'\n\nconst projectName = ref('龍琉')`,
     template: `  <form>
     <label for="project-name">项目名</label>
     <DlInputText id="project-name" v-model="projectName" />

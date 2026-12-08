@@ -1,7 +1,7 @@
 import inputControls from './input-controls.json' with { type: 'json' }
 
 export const componentCategories = [
-  { id: 'foundation', label: '基础', english: 'FOUNDATION', summary: 'Dragon Liquid 的视觉与输入基础组件。' },
+  { id: 'foundation', label: '基础', english: 'FOUNDATION', summary: '龍琉的视觉与输入基础组件。' },
   { id: 'form', label: '表单', english: 'FORM', summary: '输入、选择、校验与表单状态。' },
   { id: 'color', label: '色彩', english: 'COLOR', summary: '颜色输入、通道控制与色板选择。' },
   { id: 'dates', label: '日期时间', english: 'DATES', summary: '日期、时间以及范围选择。' },

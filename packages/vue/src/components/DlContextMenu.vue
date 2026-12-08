@@ -25,7 +25,7 @@ function handleTriggerKeydown(event: KeyboardEvent) {
   <ContextMenuRoot :modal="modal">
     <ContextMenuTrigger as-child tabindex="0" aria-haspopup="menu" aria-keyshortcuts="Shift+F10 ContextMenu" @keydown="handleTriggerKeydown"><slot /></ContextMenuTrigger>
     <ContextMenuPortal>
-      <ContextMenuContent data-dl data-slot="context-menu" data-dl-layer="popover" :style="{ zIndex: layer }" class="min-w-52 rounded-[var(--dl-radius-md)] border border-[var(--dl-border-strong)] [background:var(--dl-panel)] p-1.5 text-sm text-[var(--dl-text)] shadow-[0_24px_70px_rgba(0,0,0,.44)] outline-none backdrop-blur-2xl">
+      <ContextMenuContent data-dl data-slot="context-menu" data-dl-layer="popover" :style="{ zIndex: layer }" class="min-w-52 rounded-[var(--dl-radius-md)] border border-[var(--dl-border-strong)] [background:var(--dl-panel)] p-1.5 text-sm text-[var(--dl-text)] [box-shadow:var(--dl-shadow)] outline-none">
         <ContextMenuLabel v-if="label" class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[var(--dl-text-faint)]">{{ label }}</ContextMenuLabel>
         <template v-for="item in items" :key="item.value">
           <ContextMenuSeparator v-if="item.separator" class="my-1 h-px bg-[var(--dl-border)]" />

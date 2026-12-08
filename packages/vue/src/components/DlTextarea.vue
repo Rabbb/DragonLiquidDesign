@@ -24,7 +24,7 @@ const emit = defineEmits<{
 }>()
 const attrs = useAttrs()
 const textarea = tv({
-  base: 'block w-full resize-y rounded-[var(--dl-radius-sm)] border bg-[var(--dl-surface)] px-2.5 py-1.5 text-[var(--dl-text)] shadow-[inset_0_1px_0_rgba(255,255,255,.06),0_8px_24px_rgba(0,0,0,.08)] outline-none backdrop-blur-xl transition placeholder:text-[var(--dl-text-faint)] focus:[box-shadow:var(--dl-focus)] disabled:cursor-not-allowed disabled:opacity-50',
+  base: 'block w-full resize-y rounded-[var(--dl-radius-sm)] border bg-[var(--dl-surface)] px-2.5 py-1.5 text-[var(--dl-text)] outline-none transition placeholder:text-[var(--dl-text-faint)] focus:[box-shadow:var(--dl-focus)] disabled:cursor-not-allowed disabled:opacity-50',
   variants: {
     size: {
       sm: 'text-[0.82rem]',
@@ -33,9 +33,9 @@ const textarea = tv({
     },
     status: {
       default: 'border-[var(--dl-border)] focus:border-[var(--dl-border-focus)]',
-      success: 'border-emerald-300/40 focus:border-emerald-200/70',
-      warning: 'border-amber-300/40 focus:border-amber-200/70',
-      error: 'border-red-300/45 focus:border-red-200/75',
+      success: 'border-[var(--dl-success)] focus:border-[var(--dl-success)]',
+      warning: 'border-[var(--dl-warning)] focus:border-[var(--dl-warning)]',
+      error: 'border-[var(--dl-danger)] focus:border-[var(--dl-danger)]',
     },
   },
 })

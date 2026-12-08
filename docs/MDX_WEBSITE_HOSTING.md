@@ -5,21 +5,19 @@ DL-MDX 可以只作为文档编辑器，也可以作为拥有目录、路由、�
 ## 安装
 
 ```powershell
-npm install @dragon-liquid/vue
+npm install @dragon-liquid/dlmdx
 ```
 
-在 Vue 入口安装主题和官方 MDX 控件注册表：
+标准 MarkdownX 使用主包即可。需要官方 DL 组件块时，另安装支持 MDX 入口的 `@dragon-liquid/vue`，加载两个包的样式并注册控件。
 
 ```ts
 import { createApp } from 'vue'
-import {
-  createDlMdxOfficialRegistry,
-  createDlTheme,
-} from '@dragon-liquid/vue'
+import { createDlMdxOfficialRegistry } from '@dragon-liquid/vue/mdx'
+import '@dragon-liquid/vue/style.css'
+import '@dragon-liquid/dlmdx/style.css'
 import App from './App.vue'
 
 createApp(App)
-  .use(createDlTheme())
   .use(createDlMdxOfficialRegistry())
   .mount('#app')
 ```
@@ -54,7 +52,7 @@ import {
   createDlMdxEngine,
   createDlMdxHttpStorageAdapter,
   type DlMdxProjectSnapshot,
-} from '@dragon-liquid/vue'
+} from '@dragon-liquid/dlmdx'
 
 const project: DlMdxProjectSnapshot = {
   manifest: {
@@ -254,11 +252,11 @@ variant = "primary"
 每个官方定义都带有组件名、类别、成熟度、默认值、props schema 和 events schema。可以在代码中读取同一份接口源：
 
 ```ts
+import { dlMdxOfficialComponents } from '@dragon-liquid/vue/mdx'
 import {
-  dlMdxOfficialComponents,
   resolveDlMdxEventSchema,
   resolveDlMdxPropSchema,
-} from '@dragon-liquid/vue'
+} from '@dragon-liquid/dlmdx'
 
 const interfaces = dlMdxOfficialComponents.map(component => ({
   name: component.name,
@@ -278,7 +276,7 @@ import {
   buildDlMdxUserscript,
   dlMdxUserscriptMatchesUrl,
   parseDlMdxUserscript,
-} from '@dragon-liquid/vue'
+} from '@dragon-liquid/dlmdx'
 
 const result = buildDlMdxUserscript({
   metadata: {

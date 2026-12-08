@@ -122,7 +122,7 @@ const layoutOptions: DlRadioOption[] = [
   { value: 'list', label: '紧凑列表', description: '同一屏幕展示更多元数据' },
 ]
 const toneOptions: DlRadioOption[] = [
-  { value: 'forest', label: '森林', description: 'Dragon Liquid 默认深绿色调' },
+  { value: 'forest', label: '森林', description: '龍琉森林主题的深绿色调' },
   { value: 'aurora', label: '极光', description: '更明显的青蓝边缘光' },
   { value: 'ember', label: '余烬', description: '偏温暖的琥珀色强调' },
 ]

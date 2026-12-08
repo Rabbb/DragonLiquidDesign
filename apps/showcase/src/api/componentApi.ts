@@ -1,5 +1,6 @@
 import componentApi from '../generated/component-api.generated'
 import { getDlComponentBehavior } from '@dragon-liquid/vue'
+import { getDlComponentBehavior as getDlMdxComponentBehavior } from '@dragon-liquid/dlmdx'
 
 export type ComponentApiRow = {
   prop: string
@@ -39,7 +40,8 @@ export function componentApiTables(componentId: string, componentName: string): 
   const definition = apiByComponent[componentId]
   if (!definition) throw new Error(`组件 ${componentId} 缺少属性 API 元数据。`)
 
-  const behavior = getDlComponentBehavior(componentName)
+  let behavior = getDlComponentBehavior(componentName)
+  if (componentName === 'DlMdx') behavior = getDlMdxComponentBehavior(componentName)
   const isInputControl = componentId.startsWith('input-')
 
   return [

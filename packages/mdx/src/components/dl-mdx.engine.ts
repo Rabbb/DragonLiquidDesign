@@ -4,7 +4,6 @@ import { parseDlMdx } from './dl-mdx.parser'
 import { analyzeDlMdxTemplate } from './dl-mdx.template'
 import type { DlMdxRegistry } from './dl-mdx.registry'
 import type { DlMdxDocument, DlMdxValue } from './dl-mdx.types'
-import type { DlSiteNavigationGroup } from './site-layout.types'
 
 export const dlMdxProjectSchemaVersion = 1 as const
 
@@ -112,13 +111,33 @@ export interface DlMdxBuiltLayout {
   diagnostics: DlMdxProjectDiagnostic[]
 }
 
+export interface DlMdxNavigationItem {
+  id: string
+  label: string
+  href: string
+  description?: string
+  keywords?: string[]
+  file?: string
+  icon?: string
+  order?: number
+  external?: boolean
+}
+
+export interface DlMdxNavigationGroup {
+  id: string
+  label: string
+  items: DlMdxNavigationItem[]
+  order?: number
+  collapsed?: boolean
+}
+
 export interface DlMdxProjectBuildResult {
   ok: boolean
   revision: number
   entryRoute?: string
   layout?: DlMdxBuiltLayout
   routes: DlMdxBuiltRoute[]
-  navigation: DlSiteNavigationGroup[]
+  navigation: DlMdxNavigationGroup[]
   data: Record<string, DlMdxValue>
   diagnostics: DlMdxProjectDiagnostic[]
 }
@@ -494,8 +513,8 @@ function groupConfig(group: string, map: Map<string, DlMdxProjectEntry>, diagnos
   }
 }
 
-function buildNavigation(routes: DlMdxBuiltRoute[], map: Map<string, DlMdxProjectEntry>, diagnostics: DlMdxProjectDiagnostic[]): DlSiteNavigationGroup[] {
-  const groups = new Map<string, DlSiteNavigationGroup>()
+function buildNavigation(routes: DlMdxBuiltRoute[], map: Map<string, DlMdxProjectEntry>, diagnostics: DlMdxProjectDiagnostic[]): DlMdxNavigationGroup[] {
+  const groups = new Map<string, DlMdxNavigationGroup>()
   for (const route of routes) {
     if (route.metadata.hidden) continue
     const directory = directoryForPage(route.file)

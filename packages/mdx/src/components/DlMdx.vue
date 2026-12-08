@@ -36,11 +36,8 @@ import type {
   DlMdxRuntimeSymbol,
   DlMdxToolbarAction,
 } from './dl-mdx.types'
-import type { DlSplitterPanel } from './primitive.types'
-import type { DlDataTableColumn } from './data-table.types'
-import DlDataTable from './DlDataTable.vue'
-import DlDialog from './DlDialog.vue'
-import DlSplitter from './DlSplitter.vue'
+import MdxDialog from './MdxDialog.vue'
+import MdxSplitPane from './MdxSplitPane.vue'
 import MdxEditor, { type DlMdxEditorDocumentLanguage } from './MdxEditor.vue'
 import MdxPreview from './MdxPreview.vue'
 import MdxImage from './MdxImage.vue'
@@ -247,13 +244,10 @@ const lightweightPreview = computed(() => props.optimizePreview && localMode.val
 const effectiveShowToolbar = computed(() => props.showToolbar && (localMode.value !== 'preview' || props.showModeSwitch))
 const effectiveShowStatus = computed(() => props.showStatus && localMode.value !== 'preview')
 const effectiveBordered = computed(() => props.bordered && localMode.value !== 'preview')
-const splitPanels = computed<DlSplitterPanel[]>(() => {
-  const minSize = Math.max(10, Math.min(45, props.splitMinSize))
-  const sourceSize = Math.max(minSize, Math.min(100 - minSize, props.splitDefaultSize))
-  return [
-    { id: 'source', defaultSize: sourceSize, minSize },
-    { id: 'preview', defaultSize: 100 - sourceSize, minSize },
-  ]
+const splitPaneMinSize = computed(() => Math.max(10, Math.min(45, props.splitMinSize)))
+const splitSourceSize = computed(() => {
+  const minSize = splitPaneMinSize.value
+  return Math.max(minSize, Math.min(100 - minSize, props.splitDefaultSize))
 })
 const scriptSymbols = computed(() => extractDlMdxActionSymbols(localScript.value))
 const resolvedRuntimeSymbols = computed<RuntimeTableRow[]>(() => props.runtimeSymbols.map((symbol, index) => {
@@ -272,12 +266,6 @@ const resolvedRuntimeSymbols = computed<RuntimeTableRow[]>(() => props.runtimeSy
     resolvedValue,
   }
 }))
-const runtimeColumns: DlDataTableColumn[] = [
-  { property: 'kindLabel', label: '类型', width: 88 },
-  { property: 'displayName', label: '名称 / 签名', minWidth: 250 },
-  { property: 'description', label: '说明', minWidth: 260 },
-  { property: 'resolvedValue', label: '当前值', minWidth: 360, cellClass: 'dl-mdx__runtime-value-cell' },
-]
 const runtimeValueDetailSource = computed(() => {
   if (!runtimeValueDetailRow.value) return ''
   const serialized = JSON.stringify(runtimeValueDetailRow.value.resolvedValue, null, 2)
@@ -454,9 +442,10 @@ function normalizeRuntimeValue(value: unknown, seen = new WeakSet<object>(), dep
   }
 }
 
-function openRuntimeValueCell(payload: { row: RuntimeTableRow; property?: string }) {
-  if (payload.property !== 'resolvedValue' || payload.row.kind !== 'variable') return
-  runtimeValueDetailRow.value = payload.row
+function openRuntimeValue(row: RuntimeTableRow, event: MouseEvent) {
+  if (row.kind !== 'variable') return
+  if (event.target instanceof Element && event.target.closest('summary')) return
+  runtimeValueDetailRow.value = row
   runtimeValueDetailOpen.value = true
 }
 
@@ -781,14 +770,12 @@ function toggleTask(line: number) {
       </div>
     </header>
 
-    <DlDialog
+    <MdxDialog
       v-if="localMode !== 'preview' && runtimeSymbols.length"
       v-model:open="runtimePanelOpen"
       title="DLENV 运行时环境"
       description="查看当前 MDX 页面可访问的变量、数据结构和开放方法。"
       fullscreen
-      :draggable="false"
-      :resizable="false"
     >
       <div class="dl-mdx__runtime-page">
         <header class="dl-mdx__runtime-summary">
@@ -796,33 +783,40 @@ function toggleTask(line: number) {
           <span><b>{{ resolvedRuntimeSymbols.filter(item => item.kind === 'method').length }}</b><small>方法</small></span>
           <p>JSON 对象与数组可在单元格中逐层展开；循环引用和超大结构会安全截断。</p>
         </header>
-        <DlDataTable
-          :rows="resolvedRuntimeSymbols"
-          :columns="runtimeColumns"
-          row-identity="id"
-          height="100%"
-          grid-lines="inside"
-          :zebra="false"
-          empty-message="当前页面没有公开的运行时信息"
-          @cell-activate="openRuntimeValueCell"
-        >
-          <template #cell-displayName="{ row }"><code class="dl-mdx__runtime-name">{{ row.displayName }}</code></template>
-          <template #cell-description="{ row }"><span class="dl-mdx__runtime-description">{{ row.description || '—' }}</span></template>
-          <template #cell-resolvedValue="{ row }">
-            <MdxRuntimeJsonTree v-if="row.kind === 'variable'" :value="row.resolvedValue" />
-            <span v-else class="dl-mdx__runtime-method">由宿主页面提供</span>
-          </template>
-        </DlDataTable>
+        <div class="dl-mdx__runtime-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">类型</th>
+                <th scope="col">名称 / 签名</th>
+                <th scope="col">说明</th>
+                <th scope="col">当前值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in resolvedRuntimeSymbols" :key="row.id">
+                <td>{{ row.kindLabel }}</td>
+                <td><code class="dl-mdx__runtime-name">{{ row.displayName }}</code></td>
+                <td><span class="dl-mdx__runtime-description">{{ row.description || '—' }}</span></td>
+                <td class="dl-mdx__runtime-value-cell" @click="openRuntimeValue(row, $event)">
+                  <template v-if="row.kind === 'variable'">
+                    <MdxRuntimeJsonTree :value="row.resolvedValue" />
+                    <button type="button" class="dl-mdx__runtime-detail" :aria-label="'查看 ' + row.displayName + ' 的 JSON 数据详情'">查看详情</button>
+                  </template>
+                  <span v-else class="dl-mdx__runtime-method">由宿主页面提供</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </DlDialog>
+    </MdxDialog>
 
-    <DlDialog
+    <MdxDialog
       v-if="runtimeValueDetailRow"
       v-model:open="runtimeValueDetailOpen"
       :title="runtimeValueDetailRow.displayName"
       description="JSON 数据详情"
-      size="lg"
-      :draggable="false"
     >
       <div class="dl-mdx__runtime-json-editor">
         <MdxEditor
@@ -833,14 +827,12 @@ function toggleTask(line: number) {
           aria-label="JSON 数据详情"
         />
       </div>
-    </DlDialog>
+    </MdxDialog>
 
-    <DlDialog
+    <MdxDialog
       v-model:open="attachmentManagerOpen"
       title="文档图片"
       description="浏览、重新插入、替换或移除当前 MDX 文档绑定的图片。"
-      size="lg"
-      :draggable="false"
       @update:open="value => value && loadManagedAttachments()"
     >
       <section class="dl-mdx__attachment-manager" :aria-busy="attachmentManagerLoading">
@@ -866,7 +858,7 @@ function toggleTask(line: number) {
         <p v-else-if="!attachmentManagerLoading" class="dl-mdx__attachment-empty">当前文档还没有托管图片，可粘贴图片或从这里上传。</p>
         <p v-if="attachmentManagerLoading" class="dl-mdx__attachment-loading">正在同步文档图片…</p>
       </section>
-    </DlDialog>
+    </MdxDialog>
 
     <Teleport to="body">
       <section
@@ -936,15 +928,15 @@ function toggleTask(line: number) {
     </nav>
 
     <div class="dl-mdx__workspace">
-      <DlSplitter
+      <MdxSplitPane
         v-if="localMode === 'split' && resizableSplit"
         class="dl-mdx__splitter"
-        :panels="splitPanels"
+        :source-size="splitSourceSize"
+        :min-size="splitPaneMinSize"
         :auto-save-id="splitAutoSaveId"
-        :keyboard-resize-by="2"
         @layout="emit('splitLayout', $event)"
       >
-        <template #panel-source>
+        <template #source>
           <section class="dl-mdx__editor-pane" :class="{ 'dl-mdx__editor-pane--companion': activeDocument !== 'mdx' }" :aria-label="activeDocument === 'mdx' ? 'Markdown 源码' : activeDocument === 'script' ? '脚本附加文档' : '样式附加文档'">
             <MdxEditor
               v-if="activeDocument === 'mdx'"
@@ -997,7 +989,7 @@ function toggleTask(line: number) {
             />
           </section>
         </template>
-        <template #panel-preview>
+        <template #preview>
           <section class="dl-mdx__preview-pane" :aria-busy="parsing">
             <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
             <MdxPreview
@@ -1019,7 +1011,7 @@ function toggleTask(line: number) {
             />
           </section>
         </template>
-      </DlSplitter>
+      </MdxSplitPane>
       <section v-if="localMode !== 'preview' && (localMode !== 'split' || !resizableSplit)" class="dl-mdx__editor-pane" :class="{ 'dl-mdx__editor-pane--companion': activeDocument !== 'mdx' }" :aria-label="activeDocument === 'mdx' ? 'Markdown 源码' : activeDocument === 'script' ? '脚本附加文档' : '样式附加文档'">
         <MdxEditor
           v-if="activeDocument === 'mdx'"

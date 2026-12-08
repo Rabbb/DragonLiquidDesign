@@ -60,8 +60,8 @@ const highlightStyle = computed<CSSProperties>(() => {
 
 <style scoped>
 .dl-mdx-highlight {
-  --dl-highlight-color: var(--dl-accent, #f1c84d);
-  --dl-highlight-color-end: var(--dl-accent-text, #68e1ff);
+  --dl-highlight-color: var(--dl-mdx-accent, #f1c84d);
+  --dl-highlight-color-end: var(--dl-mdx-accent-text, #68e1ff);
   --dl-highlight-text: inherit;
   --dl-highlight-rainbow: color-mix(in srgb, #ff5f6d 48%, transparent), color-mix(in srgb, #ffc371 48%, transparent), color-mix(in srgb, #fff06a 48%, transparent), color-mix(in srgb, #62e6a7 48%, transparent), color-mix(in srgb, #68e1ff 48%, transparent), color-mix(in srgb, #a78bfa 48%, transparent), color-mix(in srgb, #ff6cd6 48%, transparent);
   --dl-highlight-speed: 2.4s;
@@ -92,7 +92,7 @@ const highlightStyle = computed<CSSProperties>(() => {
 .dl-mdx-highlight[data-variant='breathing'] {
   background: linear-gradient(100deg, var(--dl-highlight-rainbow));
   background-size: 260% 100%;
-  color: var(--dl-highlight-text, var(--dl-text));
+  color: var(--dl-highlight-text, var(--dl-mdx-text));
 }
 
 .dl-mdx-highlight[data-variant='breathing'] {

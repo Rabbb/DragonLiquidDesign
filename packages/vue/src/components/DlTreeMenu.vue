@@ -380,6 +380,6 @@ onUnmounted(() => media?.removeEventListener('change', syncCompact))
 .dl-tree-menu__empty{padding:1rem;color:var(--dl-text-faint);font-size:.7rem;text-align:center}.dl-tree-menu__footer{padding:.45rem;border-top:1px solid var(--dl-border)}.dl-tree-menu__collapsed{display:grid;place-items:center;padding:.45rem}
 .dl-tree-menu:not([data-open]){width:3.25rem}.dl-tree-menu:not([data-open]) .dl-tree-menu__panel{grid-template-rows:auto 1fr}.dl-tree-menu:not([data-open]) .dl-tree-menu__header{justify-content:center;border-bottom:0}
 .dl-tree-menu__backdrop{display:none}
-.dl-tree-menu[data-compact]{z-index:30;width:3.25rem;flex:none}.dl-tree-menu[data-compact][data-open] .dl-tree-menu__panel{position:absolute;inset:0 auto auto 0;z-index:2;width:min(19rem,82vw);height:min(100%,100dvh);min-height:22rem;box-shadow:var(--dl-shadow-hover)}.dl-tree-menu[data-compact][data-open] .dl-tree-menu__backdrop{position:fixed;inset:0;z-index:1;display:block;border:0;background:#0006;cursor:default}
+.dl-tree-menu[data-compact]{z-index:30;width:3.25rem;flex:none}.dl-tree-menu[data-compact][data-open] .dl-tree-menu__panel{position:absolute;inset:0 auto auto 0;z-index:2;width:min(19rem,82vw);height:min(100%,100dvh);min-height:22rem;box-shadow:var(--dl-shadow-hover)}.dl-tree-menu[data-compact][data-open] .dl-tree-menu__backdrop{position:fixed;inset:0;z-index:1;display:block;border:0;background:var(--dl-scrim);cursor:default}
 @media (prefers-reduced-motion:no-preference){.dl-tree-menu,.dl-tree-menu__panel{transition:width .18s ease,box-shadow .18s ease}}
 </style>

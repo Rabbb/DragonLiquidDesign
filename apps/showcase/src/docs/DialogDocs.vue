@@ -256,7 +256,7 @@ function showTone(tone: DlTone) {
   <DocExampleShell v-bind="content">
     <div v-if="scenario === 'basic'" class="dialog-trigger-grid">
       <div v-for="size in (['sm', 'md', 'lg'] as const)" :key="size"><span>{{ size.toUpperCase() }}</span><p>{{ size === 'sm' ? '确认与简短反馈' : size === 'md' ? '小型表单与配置' : '较宽内容与预览' }}</p><DlButton variant="secondary" @click="openBasicDialog(size)">打开 {{ size }}</DlButton></div>
-      <DlDialog v-model:open="basicOpen" :title="`Dragon Liquid Dialog · ${basicSize.toUpperCase()}`" description="拖动标题栏移动窗口，拖动右下角调整尺寸。" :size="basicSize"><div class="dialog-inline-demo"><span>龍</span><p>当前初始宽度规格为 <strong>{{ basicSize }}</strong>。也可以用控制柄的方向键精确移动和缩放。</p></div><template #footer><DlButton variant="ghost" @click="basicOpen = false">取消</DlButton><DlButton variant="primary" @click="basicOpen = false">完成</DlButton></template></DlDialog>
+      <DlDialog v-model:open="basicOpen" :title="`龍琉对话框 · ${basicSize.toUpperCase()}`" description="拖动标题栏移动窗口，拖动右下角调整尺寸。" :size="basicSize"><div class="dialog-inline-demo"><span>龍</span><p>当前初始宽度规格为 <strong>{{ basicSize }}</strong>。也可以用控制柄的方向键精确移动和缩放。</p></div><template #footer><DlButton variant="ghost" @click="basicOpen = false">取消</DlButton><DlButton variant="primary" @click="basicOpen = false">完成</DlButton></template></DlDialog>
     </div>
 
     <div v-else-if="scenario === 'workspace-editor'" class="center-trigger">

@@ -1,0 +1,51 @@
+@import "../../../shared-control/document-palette.css";
+
+/* 独立使用时跟随系统，嵌入 DL 时使用宿主的实际主题。 */
+.dl-mdx, .dl-mdx__dialog-layer, .dl-mdx__component-library-window {
+  color-scheme: var(--dl-color-scheme, light dark);
+  box-sizing: border-box;
+  font-family: var(--dl-mdx-font-sans);
+  --dl-mdx-accent: var(--dl-accent, var(--dl-palette-accent));
+  --dl-mdx-accent-border: var(--dl-accent-border, var(--dl-palette-accent-border));
+  --dl-mdx-accent-contrast: var(--dl-accent-contrast, var(--dl-palette-on-accent));
+  --dl-mdx-accent-surface: var(--dl-accent-surface, var(--dl-palette-accent-soft));
+  --dl-mdx-accent-text: var(--dl-accent-text, var(--dl-mdx-accent));
+  --dl-mdx-border: var(--dl-border, var(--dl-palette-border));
+  --dl-mdx-border-focus: var(--dl-border-focus, var(--dl-mdx-accent));
+  --dl-mdx-border-strong: var(--dl-border-strong, var(--dl-palette-border-strong));
+  --dl-mdx-button-primary-bg: var(--dl-button-primary-bg, var(--dl-mdx-accent));
+  --dl-mdx-button-primary-bg-hover: var(--dl-button-primary-bg-hover, var(--dl-palette-accent-hover));
+  --dl-mdx-button-primary-border: var(--dl-button-primary-border, var(--dl-mdx-button-primary-bg));
+  --dl-mdx-button-primary-shadow: var(--dl-button-primary-shadow, none);
+  --dl-mdx-button-primary-shadow-hover: var(--dl-button-primary-shadow-hover, none);
+  --dl-mdx-button-primary-text: var(--dl-button-primary-text, var(--dl-mdx-accent-contrast));
+  --dl-mdx-button-primary-text-shadow: var(--dl-button-primary-text-shadow, none);
+  --dl-mdx-code-keyword: var(--dl-code-keyword, var(--dl-palette-code-keyword));
+  --dl-mdx-code-number: var(--dl-code-number, var(--dl-palette-code-number));
+  --dl-mdx-code-string: var(--dl-code-string, var(--dl-palette-code-string));
+  --dl-mdx-success: var(--dl-success, var(--dl-palette-success));
+  --dl-mdx-danger: var(--dl-danger, var(--dl-palette-danger));
+  --dl-mdx-warning: var(--dl-warning, var(--dl-palette-warning));
+  --dl-mdx-scrim: var(--dl-scrim, var(--dl-palette-scrim));
+  --dl-mdx-focus: var(--dl-focus, 0 0 0 2px var(--dl-mdx-surface-solid), 0 0 0 4px var(--dl-mdx-border-focus));
+  --dl-mdx-font-mono: var(--dl-font-mono, ui-monospace, Consolas, monospace);
+  --dl-mdx-font-sans: var(--dl-font-sans, Inter, system-ui, sans-serif);
+  --dl-mdx-layer-popover: var(--dl-layer-popover, 1030);
+  --dl-mdx-night-soft: var(--dl-night-soft, var(--dl-palette-inset));
+  --dl-mdx-panel: var(--dl-panel, var(--dl-mdx-surface-solid));
+  --dl-mdx-radius-lg: var(--dl-radius-lg, 24px);
+  --dl-mdx-radius-md: var(--dl-radius-md, 16px);
+  --dl-mdx-shadow: var(--dl-shadow, var(--dl-palette-shadow));
+  --dl-mdx-surface: var(--dl-surface, var(--dl-palette-paper));
+  --dl-mdx-surface-hover: var(--dl-surface-hover, var(--dl-palette-hover));
+  --dl-mdx-surface-soft: var(--dl-surface-soft, var(--dl-mdx-night-soft));
+  --dl-mdx-surface-solid: var(--dl-surface-solid, var(--dl-mdx-surface));
+  --dl-mdx-surface-strong: var(--dl-surface-strong, var(--dl-mdx-surface));
+  --dl-mdx-text: var(--dl-text, var(--dl-palette-text));
+  --dl-mdx-text-faint: var(--dl-text-faint, var(--dl-palette-faint));
+  --dl-mdx-text-muted: var(--dl-text-muted, var(--dl-palette-muted));
+  --dl-mdx-green-light: var(--dragon-green-light, var(--dl-mdx-success));
+}
+
+:where(.dl-mdx, .dl-mdx__dialog-layer, .dl-mdx__component-library-window) * { box-sizing: border-box; }
+:where(.dl-mdx, .dl-mdx__dialog-layer, .dl-mdx__component-library-window) :where(button, input) { font: inherit; }

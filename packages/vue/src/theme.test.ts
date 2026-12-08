@@ -52,7 +52,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('createDlTheme', () => {
-  it('restores Dragon Liquid from storage and removes its gradient tokens when switching to Forest', () => {
+  it('restores Dragon Liquid from storage and clears its palette overrides when switching to Forest', () => {
     mockSystemTheme(false)
     const storageKey = 'legacy-palette-test'
     const theme = createDlTheme({ storageKey })
@@ -60,15 +60,14 @@ describe('createDlTheme', () => {
     const root = document.documentElement
     theme.setTheme('dragon-liquid')
     expect(root.dataset.dlTheme).toBe('dragon-liquid')
-    expect(root.style.getPropertyValue('--dl-page-background')).toContain('#1a472a')
-    expect(root.style.getPropertyValue('--dl-button-primary-bg')).toContain('#ff8c00')
-    expect(root.style.getPropertyValue('--dl-progress-success-background')).toContain('#9370db')
-    expect(createDlTheme({ storageKey }).activeTheme.value).toBe('dragon-liquid')
+    expect(root.style.getPropertyValue('--dragon-orange')).toBe('#efc373')
+    expect(root.style.getPropertyValue('--dl-surface')).toBe('#27352d')
+    const restored = createDlTheme({ storageKey })
+    expect(restored.activeTheme.value).toBe('dragon-liquid')
     theme.setTheme('forest')
     expect(root.dataset.dlTheme).toBe('forest')
-    expect(root.style.getPropertyValue('--dl-page-background')).toBe('')
-    expect(root.style.getPropertyValue('--dl-progress-success-background')).toBe('')
-    expect(root.style.getPropertyValue('--dl-button-primary-bg')).toContain('#73d8a4')
+    expect(root.style.getPropertyValue('--dragon-orange')).toBe('')
+    expect(root.style.getPropertyValue('--dl-surface')).toBe('#222f2a')
     theme.clearThemeOverride()
     expect(root.dataset.dlTheme).toBe('white')
     cleanup()
@@ -78,55 +77,38 @@ describe('createDlTheme', () => {
     const system = mockSystemTheme(false)
     const theme = createDlTheme({storageKey:'theme-preview-test'})
     const cleanup = installTheme(theme)
-    theme.setTheme('warm')
+    theme.setTheme('white')
     const saved = localStorage.getItem('theme-preview-test')
     theme.setPreviewTheme('forest')
     expect(theme.activeTheme.value).toBe('forest')
-    expect(theme.themeOverride.value).toBe('warm')
+    expect(theme.themeOverride.value).toBe('white')
     expect(localStorage.getItem('theme-preview-test')).toBe(saved)
     theme.setPreviewTheme(null)
-    expect(theme.activeTheme.value).toBe('warm')
-    theme.setPreviewTheme('black'); theme.setTheme('midnight'); theme.setPreviewTheme(null)
-    expect(theme.activeTheme.value).toBe('midnight')
-    theme.setMode('system'); theme.setPreviewTheme('warm'); system.setDark(true); theme.setPreviewTheme(null)
+    expect(theme.activeTheme.value).toBe('white')
+    theme.setPreviewTheme('black'); theme.setTheme('dragon-liquid'); theme.setPreviewTheme(null)
+    expect(theme.activeTheme.value).toBe('dragon-liquid')
+    theme.setMode('system'); theme.setPreviewTheme('white'); system.setDark(true); theme.setPreviewTheme(null)
     expect(theme.activeTheme.value).toBe('black')
     cleanup()
   })
-  it('ships the core palettes and editor-inspired workbench themes as selectable presets', () => {
-    expect(dlThemePresets.map(theme => theme.name)).toEqual([
-      'white',
-      'black',
-      'warm',
-      'midnight',
-      'forest',
-      'dragon-liquid',
-      'one-dark',
-      'violet-nocturne',
-      'mocha-mauve',
-      'tokyo-indigo',
-      'retro-amber',
-      'nordic-frost',
-      'git-daylight',
-    ])
-    const forest = dlThemePresets.find(theme => theme.name === 'forest')!
-    expect(forest.tokens?.['--dragon-green']).toBe('#244f3a')
-    expect(forest.tokens?.['--dl-surface']).toBe('rgba(14, 39, 26, 0.82)')
-    expect(forest.tokens?.['--dl-accent']).toBe('#f4d35e')
-    expect(forest.tokens?.['--dl-button-primary-bg']).toContain('#73d8a4')
-    expect(forest.tokens?.['--dl-dialog-background']).not.toContain('244, 211, 94')
-    expect(forest.tokens?.['--dl-dialog-inset-highlight']).toBe('rgba(226, 242, 233, 0.09)')
-    expect(forest.tokens?.['--dl-dialog-sheen-opacity']).toBe('0.42')
+  it('offers the two document palettes and both Dragon themes', () => {
+    const names = dlThemePresets.map(theme => theme.name)
+    expect(names).toEqual(['white', 'black', 'forest', 'dragon-liquid'])
+    for (const preset of dlThemePresets) {
+      const values = Object.values(preset.tokens ?? {})
+      for (const value of values) {
+        expect(value).not.toContain('gradient(')
+      }
+    }
+  })
 
-    const mocha = dlThemePresets.find(theme => theme.name === 'mocha-mauve')!
-    expect(mocha.base).toBe('black')
-    expect(mocha.tokens?.['--dl-night']).toBe('#11111b')
-    expect(mocha.tokens?.['--dl-accent']).toBe('#cba6f7')
-    expect(mocha.tokens?.['--dl-button-primary-bg']).toBe('#cba6f7')
-
-    const daylight = dlThemePresets.find(theme => theme.name === 'git-daylight')!
-    expect(daylight.base).toBe('white')
-    expect(daylight.colorScheme).toBe('light')
-    expect(daylight.tokens?.['--dl-surface-strong']).toBe('#ffffff')
+  it('uses the saved color mode when its former palette is unavailable', () => {
+    mockSystemTheme(false)
+    const storageKey = 'retired-theme'
+    const preference = JSON.stringify({ mode: 'dark', themeOverride: 'midnight' })
+    window.localStorage.setItem(storageKey, preference)
+    const theme = createDlTheme({ storageKey })
+    expect(theme.activeTheme.value).toBe('black')
   })
 
   it('follows the browser color scheme using white by day and black by night', () => {
@@ -169,7 +151,7 @@ describe('createDlTheme', () => {
     theme.setTheme('forest')
     expect(document.documentElement.dataset.dlTheme).toBe('forest')
     expect(document.documentElement.dataset.dlThemeBase).toBe('black')
-    expect(document.documentElement.style.getPropertyValue('--dragon-green')).toBe('#244f3a')
+    expect(document.documentElement.style.getPropertyValue('--dragon-green')).toBe('#a1d6b6')
 
     theme.setTheme('brand-theme')
     expect(document.documentElement.dataset.dlTheme).toBe('brand-theme')

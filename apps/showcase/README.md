@@ -1,4 +1,4 @@
-# Dragon Liquid Showcase
+# 龍琉组件展厅（Dragon Liquid Showcase）
 
 组件展厅是 `@dragon-liquid/vue` 发布包的文档与集成验证站点。
 

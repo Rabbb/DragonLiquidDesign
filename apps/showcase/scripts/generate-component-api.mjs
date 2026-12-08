@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const showcaseRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const componentsRoot = resolve(showcaseRoot, '../../packages/vue/src/components')
+const mdxComponentsRoot = resolve(showcaseRoot, '../../packages/mdx/src/components')
 const outputFile = resolve(showcaseRoot, 'src/generated/component-api.generated.ts')
 const inputControls = JSON.parse(await readFile(resolve(showcaseRoot, 'src/input-controls.json'), 'utf8'))
 
@@ -238,7 +239,7 @@ const descriptions = {
   rounded: '是否显示表格圆角。',
   emptyMessage: '没有数据且未提供 empty 插槽时显示的说明。',
   context: '随表格上下文传递给格式器、事件和高级工作流的业务参数。',
-  zIndex: '覆盖默认浮层层级；不传时由 Dragon Liquid 层级系统计算。',
+  zIndex: '覆盖默认浮层层级；不传时由龍琉层级系统计算。',
   entries: '按注册顺序返回去重后的组件定义快照。',
   unregister: '按名称或别名移除一个注册定义。',
   validate: '使用冻结白名单和 WASM 完整性守卫验证 URL；失败时返回 undefined。',
@@ -324,6 +325,7 @@ const structureDescriptions = {
   DlDataTableColumn: 'DataTable 的语义列；属性名和角色不直接泄漏 VXETable 的历史字段。',
   DlDataTablePresentation: 'DataTable 的纯呈现配置，包括表头表尾、样式、合并和溢出策略。',
   DlDataTableFeatures: 'DataTable 的完整工作流能力；每项映射到 VXETable 4.20 对应的稳定配置。',
+  DlNavigationPaneItem: '文档导航窗格中的章节标题与锚点。',
   DlMdxLinkPolicy: 'MarkdownX 对外部链接、打开方式和图片资源的安全策略。',
   DlMdxParseResult: 'MarkdownX 完成解析后返回的文档统计结果。',
   DlMdxComponentContext: '安全组件块插槽收到的名称、属性和源码位置。',
@@ -487,7 +489,7 @@ const structureFieldDescriptions = {
 
 const enumDescriptions = {
   DlSize: '组件可用的标准尺寸。',
-  DlTone: 'Dragon Liquid 组件共享的语义色调。',
+  DlTone: '龍琉组件共享的语义色调。',
   DlPopoverTone: 'Popover 可用的语义色调，并额外提供低调表面。',
   DlOverlaySide: 'Popover 与 Tooltip 共用的十二方位数字枚举。',
   DlOverlayBaseSide: '兼容 Reka UI 的四个基础方位字符串。',
@@ -901,14 +903,16 @@ function inputControlApi(input, componentDefinition) {
   return { props: [...componentDefinition.props, ...rows], relatedTypes: componentDefinition.relatedTypes }
 }
 
-const filenames = (await readdir(componentsRoot))
+const filenames = [...await readdir(componentsRoot), ...await readdir(mdxComponentsRoot)]
   .filter(filename => /^Dl.+\.vue$/.test(filename))
   .sort((left, right) => left.localeCompare(right, 'en'))
 
 const structures = {}
 const componentEnums = {}
-for (const filename of ['primitive.types.ts', 'accordion-menu.types.ts', 'data-table.types.ts', 'select.types.ts', 'dialog.types.ts', 'calendar.types.ts', 'color-controls.ts', 'dl-mdx.types.ts', 'dl-mdx.registry.ts', 'dl-mdx.language.ts', 'dl-mdx.security.ts', 'dl-mdx.rust.ts']) {
-  const typeSource = await readFile(resolve(componentsRoot, filename), 'utf8')
+for (const filename of ['primitive.types.ts', 'accordion-menu.types.ts', 'data-table.types.ts', 'navigation-pane.types.ts', 'select.types.ts', 'dialog.types.ts', 'calendar.types.ts', 'color-controls.ts', 'dl-mdx.types.ts', 'dl-mdx.registry.ts', 'dl-mdx.language.ts', 'dl-mdx.security.ts', 'dl-mdx.rust.ts']) {
+  let typeRoot = componentsRoot
+  if (filename.startsWith('dl-mdx.')) typeRoot = mdxComponentsRoot
+  const typeSource = await readFile(resolve(typeRoot, filename), 'utf8')
   const parsed = structuresFromSource(typeSource)
   Object.assign(structures, Object.fromEntries(Object.entries(parsed).map(([name, structure]) => [name, { ...structure, kind: 'structure' }])))
   Object.assign(componentEnums, enumsFromSource(typeSource))
@@ -917,7 +921,9 @@ const sharedEnums = enumsFromSource(await readFile(resolve(componentsRoot, '../t
 
 const api = {}
 for (const filename of filenames) {
-  const source = await readFile(resolve(componentsRoot, filename), 'utf8')
+  let componentRoot = componentsRoot
+  if (filename === 'DlMdx.vue') componentRoot = mdxComponentsRoot
+  const source = await readFile(resolve(componentRoot, filename), 'utf8')
   const id = componentId(filename)
   const rows = [...modelFromSource(source, id), ...propsFromSource(source, id)]
   if (!rows.length) throw new Error(`${filename} 未提取到任何公开属性。`)

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { chevronDownPath } from './chevron'
 import type { DlMdxSelection } from './dl-mdx.commands'
 import { DL_MDX_CLIPBOARD_TYPE, writeDlMdxClipboard } from './dl-mdx.clipboard'
 import { convertDlHtmlToMdx } from './dl-mdx.html'
@@ -75,7 +74,7 @@ function createFoldMarker(open: boolean): HTMLElement {
   svg.setAttribute('focusable', 'false')
 
   const path = document.createElementNS(namespace, 'path')
-  path.setAttribute('d', chevronDownPath)
+  path.setAttribute('d', 'm4.5 6 3.5 3.5L11.5 6')
   path.setAttribute('stroke', 'currentColor')
   path.setAttribute('stroke-width', '1.6')
   path.setAttribute('stroke-linecap', 'round')
@@ -116,15 +115,15 @@ onMounted(async () => {
     editable = new loadedState.Compartment()
     wrapping = new loadedState.Compartment()
     const dragonTheme = loadedView.EditorView.theme({
-      '&': { height: '100%', minHeight: 'inherit', color: 'var(--dl-text)', backgroundColor: 'transparent', fontSize: '0.84rem' },
+      '&': { height: '100%', minHeight: 'inherit', color: 'var(--dl-mdx-text)', backgroundColor: 'transparent', fontSize: '0.84rem' },
       '&.cm-focused': { outline: 'none' },
       '.cm-scroller': { minHeight: 'inherit', fontFamily: '"Cascadia Code", "SFMono-Regular", Consolas, monospace', lineHeight: '1.52', overscrollBehavior: 'auto' },
-      '.cm-content': { padding: '0.72rem 0.6rem 2.5rem', caretColor: 'var(--dl-accent)' },
+      '.cm-content': { padding: '0.72rem 0.6rem 2.5rem', caretColor: 'var(--dl-mdx-accent)' },
       '.cm-line': { padding: '0 0.4rem' },
       '.cm-gutters': {
-        color: 'var(--dl-text-faint)',
-        backgroundColor: 'color-mix(in srgb, var(--dl-night-soft) 84%, var(--dl-surface-solid))',
-        borderRight: '1px solid var(--dl-border)',
+        color: 'var(--dl-mdx-text-faint)',
+        backgroundColor: 'color-mix(in srgb, var(--dl-mdx-night-soft) 84%, var(--dl-mdx-surface-solid))',
+        borderRight: '1px solid var(--dl-mdx-border)',
       },
       '.cm-lineNumbers': { minWidth: '3.15rem' },
       '.cm-lineNumbers .cm-gutterElement': {
@@ -134,52 +133,53 @@ onMounted(async () => {
         fontVariantNumeric: 'tabular-nums',
       },
       '.cm-foldGutter .cm-gutterElement': { width: '1.65rem', padding: '0', textAlign: 'center' },
-      '.cm-activeLine': { backgroundColor: 'var(--dl-accent-surface)' },
-      '.cm-activeLineGutter': { color: 'var(--dl-accent-text)', backgroundColor: 'var(--dl-accent-surface)' },
-      '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: 'rgba(59, 130, 246, .16)' },
-      '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--dl-accent)' },
-      '.cm-foldGutter span': { color: 'var(--dl-accent)' },
+      '.cm-activeLine': { backgroundColor: 'var(--dl-mdx-accent-surface)' },
+      '.cm-activeLineGutter': { color: 'var(--dl-mdx-accent-text)', backgroundColor: 'var(--dl-mdx-accent-surface)' },
+      '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: 'var(--dl-mdx-accent-surface)' },
+      '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--dl-mdx-accent)' },
+      '.cm-foldGutter span': { color: 'var(--dl-mdx-accent)' },
       '.cm-foldGutter svg': { display: 'inline-block', verticalAlign: 'middle' },
       '.cm-foldPlaceholder': {
         margin: '0 .28rem',
         padding: '.12rem .42rem',
-        border: '1px solid var(--dl-accent-border)',
+        border: '1px solid var(--dl-mdx-accent-border)',
         borderRadius: '999px',
-        color: 'var(--dl-accent-text)',
-        backgroundColor: 'var(--dl-accent-surface)',
-        font: '700 .62rem/1.15 var(--dl-font-sans, sans-serif)',
+        color: 'var(--dl-mdx-accent-text)',
+        backgroundColor: 'var(--dl-mdx-accent-surface)',
+        font: '700 .62rem/1.15 var(--dl-mdx-font-sans, sans-serif)',
         cursor: 'pointer',
       },
-      '.cm-tooltip': { color: 'var(--dl-text)', backgroundColor: 'var(--dl-surface-strong)', border: '1px solid var(--dl-border-strong)', borderRadius: '12px', overflow: 'hidden' },
-      '.cm-tooltip-autocomplete > ul': { maxHeight: '20rem', fontFamily: 'var(--dl-font-sans, sans-serif)' },
+      '.cm-tooltip': { color: 'var(--dl-mdx-text)', backgroundColor: 'var(--dl-mdx-surface-strong)', border: '1px solid var(--dl-mdx-border-strong)', borderRadius: '12px', overflow: 'hidden' },
+      '.cm-tooltip-autocomplete > ul': { maxHeight: '20rem', fontFamily: 'var(--dl-mdx-font-sans, sans-serif)' },
       '.cm-tooltip-autocomplete > ul > li': { padding: '.38rem .65rem' },
-      '.cm-tooltip-autocomplete > ul > li[aria-selected]': { color: 'var(--dl-accent-contrast)', backgroundColor: 'var(--dl-accent)' },
-      '.cm-completionDetail': { color: 'var(--dl-text-muted)', fontStyle: 'normal', marginLeft: '.7rem' },
-      '.cm-diagnostic': { padding: '.45rem .65rem', color: 'var(--dl-text)', borderLeftWidth: '3px' },
-      '.cm-diagnostic-error': { borderLeftColor: 'var(--dl-danger, #dc2626)' },
-      '.cm-diagnostic-warning': { borderLeftColor: 'var(--dl-warning, #d97706)' },
-      '.cm-diagnostic-info': { borderLeftColor: 'var(--dl-accent)' },
-      '.cm-diagnosticAction': { color: 'var(--dl-accent-text)', background: 'var(--dl-accent-surface)', border: '1px solid var(--dl-border)', borderRadius: '6px' },
-      '.cm-dl-hover': { maxWidth: '28rem', padding: '.7rem .8rem', fontFamily: 'var(--dl-font-sans, sans-serif)', lineHeight: '1.5', whiteSpace: 'pre-wrap' },
+      '.cm-tooltip-autocomplete > ul > li[aria-selected]': { color: 'var(--dl-mdx-accent-contrast)', backgroundColor: 'var(--dl-mdx-accent)' },
+      '.cm-tooltip-autocomplete > ul > li[aria-selected] .cm-completionDetail': { color: 'inherit' },
+      '.cm-completionDetail': { color: 'var(--dl-mdx-text-muted)', fontStyle: 'normal', marginLeft: '.7rem' },
+      '.cm-diagnostic': { padding: '.45rem .65rem', color: 'var(--dl-mdx-text)', borderLeftWidth: '3px' },
+      '.cm-diagnostic-error': { borderLeftColor: 'var(--dl-mdx-danger, #dc2626)' },
+      '.cm-diagnostic-warning': { borderLeftColor: 'var(--dl-mdx-warning, #d97706)' },
+      '.cm-diagnostic-info': { borderLeftColor: 'var(--dl-mdx-accent)' },
+      '.cm-diagnosticAction': { color: 'var(--dl-mdx-accent-text)', background: 'var(--dl-mdx-accent-surface)', border: '1px solid var(--dl-mdx-border)', borderRadius: '6px' },
+      '.cm-dl-hover': { maxWidth: '28rem', padding: '.7rem .8rem', fontFamily: 'var(--dl-mdx-font-sans, sans-serif)', lineHeight: '1.5', whiteSpace: 'pre-wrap' },
       '.cm-dl-code-domain': {
-        backgroundColor: 'color-mix(in srgb, var(--dl-night-soft) 76%, transparent)',
-        boxShadow: 'inset 3px 0 0 color-mix(in srgb, var(--dl-accent) 58%, transparent)',
+        backgroundColor: 'color-mix(in srgb, var(--dl-mdx-night-soft) 76%, transparent)',
+        boxShadow: 'inset 3px 0 0 color-mix(in srgb, var(--dl-mdx-accent) 58%, transparent)',
       },
     })
     const dragonHighlightStyle = language.HighlightStyle.define([
-      { tag: highlight.tags.comment, color: '#78957e', fontStyle: 'italic' },
-      { tag: [highlight.tags.keyword, highlight.tags.modifier, highlight.tags.controlKeyword], color: '#d65b91', fontWeight: '650' },
-      { tag: [highlight.tags.string, highlight.tags.special(highlight.tags.string)], color: '#6f983f' },
-      { tag: [highlight.tags.number, highlight.tags.bool, highlight.tags.null], color: '#c17732' },
-      { tag: [highlight.tags.operator, highlight.tags.compareOperator, highlight.tags.logicOperator], color: '#3085aa' },
-      { tag: highlight.tags.function(highlight.tags.variableName), color: '#a36c00' },
-      { tag: [highlight.tags.typeName, highlight.tags.className, highlight.tags.namespace], color: '#1686b8' },
-      { tag: [highlight.tags.propertyName, highlight.tags.attributeName], color: '#7155b4' },
-      { tag: highlight.tags.tagName, color: '#c55348', fontWeight: '650' },
-      { tag: highlight.tags.variableName, color: 'var(--dl-text)' },
-      { tag: [highlight.tags.heading, highlight.tags.strong], color: 'var(--dl-text)', fontWeight: '700' },
-      { tag: [highlight.tags.link, highlight.tags.url], color: 'var(--dl-accent-text)', textDecoration: 'underline' },
-      { tag: highlight.tags.monospace, color: '#7155b4' },
+      { tag: highlight.tags.comment, color: 'var(--dl-mdx-text-muted)', fontStyle: 'italic' },
+      { tag: [highlight.tags.keyword, highlight.tags.modifier, highlight.tags.controlKeyword], color: 'var(--dl-mdx-code-keyword)', fontWeight: '650' },
+      { tag: [highlight.tags.string, highlight.tags.special(highlight.tags.string)], color: 'var(--dl-mdx-code-string)' },
+      { tag: [highlight.tags.number, highlight.tags.bool, highlight.tags.null], color: 'var(--dl-mdx-code-number)' },
+      { tag: [highlight.tags.operator, highlight.tags.compareOperator, highlight.tags.logicOperator], color: 'var(--dl-mdx-accent-text)' },
+      { tag: highlight.tags.function(highlight.tags.variableName), color: 'var(--dl-mdx-code-number)' },
+      { tag: [highlight.tags.typeName, highlight.tags.className, highlight.tags.namespace], color: 'var(--dl-mdx-accent-text)' },
+      { tag: [highlight.tags.propertyName, highlight.tags.attributeName], color: 'var(--dl-mdx-code-keyword)' },
+      { tag: highlight.tags.tagName, color: 'var(--dl-mdx-code-keyword)', fontWeight: '650' },
+      { tag: highlight.tags.variableName, color: 'var(--dl-mdx-text)' },
+      { tag: [highlight.tags.heading, highlight.tags.strong], color: 'var(--dl-mdx-text)', fontWeight: '700' },
+      { tag: [highlight.tags.link, highlight.tags.url], color: 'var(--dl-mdx-accent-text)', textDecoration: 'underline' },
+      { tag: highlight.tags.monospace, color: 'var(--dl-mdx-code-keyword)' },
     ])
     const codeDomainDecorations = (editorView: import('@codemirror/view').EditorView) => {
       const lineStarts = new Set<number>()

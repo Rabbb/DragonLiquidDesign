@@ -1,31 +1,32 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const themeFile = './styles/index.css'
-const themeCss = readFileSync(new URL(themeFile, import.meta.url), 'utf8')
+function readStylesheet(relativePath: string) {
+  const file = new URL(relativePath, import.meta.url)
+  return readFileSync(file, 'utf8')
+}
 
-describe('Dragon Liquid theme palettes', () => {
-  it('uses a pearl-white canvas with a calm mist-teal accent by default', () => {
-    expect(themeCss).toContain('color-scheme: light')
-    expect(themeCss).toContain('--dl-night: #f4f6f4')
-    expect(themeCss).toContain('--dl-surface-strong: #ffffff')
-    expect(themeCss).toContain('--dl-accent: #477f8d')
-    expect(themeCss).not.toContain('--dl-surface: rgba(17, 46, 31')
-  })
+const themeCss = readStylesheet('./styles/shared.css')
+const paletteCss = readStylesheet('../../shared-control/document-palette.css')
 
-  it('gives the white primary action a restrained deep-water gradient', () => {
-    expect(themeCss).toContain('--dl-button-primary-bg: linear-gradient(135deg, #4b8290 0%, #3c7180 55%, #315e6c 100%)')
-    expect(themeCss).toContain('--dl-button-primary-text: #ffffff')
-  })
-
-  it('includes a conventional neutral black palette and a no-JavaScript system fallback', () => {
-    expect(themeCss).toContain('[data-dl-theme="black"]')
+describe('Dragon Liquid document themes', () => {
+  it('supports the system scheme and explicit light and dark subtrees', () => {
+    expect(themeCss).toContain('--dl-color-scheme: light dark')
+    expect(themeCss).toContain('[data-dl-theme-base="white"]')
+    expect(themeCss).toContain('--dl-color-scheme: light;')
     expect(themeCss).toContain('[data-dl-theme-base="black"]')
-    expect(themeCss).toContain('--dl-night: #141414')
-    expect(themeCss).toContain('--dl-surface-solid: #1f1f1f')
-    expect(themeCss).toContain('--dl-accent: #1677ff')
-    expect(themeCss).toContain('--dl-button-primary-bg: #1677ff')
-    expect(themeCss).toContain('@media (prefers-color-scheme: dark)')
-    expect(themeCss).toContain(':root:not([data-dl-theme])')
+    expect(themeCss).toContain('--dl-color-scheme: dark;')
+    expect(paletteCss).toContain('@media (prefers-color-scheme: dark)')
+    expect(paletteCss).toContain('--dl-palette-paper: #ffffff;')
+    expect(paletteCss).toContain('--dl-palette-paper: #222a35;')
+    expect(paletteCss).not.toContain('light-dark(')
+    expect(themeCss).not.toContain('light-dark(')
+  })
+
+  it('uses solid paper and a separate foreground for filled primary actions', () => {
+    expect(themeCss).toContain('--dl-dialog-background: var(--dl-surface-solid)')
+    expect(themeCss).toContain('--dl-button-primary-text: var(--dl-accent-contrast)')
+    expect(themeCss).not.toContain('gradient(')
+    expect(paletteCss).not.toContain('gradient(')
   })
 })

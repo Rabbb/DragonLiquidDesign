@@ -1,0 +1,88 @@
+/* Shared document typography for DL and ApiDoc. */
+:root {
+  --dl-doc-body-size: max(16px, 1rem);
+  --dl-doc-line-height: 1.65;
+  --dl-doc-title-size: clamp(28px, 4vw, 36px);
+  --dl-doc-title-line-height: 1.2;
+  --dl-doc-section-title-size: max(24px, 1.5rem);
+  --dl-doc-block-gap: 12px;
+  --dl-doc-section-gap: 24px;
+  --dl-doc-measure: 76ch;
+}
+
+.dl-mdx__document {
+  gap: 14px;
+  font-size: var(--dl-doc-body-size);
+  line-height: 1.8;
+}
+
+.dl-mdx__heading {
+  margin: 0.7em 0 0;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.dl-mdx__heading:where(:first-child) {
+  margin-top: 0;
+}
+
+.dl-mdx__heading:is(h1) {
+  font-size: 2.25em;
+  line-height: 1.2;
+}
+
+.dl-mdx__heading:is(h2) {
+  font-size: 1.75em;
+  line-height: 1.25;
+}
+
+.dl-mdx__heading:is(h3) {
+  font-size: 1.375em;
+}
+
+.dl-mdx__heading:is(h4) {
+  font-size: 1.1875em;
+}
+
+.dl-mdx__heading:is(h5) {
+  font-size: 1.0625em;
+}
+
+.dl-mdx__heading:is(h6) {
+  font-size: 0.9375em;
+}
+
+.dl-mdx__paragraph {
+  max-inline-size: var(--dl-doc-measure);
+  margin: 0;
+  line-height: inherit;
+}
+
+.dl-mdx__list {
+  gap: 0.3em;
+}
+
+.dl-mdx__table-shell :is(th, td) {
+  padding: 0.5em 0.75em;
+  font-size: 0.875em;
+  line-height: 1.55;
+}
+
+.dl-mdx--compact .dl-mdx__table-shell td {
+  font-size: inherit;
+}
+
+.dl-mdx__code pre {
+  font-size: 0.875em;
+  line-height: 1.65;
+}
+
+@media (max-width: 600px) {
+  .dl-mdx__heading:is(h1) {
+    font-size: 2em;
+  }
+
+  .dl-mdx__heading:is(h2) {
+    font-size: 1.625em;
+  }
+}

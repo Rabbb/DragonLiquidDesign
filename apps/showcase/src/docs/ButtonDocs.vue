@@ -130,7 +130,7 @@ function runBehavior() {
 .behavior-target { justify-items: start; }
 .behavior-target small, .behavior-log b { color: var(--dl-text-faint); font-size: 0.7rem; letter-spacing: 0.08em; }
 .behavior-actions { display: flex; flex-wrap: wrap; gap: 9px; padding-top: 15px; border-top: 1px solid var(--dl-border); }
-.behavior-log { min-height: 112px; align-content: start; padding: 14px; border: 1px solid var(--dl-border); border-radius: 14px; background: rgba(3, 12, 9, 0.28); }
-.behavior-log code { color: #ffe7a0; font-size: 0.78rem; }
+.behavior-log { min-height: 112px; align-content: start; padding: 14px; border: 1px solid var(--dl-border); border-radius: 14px; background: var(--dl-night-soft); }
+.behavior-log code { color: var(--dl-accent-text); font-size: 0.78rem; }
 .behavior-log span { color: var(--dl-text-faint); font-size: 0.82rem; }
 </style>

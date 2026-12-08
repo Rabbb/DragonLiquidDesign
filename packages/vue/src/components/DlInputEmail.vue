@@ -53,7 +53,7 @@ function clear() { validity.value = 'idle'; emit('update:modelValue', ''); emit(
     <template #leading><slot name="leading"><span aria-hidden="true">@</span></slot></template>
     <input ref="input" v-bind="attrs" type="email" inputmode="email" :value="modelValue ?? ''" :disabled="disabled" :readonly="readonly" :aria-invalid="validity === 'invalid' || status === 'error' || undefined" class="dl-input-field__control" @input="update(($event.target as HTMLInputElement).value)" @blur="commit" @keydown.enter="commit">
     <template #trailing>
-      <span v-if="showValidation && validity !== 'idle'" :title="validity === 'valid' ? '邮箱格式有效' : input?.validationMessage" :style="{ color: validity === 'valid' ? '#31a36f' : '#d84d57' }" aria-live="polite">{{ validity === 'valid' ? '✓' : '!' }}</span>
+      <span v-if="showValidation && validity !== 'idle'" :title="validity === 'valid' ? '邮箱格式有效' : input?.validationMessage" :style="{ color: validity === 'valid' ? 'var(--dl-success)' : 'var(--dl-danger)' }" aria-live="polite">{{ validity === 'valid' ? '✓' : '!' }}</span>
       <button v-if="clearable && modelValue && !readonly" type="button" class="dl-input-field__action" aria-label="清空邮箱" @mousedown.prevent @click="clear">×</button>
       <slot name="trailing" />
     </template>

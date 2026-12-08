@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "..",
+    "outDir": "dist/types"
+  },
+  "include": [
+    "src/index.ts",
+    "src/mdx.ts"
+  ],
+  "exclude": [
+    "src/**/*.test.ts"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "name": "@dragon-liquid/dlmdx",
+  "version": "0.1.2",
+  "description": "MarkdownX editor, preview and document runtime for Vue 3.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/mdx/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/mdx/src/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/dlmdx.css"
+  },
+  "scripts": {
+    "build:rust": "node ../../scripts/build-mdx-rust.mjs",
+    "build": "vite build && vue-tsc --project tsconfig.build.json",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5.0"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.3",
+    "@codemirror/commands": "^6.10.3",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-markdown": "^6.5.0",
+    "@codemirror/language": "^6.12.3",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/lint": "^6.9.7",
+    "@codemirror/state": "^6.6.0",
+    "@codemirror/view": "^6.41.0",
+    "@lezer/highlight": "^1.2.3",
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^26.1.0",
+    "typescript": "5.9.3",
+    "vite": "^8.0.3",
+    "vitest": "^4.1.0",
+    "vue": "^3.5.40",
+    "vue-tsc": "^3.0.0"
+  },
+  "publishConfig": {
+    "registry": "http://192.168.2.101:4873/",
+    "access": "public"
+  },
+  "dependencies": {
+    "reka-ui": "^2.10.1",
+    "tailwind-variants": "^3.3.0"
+  }
+}

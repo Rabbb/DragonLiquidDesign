@@ -523,7 +523,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.dl-time-wheel__overlay { position: fixed; inset: 0; background: rgb(7 14 11 / 46%); backdrop-filter: blur(12px) saturate(108%); }
+.dl-time-wheel__overlay { position: fixed; inset: 0; background: var(--dl-scrim); }
 .dl-time-wheel__panel { position: fixed; top: 50%; left: 50%; display: grid; width: min(calc(100vw - 32px), 590px); max-height: min(90vh, 760px); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 16px; overflow: hidden; padding: 22px; border: 1px solid var(--dl-border-strong); border-radius: 28px; background: var(--dl-panel); color: var(--dl-text); box-shadow: 0 34px 100px rgb(0 0 0 / 45%), inset 0 1px 0 rgb(255 255 255 / 12%); outline: none; transform: translate(-50%, -50%); }
 .dl-time-wheel__overlay[data-state='open'] { animation: dl-time-wheel-fade .16s ease-out; }
 .dl-time-wheel__panel[data-state='open'] { animation: dl-time-wheel-in .2s cubic-bezier(.2,.8,.2,1); }
@@ -539,8 +539,8 @@ onBeforeUnmount(() => {
 .dl-time-wheel__summary-input { width: calc(100% - 24px); min-height: 40px; margin-inline: 12px; border: 0; border-radius: 10px; background: transparent; color: var(--dl-accent-text); font: 800 1.65rem/1 monospace; letter-spacing: .08em; text-align: center; outline: none; }
 .dl-time-wheel__summary-input::placeholder { color: var(--dl-text-faint); opacity: .55; }
 .dl-time-wheel__summary-input:focus-visible { background: color-mix(in srgb, var(--dl-surface) 46%, transparent); box-shadow: inset var(--dl-focus); }
-.dl-time-wheel__summary small { position: absolute; top: 11px; right: 16px; color: #d84d57; font-size: .65rem; }
-.dl-time-wheel__summary[data-disabled] { border-color: color-mix(in srgb, #d84d57 48%, var(--dl-border)); }
+.dl-time-wheel__summary small { position: absolute; top: 11px; right: 16px; color: var(--dl-danger); font-size: .65rem; }
+.dl-time-wheel__summary[data-disabled] { border-color: color-mix(in srgb, var(--dl-danger) 48%, var(--dl-border)); }
 .dl-time-wheel__columns { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); align-items: center; gap: 12px; }
 .dl-time-wheel__columns[data-granularity='hour'] { width: min(100%, 240px); grid-template-columns: minmax(0, 1fr); justify-self: center; }
 .dl-time-wheel__columns > section { position: relative; display: grid; min-width: 0; gap: 7px; overflow: hidden; }

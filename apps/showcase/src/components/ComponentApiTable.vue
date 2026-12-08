@@ -72,7 +72,6 @@ const rowConfig = { isHover: true }
   border: 1px solid var(--dl-border);
   border-radius: 16px;
   background: var(--dl-surface);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .component-api-header {

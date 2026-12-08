@@ -20,10 +20,10 @@ const iconButton = tv({
   base: 'inline-flex shrink-0 select-none items-center justify-center rounded-[var(--dl-radius-sm)] border outline-none transition duration-200 focus-visible:[box-shadow:var(--dl-focus)] disabled:pointer-events-none disabled:opacity-50',
   variants: {
     variant: {
-      primary: 'border-[var(--dl-button-primary-border)] [background:var(--dl-primary)] text-white shadow-[var(--dl-button-primary-shadow)] hover:-translate-y-0.5 hover:[background:var(--dl-primary-hover)] hover:shadow-[var(--dl-button-primary-shadow-hover)]',
+      primary: 'border-[var(--dl-button-primary-border)] [background:var(--dl-primary)] text-[var(--dl-button-primary-text)] shadow-[var(--dl-button-primary-shadow)] hover:-translate-y-0.5 hover:[background:var(--dl-primary-hover)] hover:shadow-[var(--dl-button-primary-shadow-hover)]',
       secondary: 'border-[var(--dl-border)] bg-[var(--dl-surface)] text-[var(--dl-text)] hover:-translate-y-0.5 hover:border-[var(--dl-border-strong)] hover:bg-[var(--dl-surface-hover)]',
       ghost: 'border-transparent bg-transparent text-[var(--dl-text-muted)] hover:bg-[var(--dl-surface-hover)] hover:text-[var(--dl-text)]',
-      danger: 'border-red-300/60 bg-red-50 text-red-700 hover:bg-red-100',
+      danger: 'border-[var(--dl-danger)] bg-[var(--dl-surface)] text-[var(--dl-danger)] hover:bg-[var(--dl-surface-hover)]',
     },
     size: {
       sm: 'size-[var(--dl-control-height-sm)] text-sm',

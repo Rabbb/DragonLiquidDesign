@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import DlMdx from './DlMdx.vue'
-import DlSplitter from './DlSplitter.vue'
+import MdxSplitPane from './MdxSplitPane.vue'
 import { createDlMdxRegistry, defineDlMdxComponent } from './dl-mdx.registry'
 
 if (!Range.prototype.getClientRects) {
@@ -203,8 +203,9 @@ describe('DlMdx', () => {
     expect(document.body.textContent).toContain('DLENV.page')
     expect(document.body.querySelector('.dl-mdx-runtime-tree')).not.toBeNull()
 
-    const table = wrapper.findComponent({ name: 'DlDataTable' })
-    table.vm.$emit('cellActivate', { row: table.props('rows')[0], property: 'resolvedValue' })
+    const details = document.body.querySelector<HTMLButtonElement>('.dl-mdx__runtime-detail')
+    expect(details).not.toBeNull()
+    details?.click()
     await flushPromises()
     expect(document.body.textContent).toContain('JSON 数据详情')
     expect(document.body.querySelectorAll('[data-slot="dialog"]')).toHaveLength(2)
@@ -337,18 +338,18 @@ describe('DlMdx', () => {
   })
 
   it('keeps both split panes stretched to the workspace height', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/styles/index.css'), 'utf8')
+    const css = readFileSync(resolve(process.cwd(), 'src/styles/index.css'), 'utf8').replaceAll('\r\n', '\n')
     expect(css).toContain('.dl-mdx--split .dl-mdx__preview-pane { max-height: none; }')
     expect(css).toContain('height: 100%;\n  min-width: 0;\n  min-height: 0;')
   })
 
-  it('uses the shared splitter and forwards a local persistence id', () => {
+  it('uses the MDX splitter and forwards a local persistence id', () => {
     const wrapper = mount(DlMdx, {
       props: { modelValue: '# Split', mode: 'split', debounce: 0, splitAutoSaveId: 'notebook:user-1' },
     })
 
     expect(wrapper.get('[data-slot="splitter"]').attributes('data-slot')).toBe('splitter')
-    expect(wrapper.getComponent(DlSplitter).props('autoSaveId')).toBe('notebook:user-1')
+    expect(wrapper.getComponent(MdxSplitPane).props('autoSaveId')).toBe('notebook:user-1')
   })
 
   it('binds declared component events to host actions without evaluating document code', async () => {

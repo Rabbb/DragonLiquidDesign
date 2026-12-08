@@ -26,7 +26,7 @@ const activeIndex = ref(0)
 const input = ref<HTMLInputElement>()
 
 const pageEntries: SearchEntry[] = [
-  { key: 'page-home', kind: '页面', title: '首页', description: 'Dragon Liquid Design 组件库概览', href: '/', keywords: 'home 首页 开始' },
+  { key: 'page-home', kind: '页面', title: '首页', description: '龍琉组件库概览', href: '/', keywords: 'home 首页 开始 Dragon Liquid Design DragonLiquid' },
   { key: 'page-components', kind: '页面', title: '组件目录', description: '浏览全部组件和使用场景', href: '/components/button/basic', keywords: 'components api 组件 文档' },
   { key: 'page-keyboard', kind: '页面', title: '键盘使用指南', description: '学习焦点移动、整段粘贴和组件快速切换', href: '/keyboard', keywords: 'keyboard shortcut hotkey 键盘 快捷键 粘贴 切换 教程' },
   { key: 'page-themes', kind: '页面', title: '主题与配色', description: '预览内置主题、日夜模式映射与自定义主题', href: '/themes', keywords: 'theme themes 主题 配色 白天 夜间 dark light forest 自定义' },
@@ -220,14 +220,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
 </template>
 
 <style scoped>
-.global-search-trigger { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 9px 0 11px; border: 1px solid var(--dl-border); border-radius: 11px; color: var(--dl-text-muted); background: var(--dl-surface); box-shadow: 0 1px 2px rgba(15,23,42,.05); cursor: pointer; transition: .18s ease; }
+.global-search-trigger { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 9px 0 11px; border: 1px solid var(--dl-border); border-radius: 11px; color: var(--dl-text-muted); background: var(--dl-surface); cursor: pointer; transition: .18s ease; }
 .global-search-trigger:hover { border-color: var(--dl-border-strong); color: var(--dl-text); background: var(--dl-surface-hover); }
 .global-search-trigger:focus-visible { outline: none; box-shadow: var(--dl-focus); }
 .global-search-trigger > span { color: var(--dl-accent-text); font-size: 1rem; line-height: 1; }
 .global-search-trigger b { font-size: .72rem; white-space: nowrap; }
 .global-search-trigger kbd, .global-search-field kbd { padding: 3px 6px; border: 1px solid var(--dl-border); border-radius: 6px; color: var(--dl-text-faint); background: var(--dl-night-soft); font: 700 .58rem/1 "Cascadia Code", Consolas, monospace; white-space: nowrap; }
 .global-search-panel { display: grid; gap: 12px; min-height: 340px; }
-.global-search-field { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 13px; border: 1px solid var(--dl-border-strong); border-radius: 14px; background: var(--dl-surface); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.global-search-field { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 13px; border: 1px solid var(--dl-border-strong); border-radius: 14px; background: var(--dl-surface); }
 .global-search-field:focus-within { border-color: var(--dl-border-focus); box-shadow: var(--dl-focus); }
 .global-search-field > span { color: var(--dl-accent-text); font-size: 1.2rem; }
 .global-search-field input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--dl-text); background: transparent; font: 600 .92rem/1.4 Inter, "Microsoft YaHei", sans-serif; }

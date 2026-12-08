@@ -1,0 +1,82 @@
+.dl-mdx__splitter { overflow: hidden; }
+.dl-mdx__split-pane { min-height: 0; min-width: 0; overflow: auto; }
+
+.dl-mdx__split-handle {
+  position: relative;
+  display: grid;
+  width: 4px;
+  flex: none;
+  place-items: center;
+  touch-action: none;
+  cursor: col-resize;
+  background: var(--dl-mdx-border);
+  outline: none;
+}
+
+.dl-mdx__split-handle:is(:hover, :focus-visible, [data-state='drag']) { background: var(--dl-mdx-accent); }
+.dl-mdx__split-handle > span {
+  position: absolute;
+  z-index: 1;
+  width: 8px;
+  height: 40px;
+  border: 1px solid var(--dl-mdx-border-strong);
+  border-radius: 999px;
+  background: var(--dl-mdx-surface-strong);
+  pointer-events: none;
+}
+
+.dl-mdx__dialog-layer { position: fixed; inset: 0; z-index: var(--dl-layer-modal, 1150); pointer-events: none; }
+.dl-mdx__dialog-overlay { position: absolute; inset: 0; background: var(--dl-mdx-scrim); pointer-events: auto; }
+.dl-mdx__dialog {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: min(48rem, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  min-width: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--dl-mdx-border);
+  border-radius: var(--dl-mdx-radius-lg);
+  color: var(--dl-mdx-text);
+  background: var(--dl-mdx-surface-solid);
+  box-shadow: var(--dl-mdx-shadow);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.dl-mdx__dialog[data-fullscreen='true'] { inset: 0; width: 100%; max-height: none; border-radius: 0; transform: none; }
+.dl-mdx__dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--dl-mdx-border);
+}
+
+.dl-mdx__dialog-header h2 { margin: 0; font-size: 1rem; }
+.dl-mdx__dialog-header p { margin: 4px 0 0; color: var(--dl-mdx-text-muted); font-size: 0.8rem; }
+.dl-mdx__dialog-header button,
+.dl-mdx__runtime-detail {
+  border: 1px solid var(--dl-mdx-border);
+  border-radius: var(--dl-mdx-radius-md);
+  color: var(--dl-mdx-accent-text);
+  background: var(--dl-mdx-surface);
+  cursor: pointer;
+}
+
+.dl-mdx__dialog-header button { width: 32px; height: 32px; flex: none; font-size: 1.12rem; }
+.dl-mdx__dialog-body { min-height: 0; overflow: auto; padding: 16px; }
+.dl-mdx__dialog-header button:focus-visible,
+.dl-mdx__runtime-detail:focus-visible { outline: none; box-shadow: var(--dl-mdx-focus); }
+
+.dl-mdx__runtime-table { overflow: auto; border: 1px solid var(--dl-mdx-border); border-radius: var(--dl-mdx-radius-md); }
+.dl-mdx__runtime-table table { width: 100%; min-width: 50rem; border-collapse: collapse; font-size: 0.78rem; }
+.dl-mdx__runtime-table th,
+.dl-mdx__runtime-table td { padding: 8px 10px; border-bottom: 1px solid var(--dl-mdx-border); text-align: start; vertical-align: top; }
+.dl-mdx__runtime-table th { position: sticky; top: 0; background: var(--dl-mdx-surface-solid); }
+.dl-mdx__runtime-table th:first-child { width: 5.5rem; }
+.dl-mdx__runtime-table th:not(:first-child) { width: 30%; }
+.dl-mdx__runtime-detail { margin-top: 6px; padding: 3px 8px; font-size: 0.7rem; }

@@ -39,7 +39,7 @@ const content = computed(() => ({
     </DlCard>
 
     <DlCard v-else padding="none" class="quick-action-card">
-      <div class="quick-action-visual">DL</div><div><DlBadge tone="accent">DESIGN SYSTEM</DlBadge><h3>Dragon Liquid Design</h3><p>Vue 3 液态玻璃组件库</p></div><span><DlIconButton label="收藏组件库">☆</DlIconButton><DlIconButton label="编辑组件库" variant="ghost">✎</DlIconButton><DlIconButton label="删除组件库" variant="danger">×</DlIconButton></span>
+      <div class="quick-action-visual">DL</div><div><DlBadge tone="accent">DESIGN SYSTEM</DlBadge><h3>龍琉</h3><p>Vue 3 液态玻璃组件库</p></div><span><DlIconButton label="收藏组件库">☆</DlIconButton><DlIconButton label="编辑组件库" variant="ghost">✎</DlIconButton><DlIconButton label="删除组件库" variant="danger">×</DlIconButton></span>
     </DlCard>
   </DocExampleShell>
 </template>

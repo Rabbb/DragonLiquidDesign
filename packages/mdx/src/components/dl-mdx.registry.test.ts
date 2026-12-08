@@ -1,8 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { defineComponent, h, type Component } from 'vue'
+import { defineComponent, h } from 'vue'
 import { describe, expect, it } from 'vitest'
 import DlMdx from './DlMdx.vue'
-import { createDlMdxOfficialRegistry, dlMdxOfficialComponents } from './dl-mdx.official'
 import { createDlMdxComponentSnippet, createDlMdxRegistry, defineDlMdxComponent } from './dl-mdx.registry'
 
 if (!Range.prototype.getClientRects) {
@@ -90,63 +89,5 @@ describe('MarkdownX component registry', () => {
 
     expect(wrapper.get('[data-journal-content]').text()).toContain('## 可编辑 TODO')
     expect(wrapper.get('[data-journal-content]').text()).toContain('正文 **保留 MDX**')
-  })
-
-  it('ships unique official definitions for public and MDX-native components', () => {
-    expect(dlMdxOfficialComponents).toHaveLength(104)
-    expect(new Set(dlMdxOfficialComponents.map(item => item.name)).size).toBe(dlMdxOfficialComponents.length)
-    expect(dlMdxOfficialComponents.filter(item => item.maturity === 'alpha').length).toBeGreaterThan(10)
-    expect(dlMdxOfficialComponents.every(item => item.component || item.render)).toBe(true)
-  })
-
-  it('only uses declared component props in official defaults', () => {
-    const invalidDefaults = dlMdxOfficialComponents.flatMap((definition) => {
-      if (!definition.component || !definition.defaultProps) return []
-      const declaredProps = (definition.component as Component & { props?: string[] | Record<string, unknown> }).props
-      const propNames = new Set(Array.isArray(declaredProps) ? declaredProps : Object.keys(declaredProps ?? {}))
-      const invalid = Object.keys(definition.defaultProps).filter(name => !propNames.has(name))
-      return invalid.map(name => `${definition.name}.${name}`)
-    })
-
-    expect(invalidDefaults).toEqual([])
-  })
-
-  it('renders wrapped text with configurable Highlight effects', () => {
-    const registry = createDlMdxOfficialRegistry()
-    const source = [
-      '+++component:Highlight',
-      'variant = "breathing"',
-      'color = "#ffcc66"',
-      'colorEnd = "#68e1ff"',
-      'colors = ["#ff5f6d", "#68e1ff", "#a78bfa"]',
-      'speed = 1.8',
-      '+++slot:default',
-      '第一行高亮',
-      '第二行仍然换行',
-      '+++endslot',
-      '+++end',
-    ].join('\n')
-    const wrapper = mount(DlMdx, {
-      global: { plugins: [registry] },
-      props: { modelValue: source, mode: 'preview', debounce: 0 },
-    })
-
-    const highlight = wrapper.get('.dl-mdx-highlight')
-    expect(highlight.attributes('data-variant')).toBe('breathing')
-    expect(highlight.element.textContent).toBe('第一行高亮\n第二行仍然换行')
-    expect(highlight.attributes('style')).toContain('--dl-highlight-color: #ffcc66')
-    expect(highlight.attributes('style')).toContain('--dl-highlight-speed: 1.8s')
-  })
-
-  it('resolves all official component blocks without unsafe fallbacks', () => {
-    const registry = createDlMdxOfficialRegistry()
-    const source = dlMdxOfficialComponents.map(item => `+++component:${item.name}\n+++end`).join('\n\n')
-    const wrapper = mount(DlMdx, {
-      global: { plugins: [registry] },
-      props: { modelValue: source, mode: 'preview', debounce: 0, taskInteractive: false },
-    })
-
-    expect(wrapper.findAll('.dl-mdx__component-block')).toHaveLength(dlMdxOfficialComponents.length)
-    expect(wrapper.findAll('.dl-mdx__unknown-component')).toHaveLength(0)
   })
 })

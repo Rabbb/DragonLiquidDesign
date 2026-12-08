@@ -10,7 +10,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <header data-dl data-slot="site-header" :data-compact="compact || undefined" :class="['border-b border-[var(--dl-border)] bg-[var(--dl-surface)]', sticky && 'sticky top-0 z-30 backdrop-blur-xl']">
+  <header data-dl data-slot="site-header" :data-compact="compact || undefined" :class="['border-b border-[var(--dl-border)] bg-[var(--dl-surface)]', sticky && 'sticky top-0 z-30']">
     <div class="mx-auto flex min-h-16 w-full max-w-[1440px] items-center gap-5 px-6">
       <slot name="brand">
         <a :href="homeHref" data-slot="site-brand" class="flex min-w-0 items-center gap-[10px] rounded-xl text-[var(--dl-text)] no-underline outline-none focus-visible:[box-shadow:var(--dl-focus)]">

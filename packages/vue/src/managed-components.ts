@@ -57,7 +57,6 @@ import RawDlInputUrl from './components/DlInputUrl.vue'
 import RawDlInputWeek from './components/DlInputWeek.vue'
 import RawDlLabel from './components/DlLabel.vue'
 import RawDlListbox from './components/DlListbox.vue'
-import RawDlMdx from './components/DlMdx.vue'
 import RawDlMenubar from './components/DlMenubar.vue'
 import RawDlMonthPicker from './components/DlMonthPicker.vue'
 import RawDlMonthRangePicker from './components/DlMonthRangePicker.vue'
@@ -445,20 +444,6 @@ export const DlInputWeek = managed(RawDlInputWeek, 'DlInputWeek', {
 })
 export const DlLabel = managed(RawDlLabel, 'DlLabel', { domEvents: ['click'] })
 export const DlListbox = managed(RawDlListbox, 'DlListbox', { domEvents: fieldEvents })
-export const DlMdx = managed(RawDlMdx, 'DlMdx', {
-  domEvents: fieldEvents,
-  methods: {
-    setMode: (context, mode: 'edit' | 'preview' | 'split') => context.set('mode', mode),
-    setSource: (context, source: string) => context.set('modelValue', source),
-    openRuntimeEnvironment: context => callInner(context, 'openRuntimeEnvironment'),
-  },
-  methodDefinitions: [
-    method('setMode', '切换编辑、预览或分栏模式。', "(mode: 'edit' | 'preview' | 'split')"),
-    method('setSource', '替换 MarkdownX 文档源。', '(source: string)'),
-    method('openRuntimeEnvironment', '打开当前文档的 DLENV 变量与开放方法页面。', '()', 'boolean'),
-  ],
-})
-export const DlMarkdownX = DlMdx
 export const DlMenubar = managed(RawDlMenubar, 'DlMenubar')
 export const DlMonthPicker = managed(RawDlMonthPicker, 'DlMonthPicker', { domEvents: fieldEvents })
 export const DlMonthRangePicker = managed(RawDlMonthRangePicker, 'DlMonthRangePicker', { domEvents: fieldEvents })

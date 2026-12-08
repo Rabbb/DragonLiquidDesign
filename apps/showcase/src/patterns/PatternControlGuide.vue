@@ -719,41 +719,41 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .dl-control-guide { position: fixed; inset: 0; z-index: 2600; pointer-events: none; }
-.dl-control-guide__target { position: fixed; border: 2px solid rgba(255,222,117,.95); border-radius: 14px; background: rgba(255,218,91,.055); box-shadow: 0 0 0 5px rgba(255,218,91,.1), 0 0 34px rgba(255,218,91,.24), inset 0 0 18px rgba(255,255,255,.06); transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease; }
-.dl-control-guide__target > span { position: absolute; top: -13px; right: -13px; display: grid; place-items: center; width: 25px; height: 25px; border: 2px solid #112018; border-radius: 50%; color: #182013; background: #ffe078; font: 700 .65rem "Cascadia Code", Consolas, monospace; box-shadow: 0 5px 18px rgba(0,0,0,.35); }
-.dl-control-guide__popover { position: fixed; display: grid; gap: 13px; padding: 17px; border: 1px solid rgba(255,225,137,.3); border-radius: 18px; color: var(--dl-text); background: radial-gradient(circle at 18% 0%, rgba(255,220,112,.12), transparent 34%), linear-gradient(150deg, rgba(15,45,36,.98), rgba(4,19,16,.98)); box-shadow: 0 28px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter: blur(22px); pointer-events: auto; }
-.dl-control-guide__popover::before { position: absolute; width: 13px; height: 13px; border: solid rgba(255,225,137,.3); background: #0b2820; content: ""; transform: rotate(45deg); }
+.dl-control-guide__target { position: fixed; border: 2px solid var(--dl-accent); border-radius: 14px; background: transparent; transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease; }
+.dl-control-guide__target > span { position: absolute; top: -13px; right: -13px; display: grid; place-items: center; width: 25px; height: 25px; border: 2px solid var(--dl-border); border-radius: 50%; color: var(--dl-accent-text); background: var(--dl-surface-solid); font: 700 .65rem "Cascadia Code", Consolas, monospace; }
+.dl-control-guide__popover { position: fixed; display: grid; gap: 13px; padding: 17px; border: 1px solid var(--dl-border); border-radius: 18px; color: var(--dl-text); background: var(--dl-surface-solid); box-shadow: var(--dl-shadow); pointer-events: auto; }
+.dl-control-guide__popover::before { position: absolute; width: 13px; height: 13px; border: solid var(--dl-border); background: var(--dl-surface-solid); content: ""; transform: rotate(45deg); }
 .dl-control-guide__popover[data-placement="right"]::before { top: 50%; left: -7px; border-width: 0 0 1px 1px; }
 .dl-control-guide__popover[data-placement="left"]::before { top: 50%; right: -7px; border-width: 1px 1px 0 0; }
 .dl-control-guide__popover[data-placement="bottom"]::before { top: -7px; left: 50%; border-width: 1px 0 0 1px; }
 .dl-control-guide__popover[data-placement="top"]::before { bottom: -7px; left: 50%; border-width: 0 1px 1px 0; }
 .dl-control-guide__popover > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .dl-control-guide__popover > header > div { display: grid; gap: 4px; }
-.dl-control-guide__popover > header small { color: #82e8cd; font-size: .56rem; font-weight: 900; letter-spacing: .1em; }
-.dl-control-guide__popover > header b { color: #fff; font-size: 1rem; }
-.dl-control-guide__popover > header button { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid rgba(255,255,255,.1); border-radius: 9px; color: var(--dl-text-muted); background: rgba(255,255,255,.04); cursor: pointer; }
+.dl-control-guide__popover > header small { color: var(--dl-text-muted); font-size: .56rem; font-weight: 900; letter-spacing: .1em; }
+.dl-control-guide__popover > header b { color: var(--dl-text); font-size: 1rem; }
+.dl-control-guide__popover > header button { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--dl-border); border-radius: 9px; color: var(--dl-text-muted); background: var(--dl-surface-solid); cursor: pointer; }
 .dl-control-guide__badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .dl-control-guide__badges > span { color: var(--dl-text-faint); font-size: .62rem; }
-.dl-control-guide__tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; border: 1px solid rgba(255,255,255,.07); border-radius: 11px; background: rgba(0,0,0,.14); }
+.dl-control-guide__tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; border: 1px solid var(--dl-border); border-radius: 11px; background: var(--dl-surface-solid); }
 .dl-control-guide__tabs button { flex: 1 1 auto; padding: 6px 8px; border: 1px solid transparent; border-radius: 8px; color: var(--dl-text-faint); background: transparent; font-size: .58rem; cursor: pointer; transition: border-color .16s ease, color .16s ease, background .16s ease; }
-.dl-control-guide__tabs button:hover { color: #fff; background: rgba(255,255,255,.045); }
-.dl-control-guide__tabs button.active { border-color: rgba(255,224,120,.28); color: #ffe49a; background: rgba(255,214,72,.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.dl-control-guide__tabs button:hover { color: var(--dl-accent-text); background: var(--dl-surface-hover); }
+.dl-control-guide__tabs button.active { border-color: var(--dl-accent-border); color: var(--dl-accent-text); background: var(--dl-accent-surface); }
 .dl-control-guide__popover > p { margin: 0; color: var(--dl-text-muted); font-size: .75rem; line-height: 1.72; }
-.dl-control-guide__rule { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; background: rgba(255,255,255,.025); font-size: .63rem; }
+.dl-control-guide__rule { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border: 1px solid var(--dl-border); border-radius: 10px; background: var(--dl-surface-solid); font-size: .63rem; }
 .dl-control-guide__rule span { color: var(--dl-text-faint); }
-.dl-control-guide__rule b { color: #ffe8a1; }
+.dl-control-guide__rule b { color: var(--dl-accent-text); }
 .dl-control-guide__popover > footer { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; }
 .dl-control-guide__popover > footer > :last-child { justify-self: stretch; }
 .dl-control-guide__count { color: var(--dl-text-faint); font-size: .58rem; text-align: center; }
 .dl-control-guide__popover--waiting { top: 50%; left: 50%; width: min(390px, calc(100vw - 24px)); transform: translate(-50%,-50%); }
 .dl-control-guide__popover--waiting::before { display: none; }
 .dl-control-guide__popover--waiting > footer { grid-template-columns: 1fr auto 1fr; }
-.dl-control-guide__dock { position: fixed; right: 18px; bottom: 18px; display: flex; align-items: center; gap: 6px; padding: 7px; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; background: rgba(3,18,15,.93); box-shadow: 0 16px 48px rgba(0,0,0,.4); backdrop-filter: blur(18px); pointer-events: auto; }
+.dl-control-guide__dock { position: fixed; right: 18px; bottom: 18px; display: flex; align-items: center; gap: 6px; padding: 7px; border: 1px solid var(--dl-border); border-radius: 14px; background: var(--dl-surface-solid); box-shadow: var(--dl-shadow); pointer-events: auto; }
 .dl-control-guide__dock span { display: grid; gap: 1px; padding: 0 8px; color: var(--dl-text-faint); font-size: .57rem; }
-.dl-control-guide__dock span b { color: #fff; font-size: .66rem; }
-.dl-control-guide__dock span small { color: #82e8cd; font-size: .54rem; }
-.dl-control-guide__dock button { padding: 7px 9px; border: 1px solid rgba(255,255,255,.09); border-radius: 8px; color: var(--dl-text-muted); background: rgba(255,255,255,.035); font-size: .62rem; cursor: pointer; }
-.dl-control-guide__dock button:hover { color: #fff; border-color: rgba(255,225,137,.22); }
+.dl-control-guide__dock span b { color: var(--dl-accent-text); font-size: .66rem; }
+.dl-control-guide__dock span small { color: var(--dl-text-muted); font-size: .54rem; }
+.dl-control-guide__dock button { padding: 7px 9px; border: 1px solid var(--dl-border); border-radius: 8px; color: var(--dl-text-muted); background: var(--dl-surface-solid); font-size: .62rem; cursor: pointer; }
+.dl-control-guide__dock button:hover { color: var(--dl-accent-text); border-color: var(--dl-accent-border); }
 @media (max-width: 640px) {
   .dl-control-guide__dock { right: 8px; bottom: 8px; left: 8px; justify-content: space-between; }
   .dl-control-guide__dock span { display: none; }

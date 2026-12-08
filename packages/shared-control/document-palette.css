@@ -1,0 +1,95 @@
+/* 两个包共用显式色值，让独立 MDX、嵌套打印页和宿主二次打包使用相同的配色。 */
+:where(:root, [data-dl-theme="white"], [data-dl-theme-base="white"]) {
+  --dl-palette-text: #202a35;
+  --dl-palette-muted: #475569;
+  --dl-palette-faint: #546274;
+  --dl-palette-canvas: #f7f8fa;
+  --dl-palette-inset: #eff2f5;
+  --dl-palette-paper: #ffffff;
+  --dl-palette-hover: #e8edf2;
+  --dl-palette-border: #cbd3dc;
+  --dl-palette-border-strong: #8995a3;
+  --dl-palette-accent: #265d97;
+  --dl-palette-accent-hover: #204d7b;
+  --dl-palette-on-accent: #ffffff;
+  --dl-palette-accent-soft: #e8f1fb;
+  --dl-palette-accent-soft-hover: #d8e8f8;
+  --dl-palette-accent-border: #9ebcdb;
+  --dl-palette-success: #17643e;
+  --dl-palette-warning: #805207;
+  --dl-palette-danger: #a33240;
+  --dl-palette-scrim: rgb(20 31 45 / 42%);
+  --dl-palette-shadow: 0 10px 28px rgb(20 31 45 / 12%);
+  --dl-palette-code-keyword: #74408b;
+  --dl-palette-code-number: #145f76;
+  --dl-palette-code-string: var(--dl-palette-success);
+  --dl-palette-green-dark: #16452d;
+  --dl-palette-orange: #91411e;
+  --dl-palette-pink: #9c4274;
+  --dl-palette-danger-hover: #872634;
+  --dl-palette-on-danger: #ffffff;
+}
+
+:where([data-dl-theme="black"], [data-dl-theme-base="black"]) {
+  --dl-palette-text: #e7edf3;
+  --dl-palette-muted: #bcc7d3;
+  --dl-palette-faint: #a4b0bd;
+  --dl-palette-canvas: #161b22;
+  --dl-palette-inset: #1c232d;
+  --dl-palette-paper: #222a35;
+  --dl-palette-hover: #303a47;
+  --dl-palette-border: #465260;
+  --dl-palette-border-strong: #748293;
+  --dl-palette-accent: #9fc8fa;
+  --dl-palette-accent-hover: #bbd9fe;
+  --dl-palette-on-accent: #142437;
+  --dl-palette-accent-soft: #273b51;
+  --dl-palette-accent-soft-hover: #30475d;
+  --dl-palette-accent-border: #5b7c9d;
+  --dl-palette-success: #96d7af;
+  --dl-palette-warning: #f0c579;
+  --dl-palette-danger: #ffabb5;
+  --dl-palette-scrim: rgb(3 7 13 / 66%);
+  --dl-palette-shadow: 0 10px 28px rgb(0 0 0 / 32%);
+  --dl-palette-code-keyword: #d7afef;
+  --dl-palette-code-number: #8ed2e9;
+  --dl-palette-code-string: var(--dl-palette-success);
+  --dl-palette-green-dark: #163725;
+  --dl-palette-orange: #e9ad8c;
+  --dl-palette-pink: #eab4d1;
+  --dl-palette-danger-hover: #ffc3ca;
+  --dl-palette-on-danger: #31161a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-dl-theme]):not([data-dl-theme-base])) {
+    --dl-palette-text: #e7edf3;
+    --dl-palette-muted: #bcc7d3;
+    --dl-palette-faint: #a4b0bd;
+    --dl-palette-canvas: #161b22;
+    --dl-palette-inset: #1c232d;
+    --dl-palette-paper: #222a35;
+    --dl-palette-hover: #303a47;
+    --dl-palette-border: #465260;
+    --dl-palette-border-strong: #748293;
+    --dl-palette-accent: #9fc8fa;
+    --dl-palette-accent-hover: #bbd9fe;
+    --dl-palette-on-accent: #142437;
+    --dl-palette-accent-soft: #273b51;
+    --dl-palette-accent-soft-hover: #30475d;
+    --dl-palette-accent-border: #5b7c9d;
+    --dl-palette-success: #96d7af;
+    --dl-palette-warning: #f0c579;
+    --dl-palette-danger: #ffabb5;
+    --dl-palette-scrim: rgb(3 7 13 / 66%);
+    --dl-palette-shadow: 0 10px 28px rgb(0 0 0 / 32%);
+    --dl-palette-code-keyword: #d7afef;
+    --dl-palette-code-number: #8ed2e9;
+    --dl-palette-code-string: var(--dl-palette-success);
+    --dl-palette-green-dark: #163725;
+    --dl-palette-orange: #e9ad8c;
+    --dl-palette-pink: #eab4d1;
+    --dl-palette-danger-hover: #ffc3ca;
+    --dl-palette-on-danger: #31161a;
+  }
+}

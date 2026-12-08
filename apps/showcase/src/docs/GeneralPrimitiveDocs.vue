@@ -151,7 +151,7 @@ function selectSide(value: DlOverlaySide) {
     </div>
     <output>DlOverlaySide.{{ DlOverlaySide[side] }} → {{ details[side] }}</output>
   </section>`, style: `.placement-lab { display: grid; gap: 16px; }
-.placement-stage { position: relative; display: grid; place-items: center; min-height: 340px; overflow: visible; border: 1px solid rgba(148, 163, 184, .16); border-radius: 18px; background: radial-gradient(circle, rgba(104, 225, 255, .06), transparent 48%); }
+.placement-stage { position: relative; display: grid; place-items: center; min-height: 340px; overflow: visible; border: 1px solid var(--dl-border); border-radius: 18px; background: var(--dl-surface-solid); }
 .placement-stage::before, .placement-stage::after { content: ''; position: absolute; border-color: rgba(148, 163, 184, .2); border-style: dashed; pointer-events: none; }
 .placement-stage::before { inset: 50% 24px auto; border-width: 1px 0 0; }
 .placement-stage::after { inset: 24px auto 24px 50%; border-width: 0 0 0 1px; }
@@ -315,7 +315,7 @@ const open = ref(false)`, template: `  <DlPopover
       size="sm"
       show-value
     />
-  </section>`, style: `.background-task { display: grid; gap: 12px; padding: 18px; border: 1px solid rgba(148, 163, 184, .16); border-radius: 16px; }
+  </section>`, style: `.background-task { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--dl-border); border-radius: 16px; }
 .background-task > span { color: #94a3b8; font-size: .78rem; }` }),
   },
   tooltip: {
@@ -348,7 +348,7 @@ const details = ['top / center', 'top / start', 'top / end', 'right / center', '
     </div>
     <output>DlOverlaySide.{{ DlOverlaySide[side] }} → {{ details[side] }}</output>
   </section>`, style: `.placement-lab { display: grid; gap: 16px; }
-.placement-stage { position: relative; display: grid; place-items: center; min-height: 340px; overflow: visible; border: 1px solid rgba(148, 163, 184, .16); border-radius: 18px; background: radial-gradient(circle, rgba(104, 225, 255, .06), transparent 48%); }
+.placement-stage { position: relative; display: grid; place-items: center; min-height: 340px; overflow: visible; border: 1px solid var(--dl-border); border-radius: 18px; background: var(--dl-surface-solid); }
 .placement-stage::before, .placement-stage::after { content: ''; position: absolute; border-color: rgba(148, 163, 184, .2); border-style: dashed; pointer-events: none; }
 .placement-stage::before { inset: 50% 24px auto; border-width: 1px 0 0; }
 .placement-stage::after { inset: 24px auto 24px 50%; border-width: 0 0 0 1px; }
@@ -403,7 +403,7 @@ output { color: #a9b9b0; font: 500 .82rem/1.5 ui-monospace, monospace; text-alig
     >
       <DlButton variant="ghost" size="sm" aria-label="查看列表视图快捷键">G L</DlButton>
     </DlTooltip>
-  </div>`, style: `.secondary-hint { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px; border: 1px solid rgba(148, 163, 184, .16); border-radius: 16px; color: #a9b9b0; }` }),
+  </div>`, style: `.secondary-hint { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px; border: 1px solid var(--dl-border); border-radius: 16px; color: #a9b9b0; }` }),
   },
 }
 
@@ -508,8 +508,8 @@ const content = computed(() => ({
 .accordion-value { color: var(--dl-text-muted); font-size: 0.82rem; }
 .avatar-row, .tooltip-row { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
 .overlay-placement-lab { display: grid; gap: 16px; width: 100%; }
-.overlay-placement-stage { position: relative; display: grid; place-items: center; min-height: 340px; overflow: visible; border: 1px solid rgba(148, 163, 184, .16); border-radius: var(--dl-radius-md); background: radial-gradient(circle, rgba(104, 225, 255, .06), transparent 48%); }
-.overlay-placement-stage::before, .overlay-placement-stage::after { content: ''; position: absolute; border-color: rgba(148, 163, 184, .2); border-style: dashed; pointer-events: none; }
+.overlay-placement-stage { position: relative; display: grid; place-items: center; min-height: 340px; overflow: visible; border: 1px solid var(--dl-border); border-radius: var(--dl-radius-md); background: var(--dl-surface-solid); }
+.overlay-placement-stage::before, .overlay-placement-stage::after { content: ''; position: absolute; border-color: var(--dl-border); border-style: dashed; pointer-events: none; }
 .overlay-placement-stage::before { inset: 50% 24px auto; border-width: 1px 0 0; }
 .overlay-placement-stage::after { inset: 24px auto 24px 50%; border-width: 0 0 0 1px; }
 .overlay-placement-anchor { position: relative; z-index: 1; width: 180px; }
@@ -528,10 +528,10 @@ const content = computed(() => ({
 .metadata-note dt, .metadata-note dd { margin: 0; }
 .metadata-note dt { color: var(--dl-text-muted); }
 .progress-action { display: grid; justify-items: start; gap: 16px; }
-.background-task { display: grid; gap: 12px; padding: 18px; border: 1px solid rgba(148, 163, 184, .16); border-radius: var(--dl-radius-md); }
-.background-task > span { color: #94a3b8; font-size: .78rem; }
-.secondary-hint { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px; border: 1px solid rgba(148, 163, 184, .16); border-radius: var(--dl-radius-md); color: var(--dl-text-muted); }
+.background-task { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--dl-border); border-radius: var(--dl-radius-md); }
+.background-task > span { color: var(--dl-accent-text); font-size: .78rem; }
+.secondary-hint { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px; border: 1px solid var(--dl-border); border-radius: var(--dl-radius-md); color: var(--dl-text-muted); }
 @media (max-width: 560px) { .tone-control-grid, .overlay-placement-controls { grid-template-columns: 1fr; } }
-.waiting-card { display: grid; gap: 14px; padding: 20px; border: 1px solid var(--dl-border); border-radius: var(--dl-radius-md); background: rgba(3, 14, 8, .32); }
+.waiting-card { display: grid; gap: 14px; padding: 20px; border: 1px solid var(--dl-border); border-radius: var(--dl-radius-md); background: var(--dl-surface-solid); }
 .waiting-card p { margin: 0; }
 </style>

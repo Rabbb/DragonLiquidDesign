@@ -535,12 +535,12 @@ defineExpose({ clear, openPath, validate })
 .dl-path-picker__fields > header > span { color: var(--dl-text-faint); font-size: .61rem; }
 .dl-path-picker__field { display: grid; min-width: 0; gap: 6px; }
 .dl-path-picker__field > label { display: grid; gap: 2px; color: var(--dl-text-muted); font-size: .68rem; }
-.dl-path-picker__field > label b { margin-left: 3px; color: #d75d67; }
+.dl-path-picker__field > label b { margin-left: 3px; color: var(--dl-danger); }
 .dl-path-picker__field > label small { color: var(--dl-text-faint); font-size: .6rem; line-height: 1.4; }
-.dl-path-picker__field > em { color: #d75d67; font-size: .61rem; font-style: normal; }
+.dl-path-picker__field > em { color: var(--dl-danger); font-size: .61rem; font-style: normal; }
 .dl-path-picker__multi { display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 9px; border: 1px solid var(--dl-border); border-radius: 10px; background: color-mix(in srgb, var(--dl-surface-solid) 72%, transparent); }
 .dl-path-picker__field-loading, .dl-path-picker__custom-empty { margin: 0; color: var(--dl-text-faint); font-size: .68rem; }
-.dl-path-picker__error { margin: 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, #d75d67 42%, var(--dl-border)); border-radius: 9px; background: color-mix(in srgb, #d75d67 9%, transparent); color: #d75d67; font-size: .68rem; }
+.dl-path-picker__error { margin: 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--dl-danger) 42%, var(--dl-border)); border-radius: 9px; background: color-mix(in srgb, var(--dl-danger) 9%, transparent); color: var(--dl-danger); font-size: .68rem; }
 .dl-path-picker__tray { display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: 0; align-items: center; gap: 10px 14px; padding-top: 11px; border-top: 1px solid var(--dl-border); }
 .dl-path-picker__tray > div:first-child { display: grid; gap: 2px; }
 .dl-path-picker__tray > div:first-child strong { font-size: .68rem; }

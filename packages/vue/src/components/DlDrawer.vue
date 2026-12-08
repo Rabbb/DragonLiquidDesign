@@ -49,15 +49,11 @@ const { overlayZIndex, contentZIndex } = useDlModalLayer(() => props.zIndex)
         :style="{ zIndex: contentZIndex }"
         :class="drawerStyles({ placement, size, tone })"
       >
-        <span class="dl-drawer__aura" aria-hidden="true" />
-        <span class="dl-drawer__sigil" aria-hidden="true" />
-        <span class="dl-drawer__rail" aria-hidden="true" />
         <DrawerHandle v-if="placement === 'bottom' || placement === 'top'" class="dl-drawer__handle" />
 
         <header class="dl-drawer__header">
           <div class="dl-drawer__header-main">
             <div class="dl-drawer__title-row">
-              <span class="dl-drawer__orb" aria-hidden="true" />
               <div class="dl-drawer__meta">
                 <DrawerTitle class="dl-drawer__title">{{ title }}</DrawerTitle>
                 <DrawerDescription v-if="description" class="dl-drawer__description">{{ description }}</DrawerDescription>
@@ -75,9 +71,23 @@ const { overlayZIndex, contentZIndex } = useDlModalLayer(() => props.zIndex)
 </template>
 
 <style>
-.dl-drawer-overlay { position: fixed; inset: 0; cursor: pointer; background: radial-gradient(circle at 18% 18%, rgba(190, 126, 22, 0.04), transparent 22%), rgba(15, 23, 42, 0.28); box-shadow: inset 0 0 70px rgba(15, 23, 42, 0.04); backdrop-filter: blur(10px) saturate(104%); }
-.dl-drawer { --dl-drawer-border: var(--dl-border); --dl-drawer-rail: linear-gradient(90deg, var(--dl-accent-surface), var(--dl-border-strong), transparent); --dl-drawer-glow: var(--dl-accent-surface); --dl-drawer-orb: var(--dl-accent-surface); --dl-drawer-padding-x: 22px; --dl-drawer-padding-bottom: 20px; position: fixed; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 18px; padding: 24px var(--dl-drawer-padding-x) var(--dl-drawer-padding-bottom); overflow: hidden; isolation: isolate; border: 1px solid var(--dl-drawer-border); background: var(--dl-panel-background, var(--dl-panel)); box-shadow: var(--dl-shadow), 0 0 30px var(--dl-drawer-glow); color: var(--dl-text); outline: none; backdrop-filter: blur(24px) saturate(104%); }
-.dl-drawer::before { content: ''; position: absolute; inset: 1px; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 18%, transparent 74%, rgba(255, 255, 255, 0.04)); opacity: 0.88; }
+.dl-drawer-overlay { position: fixed; inset: 0; cursor: pointer; background: var(--dl-scrim); }
+.dl-drawer {
+  --dl-drawer-padding-x: 22px;
+  --dl-drawer-padding-bottom: 20px;
+  position: fixed;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  padding: 24px var(--dl-drawer-padding-x) var(--dl-drawer-padding-bottom);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--dl-overlay-outline, var(--dl-border-strong));
+  background: var(--dl-panel-background, var(--dl-surface-solid));
+  box-shadow: var(--dl-shadow);
+  color: var(--dl-text);
+  outline: none;
+}
 .dl-drawer--right, .dl-drawer--left { inset-block: 0; width: min(100vw, 420px); max-width: 100%; }
 .dl-drawer--right { right: 0; border-radius: 28px 0 0 28px; }
 .dl-drawer--left { left: 0; border-radius: 0 28px 28px 0; }
@@ -88,20 +98,12 @@ const { overlayZIndex, contentZIndex } = useDlModalLayer(() => props.zIndex)
 .dl-drawer--lg.dl-drawer--right, .dl-drawer--lg.dl-drawer--left { width: min(100vw, 720px); }
 .dl-drawer--md.dl-drawer--bottom, .dl-drawer--md.dl-drawer--top { width: min(calc(100vw - 24px), 920px); }
 .dl-drawer--lg.dl-drawer--bottom, .dl-drawer--lg.dl-drawer--top { width: min(calc(100vw - 24px), 1120px); }
-.dl-drawer--right::after, .dl-drawer--left::after { content: ''; position: absolute; top: 18px; bottom: 18px; width: 3px; border-radius: 999px; background: var(--dl-drawer-rail); box-shadow: 0 0 12px var(--dl-drawer-glow); opacity: 0.92; }
-.dl-drawer--right::after { left: 0; }
-.dl-drawer--left::after { right: 0; }
-.dl-drawer__aura, .dl-drawer__sigil, .dl-drawer__rail { position: absolute; pointer-events: none; }
-.dl-drawer__aura { inset: 1px; z-index: -1; border: 1px solid rgba(255, 239, 186, 0.09); border-radius: inherit; background: radial-gradient(circle at top right, rgba(104, 225, 255, 0.06), transparent 26%), linear-gradient(120deg, rgba(255, 255, 255, 0.02), rgba(255, 223, 128, 0.035), rgba(113, 209, 173, 0.03), rgba(255, 255, 255, 0.02)); box-shadow: inset 0 0 28px var(--dl-drawer-glow); opacity: 0.92; }
-.dl-drawer__sigil { top: -56px; right: -56px; width: 180px; height: 180px; border: 1px solid color-mix(in srgb, var(--dl-drawer-border) 45%, transparent); border-radius: 999px; background: radial-gradient(circle, var(--dl-drawer-orb), transparent 66%); box-shadow: 0 0 32px var(--dl-drawer-glow); opacity: 0.28; }
-.dl-drawer__rail { inset: 0 0 auto; height: 3px; background: var(--dl-drawer-rail); opacity: 0.92; }
-.dl-drawer__handle { position: absolute; top: 10px; left: 50%; z-index: 2; width: 56px; height: 6px; border-radius: 999px; translate: -50% 0; background: var(--dl-drawer-rail); box-shadow: 0 0 16px var(--dl-drawer-glow), inset 0 1px 0 rgba(255, 255, 255, 0.16); opacity: 0.94; }
+.dl-drawer__handle { position: absolute; top: 10px; left: 50%; z-index: 2; width: 56px; height: 6px; border-radius: 999px; translate: -50% 0; background: var(--dl-border-strong); opacity: 0.94; }
 .dl-drawer--top .dl-drawer__handle { top: auto; bottom: 10px; }
 .dl-drawer__header, .dl-drawer__body, .dl-drawer__footer { position: relative; z-index: 1; }
 .dl-drawer__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .dl-drawer__header-main { display: grid; flex: 1; min-width: 0; }
 .dl-drawer__title-row { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
-.dl-drawer__orb { flex: 0 0 auto; width: 42px; height: 42px; border: 1px solid var(--dl-drawer-border); border-radius: 18px; background: radial-gradient(circle at 50% 56%, var(--dl-drawer-orb), transparent 64%), var(--dl-surface-hover); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(15, 23, 42, 0.06); }
 .dl-drawer__meta { display: grid; flex: 1; gap: 10px; min-width: 0; }
 .dl-drawer__title { margin: 0; color: var(--dl-text); font-size: 1.18rem; font-weight: 900; line-height: 1.2; }
 .dl-drawer__description { margin: 0; color: var(--dl-text-muted); font-size: 0.95rem; line-height: 1.68; }
@@ -110,11 +112,6 @@ const { overlayZIndex, contentZIndex } = useDlModalLayer(() => props.zIndex)
 .dl-drawer__close { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--dl-border); border-radius: 20px; background: var(--dl-surface); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); color: var(--dl-text-muted); cursor: pointer; outline: none; transition: 0.18s ease; }
 .dl-drawer__close:hover { transform: translateY(-1px) scale(1.02); border-color: var(--dl-border-strong); background: var(--dl-surface-hover); color: var(--dl-text); }
 .dl-drawer__close:focus-visible, .dl-drawer:focus-visible { box-shadow: var(--dl-focus); }
-.dl-tone-accent { --dl-drawer-border: rgba(255, 223, 128, 0.34); --dl-drawer-rail: linear-gradient(90deg, rgba(104, 225, 255, 0.18), rgba(255, 215, 110, 0.74), rgba(104, 225, 255, 0.24)); --dl-drawer-glow: rgba(104, 225, 255, 0.12); --dl-drawer-orb: rgba(104, 225, 255, 0.24); }
-.dl-tone-success { --dl-drawer-border: rgba(113, 209, 173, 0.34); --dl-drawer-rail: linear-gradient(90deg, rgba(124, 255, 190, 0.22), rgba(0, 206, 209, 0.62), rgba(124, 255, 190, 0.18)); --dl-drawer-glow: rgba(124, 255, 190, 0.12); --dl-drawer-orb: rgba(124, 255, 190, 0.22); }
-.dl-tone-warning { --dl-drawer-border: rgba(255, 179, 71, 0.34); --dl-drawer-rail: linear-gradient(90deg, rgba(255, 178, 89, 0.24), rgba(255, 215, 110, 0.74), rgba(255, 178, 89, 0.2)); --dl-drawer-glow: rgba(255, 178, 89, 0.14); --dl-drawer-orb: rgba(255, 178, 89, 0.22); }
-.dl-tone-danger { --dl-drawer-border: rgba(255, 123, 123, 0.34); --dl-drawer-rail: linear-gradient(90deg, rgba(255, 112, 112, 0.24), rgba(255, 140, 0, 0.68), rgba(255, 112, 112, 0.22)); --dl-drawer-glow: rgba(255, 112, 112, 0.14); --dl-drawer-orb: rgba(255, 112, 112, 0.22); }
-.dl-tone-muted { --dl-drawer-border: rgba(116, 134, 160, 0.28); --dl-drawer-rail: linear-gradient(90deg, rgba(148, 163, 184, 0.2), rgba(104, 225, 255, 0.24), rgba(148, 163, 184, 0.16)); --dl-drawer-glow: rgba(148, 163, 184, 0.1); --dl-drawer-orb: rgba(148, 163, 184, 0.18); }
 .dl-drawer-overlay[data-state='open'] { animation: dl-drawer-fade-in 180ms ease-out; }
 .dl-drawer-overlay[data-state='closed'] { animation: dl-drawer-fade-out 160ms ease-in; }
 @keyframes dl-drawer-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -130,7 +127,6 @@ const { overlayZIndex, contentZIndex } = useDlModalLayer(() => props.zIndex)
   .dl-drawer--bottom, .dl-drawer--top { left: 0; width: 100%; height: 100dvh; max-height: 100dvh; padding-top: 12px; translate: none; border-radius: 0; }
   .dl-drawer--right, .dl-drawer--left { padding-top: 12px; }
   .dl-drawer__header { align-items: center; gap: 10px; }
-  .dl-drawer__orb { display: none; }
   .dl-drawer__title-row { gap: 0; }
   .dl-drawer__meta { gap: 4px; }
   .dl-drawer__title { font-size: 1rem; }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { DlMdx, dlMdxOfficialComponents, getDlMdxRustCoreStatus, useDlMdxSecurityPolicy, type DlMdxComponentCategory } from '@dragon-liquid/vue'
+import { DlMdx, getDlMdxRustCoreStatus, useDlMdxSecurityPolicy, type DlMdxComponentCategory } from '@dragon-liquid/dlmdx'
+import { dlMdxOfficialComponents } from '@dragon-liquid/vue/mdx'
 import DocExampleShell from '../components/DocExampleShell.vue'
 import { vueSfc } from './exampleCode'
 
@@ -162,7 +163,7 @@ watch(generatedOfficialSource, value => { officialSource.value = value }, { imme
 function officialExampleCode(category: DlMdxComponentCategory) {
   return `// main.ts
 import { createApp } from 'vue'
-import { createDlMdxOfficialRegistry } from '@dragon-liquid/vue'
+import { createDlMdxOfficialRegistry } from '@dragon-liquid/vue/mdx'
 import App from './App.vue'
 
 createApp(App)
@@ -171,8 +172,9 @@ createApp(App)
 
 // App.vue
 ${vueSfc({
-    imports: ['DlMdx', 'dlMdxOfficialComponents', 'type DlMdxComponentCategory'],
-    script: `const category: DlMdxComponentCategory = '${category}'\nconst source = dlMdxOfficialComponents\n  .filter(item => item.category === category)\n  .map(item => \`## \${item.name}\\n\\n+++component:\${item.name}\\n+++end\`)\n  .join('\\n\\n')`,
+    importFrom: '@dragon-liquid/dlmdx',
+    imports: ['DlMdx', 'type DlMdxComponentCategory'],
+    script: `import { dlMdxOfficialComponents } from '@dragon-liquid/vue/mdx'\n\nconst category: DlMdxComponentCategory = '${category}'\nconst source = dlMdxOfficialComponents\n  .filter(item => item.category === category)\n  .map(item => \`## \${item.name}\\n\\n+++component:\${item.name}\\n+++end\`)\n  .join('\\n\\n')`,
     template: `  <DlMdx :model-value="source" mode="preview" readonly />`,
   })}`
 }
@@ -180,10 +182,10 @@ ${vueSfc({
 const globalRegistryExample = `// main.ts
 import { createApp, h } from 'vue'
 import {
-  createDlMdxOfficialRegistry,
-  defineDlMdxComponent,
   DlCard,
 } from '@dragon-liquid/vue'
+import { defineDlMdxComponent } from '@dragon-liquid/dlmdx'
+import { createDlMdxOfficialRegistry } from '@dragon-liquid/vue/mdx'
 import App from './App.vue'
 
 const mdxRegistry = createDlMdxOfficialRegistry([
@@ -200,6 +202,7 @@ createApp(App).use(mdxRegistry).mount('#app')
 
 // App.vue
 ${vueSfc({
+  importFrom: '@dragon-liquid/dlmdx',
   imports: ['DlMdx'],
   script: `const document = [\n  '+++component:Callout',\n  'tone = "accent"',\n  'title = "先行预览"',\n  '+++end',\n].join('\\n')`,
   template: `  <DlMdx :model-value="document" mode="preview" />`,
@@ -207,7 +210,7 @@ ${vueSfc({
 
 const securityPolicyExample = `// main.ts
 import { createApp } from 'vue'
-import { createDlMdxSecurityPolicy } from '@dragon-liquid/vue'
+import { createDlMdxSecurityPolicy } from '@dragon-liquid/dlmdx'
 import App from './App.vue'
 
 const mdxSecurity = createDlMdxSecurityPolicy({
@@ -231,6 +234,7 @@ createApp(App)
 
 // App.vue
 ${vueSfc({
+  importFrom: '@dragon-liquid/dlmdx',
   imports: ['DlMdx'],
   script: `const document = [
   '[文档](https://developer.mozilla.org/en-US/docs/WebAssembly)',
@@ -246,7 +250,7 @@ const content = computed(() => {
     title: `官方注册 · ${officialLabels[category]}`,
     description: `该页面直接使用 main.ts 安装的官方注册表，按需展示 ${officialLabels[category]}，其中 Alpha 定义与稳定版遵循同一安全边界。`,
     code: officialExampleCode(category),
-    tips: ['createDlMdxOfficialRegistry() 包含组件库当前全部 98 个公开组件，不保留重复的日期时间兼容入口。', '组件按场景分组展示，避免一次渲染全部定义造成页面卡顿。'],
+    tips: ['从 @dragon-liquid/vue/mdx 加载官方控件注册表。', '组件按场景分组展示，避免一次渲染全部定义造成页面卡顿。'],
   }
   return ({
   basic: {
@@ -254,7 +258,7 @@ const content = computed(() => {
     description: '左右面板共享完整工作区高度；浮动组件库只列出当前可信注册表中可真实插入的定义，并支持连续插入。',
     code: `// main.ts
 import { createApp } from 'vue'
-import { createDlMdxOfficialRegistry } from '@dragon-liquid/vue'
+import { createDlMdxOfficialRegistry } from '@dragon-liquid/vue/mdx'
 import App from './App.vue'
 
 createApp(App)
@@ -263,6 +267,7 @@ createApp(App)
 
 // App.vue
 ${vueSfc({
+      importFrom: '@dragon-liquid/dlmdx',
       imports: ['DlMdx'],
       script: `import { ref } from 'vue'\n\nconst source = ref([\n  '# 作品资料草稿',\n  '',\n  '> 在左侧编辑，右侧会安全地实时预览。',\n  '',\n  '- [ ] 补充角色关系',\n].join('\\n'))`,
       template: `  <DlMdx\n    v-model="source"\n    mode="split"\n    min-height="30rem"\n    aria-label="作品资料"\n  />`,
@@ -273,6 +278,7 @@ ${vueSfc({
     title: '发布后的内容档案',
     description: '只读预览支持标题锚点、引用、嵌套列表、任务、表格、围栏代码与安全链接，适合文章和作品资料。',
     code: vueSfc({
+      importFrom: '@dragon-liquid/dlmdx',
       imports: ['DlMdx'],
       script: `const document = [\n  '# 星海档案',\n  '',\n  '| 字段 | 状态 |',\n  '| :--- | ---: |',\n  '| 标题 | 完成 |',\n  '',\n  '- [x] 已发布',\n].join('\\n')`,
       template: `  <DlMdx\n    :model-value="document"\n    mode="preview"\n    readonly\n    :show-toolbar="false"\n  />`,
@@ -289,6 +295,7 @@ ${vueSfc({
     title: '面向外部内容的安全预览',
     description: '链接策略在渲染前过滤脚本协议、外部地址和 Data URL；原始 HTML 始终作为普通文本显示。',
     code: vueSfc({
+      importFrom: '@dragon-liquid/dlmdx',
       imports: ['DlMdx', 'type DlMdxLinkPolicy'],
       script: `const policy: DlMdxLinkPolicy = {\n  allowExternal: false,\n  openExternal: true,\n  allowImages: true,\n  allowDataImages: false,\n}\n\nconst untrusted = '[站外链接](https://example.com)\\n\\n<' + 'script>alert(1)<' + '/script>'`,
       template: `  <DlMdx\n    :model-value="untrusted"\n    mode="preview"\n    readonly\n    :link-policy="policy"\n  />`,
@@ -299,6 +306,7 @@ ${vueSfc({
     title: 'HTML 富文本直接转换为 MDX',
     description: '编辑器优先读取剪贴板的 text/html，将常见语义结构转换为可维护的 MDX；图片通过宿主附件适配器上传，正文只保存返回的资源地址。',
     code: vueSfc({
+      importFrom: '@dragon-liquid/dlmdx',
       imports: ['DlMdx', 'type DlMdxAttachmentAdapter'],
       script: `import { ref } from 'vue'
 
@@ -334,6 +342,7 @@ const attachmentAdapter: DlMdxAttachmentAdapter = {
     title: '编程代码与代码域高亮',
     description: '编辑器按围栏语言加载 CodeMirror 解析器并标识完整代码域；预览由 Rust/WASM 同步生成文本 token，不执行代码，也不注入 HTML。',
     code: vueSfc({
+      importFrom: '@dragon-liquid/dlmdx',
       imports: ['DlMdx'],
       script: `const document = [
   '\`\`\`ts',
@@ -348,6 +357,7 @@ const attachmentAdapter: DlMdxAttachmentAdapter = {
     title: 'Rust/WASM 同步解析核心',
     description: '纯 Markdown、MarkdownX 组件块及其可编辑插槽、文档统计、URL 协议识别和策略指纹由内嵌 Rust/WASM 核心完成；含白名单 HTML 的内容交给 DOM 安全适配层。',
     code: vueSfc({
+      importFrom: '@dragon-liquid/dlmdx',
       imports: ['DlMdx', 'getDlMdxRustCoreStatus', 'parseDlMdx'],
       script: `const status = getDlMdxRustCoreStatus()\nconst document = '# Rust core\\n\\n- [x] synchronous WASM'\nconst stats = parseDlMdx(document).stats`,
       template: `  <section>\n    <code>{{ status.engine }} · ABI {{ status.abiVersion }}</code>\n    <DlMdx :model-value="document" mode="preview" readonly />\n    <output>{{ stats.blockCount }} blocks</output>\n  </section>`,
@@ -411,10 +421,10 @@ const attachmentAdapter: DlMdxAttachmentAdapter = {
 <style scoped>
 .mdx-doc-demo { width: 100%; min-width: 0; }
 .mdx-official-gallery :deep(.dl-mdx__component-block) { min-width: 0; padding: 14px; border: 1px solid rgba(255,255,255,.075); border-radius: 16px; background: rgba(255,255,255,.025); }
-.mdx-security-status { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid rgba(115,255,207,.2); border-radius: 14px; background: rgba(42,121,96,.12); color: #c9ffea; font-size: 12px; letter-spacing: .08em; }
+.mdx-security-status { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--dl-border); border-radius: 14px; background: var(--dl-surface-solid); color: var(--dl-text); font-size: 12px; letter-spacing: .08em; }
 .mdx-security-status span { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; }
-.mdx-security-status i { width: 7px; height: 7px; border-radius: 999px; background: #7dffd0; box-shadow: 0 0 12px rgba(125,255,208,.8); }
-.mdx-security-status b { margin-left: auto; color: #91f6cf; }
-.mdx-security-status code { color: rgba(225,255,244,.68); }
+.mdx-security-status i { width: 7px; height: 7px; border-radius: 999px; background: var(--dl-success); }
+.mdx-security-status b { margin-left: auto; color: var(--dl-success); }
+.mdx-security-status code { color: var(--dl-text-muted); }
 @media (max-width: 640px) { .mdx-security-status { align-items: flex-start; flex-direction: column; } .mdx-security-status b { margin-left: 0; } }
 </style>

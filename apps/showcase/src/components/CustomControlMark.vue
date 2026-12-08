@@ -2,8 +2,8 @@
   <span
     class="custom-control-mark"
     role="img"
-    aria-label="Dragon Liquid 自研控件"
-    title="Dragon Liquid 自研控件"
+    aria-label="龍琉自研控件"
+    title="龍琉自研控件"
   >◆</span>
 </template>
 

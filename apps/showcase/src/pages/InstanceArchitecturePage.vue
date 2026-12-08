@@ -282,8 +282,7 @@ function scrollToSection(id: string) {
 
 <style scoped>
 .instance-page { position: relative; z-index: 1; width: min(1320px, calc(100% - 48px)); margin: 0 auto; padding: 42px 0 90px; }
-.instance-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, .62fr); gap: 44px; align-items: center; padding: clamp(34px, 5vw, 58px); overflow: hidden; position: relative; border: 1px solid var(--dl-border); border-radius: 30px; background: var(--dl-panel); box-shadow: var(--dl-shadow); backdrop-filter: blur(24px); }
-.instance-hero::after { content: ''; position: absolute; inset: 0 12% auto; height: 2px; background: linear-gradient(90deg, transparent, var(--dl-accent), transparent); opacity: .6; }
+.instance-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, .62fr); gap: 44px; align-items: center; padding: clamp(34px, 5vw, 58px); overflow: hidden; position: relative; border: 1px solid var(--dl-border); border-radius: 30px; background: var(--dl-panel); box-shadow: var(--dl-shadow); }
 .instance-kicker, .instance-hero__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .instance-hero h1 { max-width: 760px; margin: 20px 0 18px; color: var(--dl-text); font-size: clamp(2.5rem, 5vw, 4.9rem); line-height: .96; letter-spacing: -.05em; }
 .instance-hero__copy > p { max-width: 780px; margin: 0; color: var(--dl-text-muted); font-size: 1.05rem; line-height: 1.9; }
@@ -295,13 +294,13 @@ function scrollToSection(id: string) {
 .instance-hero__metrics span { color: var(--dl-text); font-weight: 800; }
 .instance-hero__metrics small { color: var(--dl-text-faint); }
 .instance-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 36px; }
-.instance-outline { position: sticky; top: 96px; padding: 16px; border: 1px solid var(--dl-border); border-radius: 18px; background: var(--dl-surface); box-shadow: 0 10px 28px rgba(15,23,42,.06); backdrop-filter: blur(20px); }
+.instance-outline { position: sticky; top: 96px; padding: 16px; border: 1px solid var(--dl-border); border-radius: 18px; background: var(--dl-surface); }
 .instance-outline p { margin: 0 0 10px; color: var(--dl-accent-text); font-size: .66rem; font-weight: 900; letter-spacing: .12em; }
 .instance-outline nav { display: grid; }
 .instance-outline a { padding: 9px 10px; border-radius: 10px; color: var(--dl-text-muted); font-size: .82rem; text-decoration: none; transition: .18s ease; }
 .instance-outline a:hover { background: var(--dl-surface-hover); color: var(--dl-text); transform: translateX(2px); }
 .instance-content { min-width: 0; display: grid; gap: 22px; }
-.instance-section { scroll-margin-top: 100px; padding: clamp(24px, 4vw, 40px); border: 1px solid var(--dl-border); border-radius: 24px; background: var(--dl-surface); box-shadow: 0 8px 28px rgba(15,23,42,.045), inset 0 1px 0 rgba(255,255,255,.045); }
+.instance-section { scroll-margin-top: 100px; padding: clamp(24px, 4vw, 40px); border: 1px solid var(--dl-border); border-radius: 24px; background: var(--dl-surface); }
 .section-heading { display: flex; align-items: center; gap: 15px; margin-bottom: 18px; }
 .section-heading > span { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border: 1px solid var(--dl-accent-border); border-radius: 14px; background: var(--dl-accent-surface); color: var(--dl-accent-text); font-size: .78rem; font-weight: 900; }
 .section-heading small { color: var(--dl-accent-text); font-size: .66rem; font-weight: 900; letter-spacing: .11em; }
@@ -315,8 +314,8 @@ function scrollToSection(id: string) {
 .architecture-flow b { color: var(--dl-text); }
 .architecture-flow span { color: var(--dl-text-faint); font-size: .76rem; }
 .architecture-flow i, .event-phases > i, .event-pipeline > i { color: var(--dl-accent-text); font-style: normal; }
-.code-panel { margin: 24px 0 0; padding: 20px; overflow-x: auto; border: 1px solid rgba(104,225,255,.11); border-radius: 18px; background: rgba(2, 12, 10, .68); box-shadow: inset 0 1px 0 rgba(255,255,255,.035); }
-.code-panel code { display: block; color: #dcebe5; font-size: .79rem; line-height: 1.75; white-space: pre; }
+.code-panel { margin: 24px 0 0; padding: 20px; overflow-x: auto; border: 1px solid var(--dl-border); border-radius: 18px; background: var(--dl-night-soft); }
+.code-panel code { display: block; color: var(--dl-text); font-size: .79rem; line-height: 1.75; white-space: pre; }
 .code-panel--large code { font-size: .76rem; }
 .principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
 .principle-grid b { color: var(--dl-text); }

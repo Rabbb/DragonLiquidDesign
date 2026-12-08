@@ -15,7 +15,7 @@
   { "id": "input-search", "type": "search", "label": "搜索输入", "summary": "快速录入、修改并提交完整的搜索关键词。", "experience": "提供独立搜索动作、回车提交、Escape 清除和可选的输入防抖检索。", "kind": "value", "sample": "液态玻璃组件" },
   { "id": "input-submit", "type": "submit", "label": "提交输入", "summary": "触发所属表单的校验与提交。", "experience": "使用 DL 主按钮、内容插槽与 loading 状态，避免重复提交。", "kind": "action", "sample": "提交表单" },
   { "id": "input-tel", "type": "tel", "label": "电话输入", "summary": "录入电话号码并提示移动端使用电话键盘。", "experience": "支持按业务选择号码格式化策略，中文手机模式自动整理为 3-4-4。", "kind": "value", "sample": "138 0000 0000" },
-  { "id": "input-text", "type": "text", "label": "文本输入", "summary": "录入默认的单行纯文本值。", "experience": "加入字符计数、清除、回车提交、失焦裁剪与聚焦全选能力。", "kind": "value", "sample": "Dragon Liquid" },
+  { "id": "input-text", "type": "text", "label": "文本输入", "summary": "录入默认的单行纯文本值。", "experience": "加入字符计数、清除、回车提交、失焦裁剪与聚焦全选能力。", "kind": "value", "sample": "龍琉" },
   { "id": "input-url", "type": "url", "label": "网址输入", "summary": "录入并校验完整 URL 地址。", "experience": "自动补齐 HTTPS 协议，并提供直接打开、清除与提交动作。", "kind": "value", "sample": "https://todo.moe" },
   { "id": "input-week", "type": "week", "label": "周输入", "summary": "录入年份与 ISO 周序号。", "experience": "用可编辑周值、前后周步进、本周快捷值与边界控制替代浏览器差异。", "kind": "value", "sample": "2026-W35" }
 ]

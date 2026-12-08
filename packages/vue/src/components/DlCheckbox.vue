@@ -31,7 +31,7 @@ const emit = defineEmits<{
 const styles = tv({
   slots: {
     root: 'group inline-flex cursor-pointer items-start gap-3 text-[var(--dl-text)] data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50',
-    control: 'mt-0.5 grid shrink-0 place-items-center rounded-[7px] border border-[var(--dl-border-strong)] bg-[var(--dl-surface)] text-[var(--dl-button-primary-text)] shadow-[inset_0_1px_0_rgba(255,255,255,.08)] outline-none transition group-hover:border-amber-300/45 focus-visible:[box-shadow:var(--dl-focus)] data-[state=checked]:border-amber-200/55 data-[state=checked]:[background:var(--dl-button-primary-bg)] data-[state=indeterminate]:border-amber-200/55 data-[state=indeterminate]:[background:var(--dl-button-primary-bg)]',
+    control: 'mt-0.5 grid shrink-0 place-items-center rounded-[7px] border border-[var(--dl-border-strong)] bg-[var(--dl-surface)] text-[var(--dl-button-primary-text)] outline-none transition group-hover:border-[var(--dl-accent-border)] focus-visible:[box-shadow:var(--dl-focus)] data-[state=checked]:border-[var(--dl-accent-border)] data-[state=checked]:[background:var(--dl-button-primary-bg)] data-[state=indeterminate]:border-[var(--dl-accent-border)] data-[state=indeterminate]:[background:var(--dl-button-primary-bg)]',
     indicator: 'grid place-items-center font-black leading-none',
     label: 'block font-semibold leading-tight',
     description: 'mt-1 block leading-relaxed text-[var(--dl-text-faint)]',

@@ -1,4 +1,13 @@
-# Dragon Liquid Design 版本记录
+# 龍琉版本记录
+
+## 0.6.0-alpha.86
+
+- 白色、黑色、Dragon Forest 和龍琉共用文档阅读配色规则。弹层使用不透明背景，文字、焦点和状态提示随主题切换。
+- `@dragon-liquid/dlmdx@0.1.2` 将编辑器、文档预览、代码块和工具弹窗接入同一套主题颜色。
+
+## 0.6.0-alpha.85
+
+- MarkdownX 编辑器、预览和项目引擎由 `@dragon-liquid/dlmdx` 独立提供。官方组件块可从 `@dragon-liquid/vue/mdx` 注册，复用宿主的 DL 控件及配置。
 
 ## 0.6.0-alpha.84
 

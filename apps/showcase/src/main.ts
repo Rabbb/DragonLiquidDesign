@@ -1,14 +1,14 @@
 import { createApp, h } from 'vue'
 import {
   createDlTheme,
-  createDlMdxOfficialRegistry,
-  createDlMdxSecurityPolicy,
-  defineDlMdxComponent,
   DlBadge,
   DlCard,
   type DlTone,
 } from '@dragon-liquid/vue'
+import { createDlMdxSecurityPolicy, defineDlMdxComponent } from '@dragon-liquid/dlmdx'
+import { createDlMdxOfficialRegistry } from '@dragon-liquid/vue/mdx'
 import '@dragon-liquid/vue/style.css'
+import '@dragon-liquid/dlmdx/style.css'
 import './showcase.css'
 import App from './App.vue'
 
@@ -17,23 +17,6 @@ const dlTheme = createDlTheme({
   lightTheme: 'white',
   darkTheme: 'black',
   storageKey: 'dragon-liquid-showcase-theme',
-  themes: [
-    {
-      name: 'docs-blue',
-      label: 'Docs Blue',
-      colorScheme: 'light',
-      base: 'white',
-      tokens: {
-        '--dl-accent': '#356b92',
-        '--dl-accent-text': '#285778',
-        '--dl-accent-surface': 'rgba(53, 107, 146, 0.1)',
-        '--dl-accent-surface-hover': 'rgba(53, 107, 146, 0.16)',
-        '--dl-accent-border': 'rgba(53, 107, 146, 0.28)',
-        '--dl-border-focus': 'rgba(53, 107, 146, 0.72)',
-        '--dl-focus': '0 0 0 3px rgba(53, 107, 146, 0.14), 0 0 0 1px rgba(53, 107, 146, 0.5)',
-      },
-    },
-  ],
 })
 
 const mdxRegistry = createDlMdxOfficialRegistry([

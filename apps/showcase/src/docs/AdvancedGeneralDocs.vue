@@ -90,7 +90,7 @@ function confirmRemoval() {
   </section>`, style: `.example { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 output { color: #a9b9b0; }` }),
   'aspect-ratio': vueSfc({ imports: ['DlAspectRatio'], template: `  <DlAspectRatio :ratio="16 / 9" class="media-frame">
-    <div role="img" aria-label="Dragon Liquid 动漫封面占位图" class="cover-art">
+    <div role="img" aria-label="龍琉动漫封面占位图" class="cover-art">
       <b>16 : 9</b>
       <span>媒体封面安全区域</span>
     </div>
@@ -254,7 +254,7 @@ async function confirmRemoval() {
       <p>在巨大洞穴“阿比斯”边缘展开的奇幻冒险。</p>
       <span>奇幻冒险 · 已收藏</span>
     </article>
-  </DlHoverCard>`, style: `.preview-link { color: #fde68a; text-underline-offset: 4px; }
+  </DlHoverCard>`, style: `.preview-link { color: var(--dl-accent-text); text-underline-offset: 4px; }
 .anime-preview { display: grid; grid-template-columns: 52px 1fr; gap: 10px 12px; }
 .cover { grid-row: span 2; display: grid; place-items: center; min-height: 72px; border-radius: 15px; background: #153d2e; color: #ffe08a; }
 .anime-preview small, .anime-preview b { display: block; }
@@ -267,12 +267,12 @@ async function confirmRemoval() {
       <p>代表作品包含《葬送的芙莉莲》《孤独摇滚！》。</p>
       <a href="/creators/keiichiro-saito">查看 8 部关联作品 →</a>
     </section>
-  </DlHoverCard>`, style: `.creator-link { border: 0; background: transparent; color: #fde68a; text-decoration: underline; cursor: pointer; }
+  </DlHoverCard>`, style: `.creator-link { border: 0; background: transparent; color: var(--dl-accent-text); text-decoration: underline; cursor: pointer; }
 .creator-card { display: grid; grid-template-columns: 48px 1fr; gap: 10px 12px; }
 .avatar { grid-row: span 2; display: grid; place-items: center; border-radius: 50%; background: #225843; color: #fff0b0; }
 .creator-card b, .creator-card small { display: block; }
 .creator-card p, .creator-card a { grid-column: 1 / -1; margin: 0; }
-.creator-card a { color: #a7f3d0; }` }),
+.creator-card a { color: var(--dl-accent-text); }` }),
     'episode-progress': vueSfc({ imports: ['DlHoverCard', 'DlProgress'], template: `  <DlHoverCard side="top" align="start">
     <template #trigger><a class="episode-link" href="/episodes/9">第 9 集 · 断头台阿乌拉</a></template>
     <section class="episode-card">
@@ -280,7 +280,7 @@ async function confirmRemoval() {
       <p>芙莉莲一行抵达格拉纳特伯爵领，与魔族使者展开交涉。</p>
       <DlProgress :model-value="72" label="观看进度" size="sm" tone="accent" show-value />
     </section>
-  </DlHoverCard>`, style: `.episode-link { color: #fde68a; text-underline-offset: 4px; }
+  </DlHoverCard>`, style: `.episode-link { color: var(--dl-accent-text); text-underline-offset: 4px; }
 .episode-card { display: grid; gap: 12px; }
 .episode-card header { display: flex; justify-content: space-between; }
 .episode-card p { margin: 0; color: #b8c7bf; }` }),
@@ -432,11 +432,11 @@ function selectAction(value: string) { lastAction.value = value }
 .ratio-art { display: grid; width: 100%; height: 100%; place-content: center; justify-items: center; gap: .4rem; background: radial-gradient(circle at 30% 20%, rgba(255,215,0,.22), transparent 40%), linear-gradient(145deg, #1a472a, #07130d); color: var(--dl-text); }
 .ratio-art b { font-size: 2rem; }.ratio-art span { color: var(--dl-text-muted); }
 .context-target { width: 100%; min-height: 180px; display: grid; place-content: center; text-align: center; border: 1px dashed var(--dl-border-strong); border-radius: var(--dl-radius-md); color: var(--dl-text-muted); }.context-target small { margin-top: .4rem; color: var(--dl-text-faint); }
-.hover-link, .hover-link-button { color: #fde68a; text-decoration: underline; text-underline-offset: 4px; }.hover-link-button { padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; }
-.anime-preview, .creator-preview { display: grid; grid-template-columns: 52px 1fr; gap: 10px 12px; }.anime-preview__cover, .creator-preview__avatar { grid-row: span 2; display: grid; place-items: center; min-height: 72px; border-radius: 15px; background: linear-gradient(145deg, #285f46, #081c15); color: #ffe08a; font-weight: 900; }.creator-preview__avatar { min-height: 52px; border-radius: 50%; }
-.anime-preview b, .anime-preview small, .creator-preview b, .creator-preview small { display: block; }.anime-preview small, .anime-preview p, .creator-preview small, .creator-preview p, .episode-preview p { color: rgba(226,232,240,.7); }.anime-preview p, .anime-preview span, .creator-preview p, .creator-preview a { grid-column: 1 / -1; margin: 0; }.anime-preview span, .creator-preview a { color: #a7f3d0; font-size: .75rem; font-weight: 700; }
+.hover-link, .hover-link-button { color: var(--dl-accent-text); text-decoration: underline; text-underline-offset: 4px; }.hover-link-button { padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; }
+.anime-preview, .creator-preview { display: grid; grid-template-columns: 52px 1fr; gap: 10px 12px; }.anime-preview__cover, .creator-preview__avatar { grid-row: span 2; display: grid; place-items: center; min-height: 72px; border-radius: 15px; background: var(--dl-accent-surface); color: var(--dl-accent-text); font-weight: 900; }.creator-preview__avatar { min-height: 52px; border-radius: 50%; }
+.anime-preview b, .anime-preview small, .creator-preview b, .creator-preview small { display: block; }.anime-preview small, .anime-preview p, .creator-preview small, .creator-preview p, .episode-preview p { color: var(--dl-text-muted); }.anime-preview p, .anime-preview span, .creator-preview p, .creator-preview a { grid-column: 1 / -1; margin: 0; }.anime-preview span, .creator-preview a { color: var(--dl-accent-text); font-size: .75rem; font-weight: 700; }
 .episode-preview { display: grid; gap: 12px; }.episode-preview header { display: flex; justify-content: space-between; }.episode-preview p { margin: 0; }
-.scroll-demo { width: 100%; height: 260px; }.scroll-row { display: flex; gap: 1rem; padding: .75rem 1rem; border-bottom: 1px solid var(--dl-border); color: var(--dl-text-muted); }.scroll-row b { color: #fde68a; }
+.scroll-demo { width: 100%; height: 260px; }.scroll-row { display: flex; gap: 1rem; padding: .75rem 1rem; border-bottom: 1px solid var(--dl-border); color: var(--dl-text-muted); }.scroll-row b { color: var(--dl-accent-text); }
 .splitter-demo { width: 100%; height: 260px; }.split-panel { display: flex; height: 100%; flex-direction: column; gap: .7rem; padding: 1rem; color: var(--dl-text-muted); }.split-panel b { color: var(--dl-text); }
 @media (max-width: 560px) { .toast-tone-grid { grid-template-columns: 1fr; } }
 </style>

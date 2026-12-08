@@ -26,8 +26,8 @@ const styles = tv({
   slots: {
     root: 'flex gap-3',
     option: 'group flex cursor-pointer items-start gap-3 rounded-[var(--dl-radius-sm)] border border-transparent p-2 text-[var(--dl-text)] transition hover:border-[var(--dl-border)] hover:bg-[var(--dl-surface-hover)] data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-45',
-    control: 'mt-0.5 grid shrink-0 place-items-center rounded-full border border-[var(--dl-border-strong)] bg-[var(--dl-surface)] outline-none transition group-hover:border-amber-300/45 focus-visible:[box-shadow:var(--dl-focus)] data-[state=checked]:border-amber-200/60',
-    indicator: 'rounded-full [background:var(--dl-primary)] shadow-[0_0_10px_rgba(255,193,7,.45)]',
+    control: 'mt-0.5 grid shrink-0 place-items-center rounded-full border border-[var(--dl-border-strong)] bg-[var(--dl-surface)] outline-none transition group-hover:border-[var(--dl-accent-border)] focus-visible:[box-shadow:var(--dl-focus)] data-[state=checked]:border-[var(--dl-accent-border)]',
+    indicator: 'rounded-full [background:var(--dl-primary)]',
     label: 'block font-semibold leading-tight',
     description: 'mt-1 block leading-relaxed text-[var(--dl-text-faint)]',
   },

@@ -1,6 +1,6 @@
 {
   "name": "@dragon-liquid/vue",
-  "version": "0.6.0-alpha.84",
+  "version": "0.6.0-alpha.86",
   "description": "Dragon Liquid themed Vue 3 components built with Reka UI, Tailwind CSS and Tailwind Variants.",
   "type": "module",
   "sideEffects": [
@@ -11,42 +11,33 @@
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/types/vue/src/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": "./dist/types/vue/src/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./style.css": "./dist/dragon-liquid.css"
+    "./style.css": "./dist/dragon-liquid.css",
+    "./mdx": {
+      "types": "./dist/types/vue/src/mdx.d.ts",
+      "import": "./dist/mdx.js"
+    }
   },
   "scripts": {
-    "build:rust": "node ../../scripts/build-mdx-rust.mjs",
-    "prebuild": "npm run build:rust",
-    "build": "vite build",
+    "build": "vite build && vue-tsc --project tsconfig.build.json",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
-    "@codemirror/autocomplete": "^6.20.3",
-    "@codemirror/commands": "^6.10.3",
-    "@codemirror/lang-css": "^6.3.1",
-    "@codemirror/lang-javascript": "^6.2.5",
-    "@codemirror/lang-json": "^6.0.2",
-    "@codemirror/lang-markdown": "^6.5.0",
-    "@codemirror/language": "^6.12.3",
-    "@codemirror/language-data": "^6.5.2",
-    "@codemirror/lint": "^6.9.7",
-    "@codemirror/state": "^6.6.0",
-    "@codemirror/view": "^6.41.0",
     "@internationalized/date": "^3.12.3",
-    "@lezer/highlight": "^1.2.3",
     "reka-ui": "^2.10.1",
     "tailwind-variants": "^3.3.0",
     "vxe-table": "~4.20.9"
   },
   "peerDependencies": {
-    "vue": ">=3.5.0"
+    "vue": ">=3.5.0",
+    "@dragon-liquid/dlmdx": "^0.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -57,7 +48,6 @@
     "tailwindcss": "^4.3.3",
     "typescript": "5.9.3",
     "vite": "^8.0.3",
-    "vite-plugin-dts": "^4.5.4",
     "vitest": "^4.1.0",
     "vue": "^3.5.40",
     "vue-tsc": "^3.0.0"
@@ -67,5 +57,10 @@
     "access": "public",
     "registry": "http://192.168.2.101:4873/",
     "tag": "alpha"
+  },
+  "peerDependenciesMeta": {
+    "@dragon-liquid/dlmdx": {
+      "optional": true
+    }
   }
 }

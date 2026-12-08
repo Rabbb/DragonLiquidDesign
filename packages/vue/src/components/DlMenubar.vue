@@ -13,7 +13,7 @@ const layer = useDlPopoverLayer(() => props.zIndex)
     <MenubarMenu v-for="menu in menus" :key="menu.value" :value="menu.value">
       <MenubarTrigger class="min-h-9 rounded-[9px] px-3 text-sm font-semibold text-[var(--dl-text-muted)] outline-none hover:bg-[var(--dl-surface-hover)] hover:text-[var(--dl-text)] data-[state=open]:bg-[var(--dl-surface-hover)] data-[state=open]:text-[var(--dl-accent-text)] focus-visible:[box-shadow:var(--dl-focus)]">{{ menu.label }}</MenubarTrigger>
       <MenubarPortal>
-        <MenubarContent data-dl data-dl-layer="popover" :style="{ zIndex: layer }" :side-offset="7" align="start" class="min-w-52 rounded-[var(--dl-radius-md)] border border-[var(--dl-border-strong)] [background:var(--dl-panel)] p-1.5 text-sm text-[var(--dl-text)] shadow-[0_24px_70px_rgba(0,0,0,.44)] outline-none backdrop-blur-2xl">
+        <MenubarContent data-dl data-dl-layer="popover" :style="{ zIndex: layer }" :side-offset="7" align="start" class="min-w-52 rounded-[var(--dl-radius-md)] border border-[var(--dl-border-strong)] [background:var(--dl-panel)] p-1.5 text-sm text-[var(--dl-text)] [box-shadow:var(--dl-shadow)] outline-none">
           <template v-for="item in menu.items" :key="item.value">
             <MenubarSeparator v-if="item.separator" class="my-1 h-px bg-[var(--dl-border)]" />
             <MenubarItem v-else :disabled="item.disabled" class="flex min-h-9 cursor-default items-center justify-between gap-4 rounded-xl px-3 outline-none data-[disabled]:opacity-40 data-[highlighted]:bg-[var(--dl-surface-hover)] data-[highlighted]:text-[var(--dl-accent-text)]" @select="emit('select', item.value)">

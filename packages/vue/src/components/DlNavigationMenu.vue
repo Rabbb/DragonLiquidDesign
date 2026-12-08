@@ -29,7 +29,7 @@ const triggerClass = 'flex min-h-10 items-center gap-2 rounded-[10px] px-3 text-
       </NavigationMenuItem>
     </NavigationMenuList>
     <div class="absolute left-0 top-full flex w-full justify-center [perspective:2000px]">
-      <NavigationMenuViewport class="relative mt-2 h-[var(--reka-navigation-menu-viewport-height)] w-[var(--reka-navigation-menu-viewport-width)] overflow-hidden rounded-[var(--dl-radius-md)] border border-[var(--dl-border-strong)] [background:var(--dl-panel)] shadow-[0_24px_70px_rgba(0,0,0,.44)] backdrop-blur-2xl transition-[width,height]" />
+      <NavigationMenuViewport class="relative mt-2 h-[var(--reka-navigation-menu-viewport-height)] w-[var(--reka-navigation-menu-viewport-width)] overflow-hidden rounded-[var(--dl-radius-md)] border border-[var(--dl-border-strong)] [background:var(--dl-panel)] [box-shadow:var(--dl-shadow)] transition-[width,height]" />
     </div>
   </NavigationMenuRoot>
 </template>

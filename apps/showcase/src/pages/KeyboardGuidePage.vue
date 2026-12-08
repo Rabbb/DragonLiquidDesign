@@ -32,7 +32,7 @@ function openComponentSwitcher() {
       <div>
         <p>KEYBOARD FIRST · 键盘使用指南</p>
         <h1>少移动鼠标，<br><em>让操作保持连续</em></h1>
-        <span>从页面移动、整段粘贴到跨组件切换，这套教程覆盖 Dragon Liquid 的统一键盘模型。</span>
+        <span>从页面移动、整段粘贴到跨组件切换，这套教程覆盖龍琉的统一键盘模型。</span>
         <div class="keyboard-hero-actions">
           <DlButton variant="primary" @click="openComponentSwitcher">打开控件文档</DlButton>
           <span><kbd>Alt</kbd><b>+</b><kbd>K</kbd></span>
@@ -151,15 +151,15 @@ function openComponentSwitcher() {
 .keyboard-guide-hero > div > span { max-width: 650px; color: var(--dl-text-muted); font-size: .96rem; line-height: 1.8; }
 .keyboard-hero-actions { display: flex; align-items: center; gap: 15px; }
 .keyboard-hero-actions > span { display: flex; align-items: center; gap: 6px; color: var(--dl-text-faint); }
-kbd { display: inline-grid; min-width: 27px; min-height: 25px; place-items: center; padding: 3px 7px; border: 1px solid var(--dl-border-strong); border-bottom-width: 3px; border-radius: 7px; color: var(--dl-text); background: var(--dl-surface-strong); box-shadow: 0 2px 5px rgba(15,23,42,.08); font: 750 .64rem/1 "Cascadia Code", Consolas, monospace; }
-.keyboard-guide-hero aside { position: relative; display: grid; align-items: center; min-width: 0; min-height: 270px; padding: 26px 26px 48px; overflow: hidden; border: 1px solid var(--dl-border); border-radius: 30px; background: color-mix(in srgb, var(--dl-night) 88%, transparent); box-shadow: 0 30px 80px rgba(15,23,42,.22); }
+kbd { display: inline-grid; min-width: 27px; min-height: 25px; place-items: center; padding: 3px 7px; border: 1px solid var(--dl-border-strong); border-bottom-width: 3px; border-radius: 7px; color: var(--dl-text); background: var(--dl-surface-strong); font: 750 .64rem/1 "Cascadia Code", Consolas, monospace; }
+.keyboard-guide-hero aside { position: relative; display: grid; align-items: center; min-width: 0; min-height: 270px; padding: 26px 26px 48px; overflow: hidden; border: 1px solid var(--dl-border); border-radius: 30px; background: var(--dl-surface-solid); box-shadow: var(--dl-shadow); }
 .switcher-mini-groups { display: grid; gap: 15px; width: 100%; }
 .switcher-mini-groups section { display: grid; gap: 7px; }
 .switcher-mini-groups header { display: flex; justify-content: space-between; color: color-mix(in srgb, white 76%, transparent); font-size: .58rem; }
 .switcher-mini-groups header span { color: color-mix(in srgb, white 42%, transparent); font-family: "Cascadia Code", Consolas, monospace; }
 .switcher-mini-groups section > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
-.switcher-mini-groups i { min-width: 0; padding: 10px; overflow: hidden; border: 1px solid color-mix(in srgb, white 12%, transparent); border-radius: 9px; color: color-mix(in srgb, white 62%, transparent); background: color-mix(in srgb, white 6%, transparent); font: normal 700 .55rem "Cascadia Code", Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
-.switcher-mini-groups i.active { border-color: var(--dl-accent); color: white; background: color-mix(in srgb, var(--dl-accent) 24%, transparent); box-shadow: inset 3px 0 var(--dl-accent); }
+.switcher-mini-groups i { min-width: 0; padding: 10px; overflow: hidden; border: 1px solid color-mix(in srgb, white 12%, transparent); border-radius: 9px; color: color-mix(in srgb, white 62%, transparent); background: var(--dl-surface-solid); font: normal 700 .55rem "Cascadia Code", Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
+.switcher-mini-groups i.active { border-color: var(--dl-accent); color: white; background: var(--dl-accent-surface); box-shadow: var(--dl-shadow); }
 .keyboard-guide-hero aside > small { position: absolute; right: 24px; bottom: 18px; left: 24px; color: color-mix(in srgb, white 58%, transparent); font-size: .6rem; text-align: center; }
 .keyboard-guide-section { display: grid; gap: 26px; padding: 66px 0; border-top: 1px solid var(--dl-border); }
 .keyboard-guide-section > header { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 15px; align-items: start; }
@@ -190,7 +190,7 @@ kbd { display: inline-grid; min-width: 27px; min-height: 25px; place-items: cent
 .focus-navigator-actions { display: flex; align-items: center; gap: 12px; }
 .focus-navigator-actions > span { display: flex; align-items: center; gap: 5px; }
 .focus-navigator-actions > small { color: var(--dl-text-faint); font-size: .66rem; }
-.focus-navigator-code { margin: 0; padding: 18px; overflow: auto; border: 1px solid var(--dl-border); border-radius: 15px; color: #dce8e2; background: #17201c; font: .7rem/1.8 "Cascadia Code", Consolas, monospace; }
+.focus-navigator-code { margin: 0; padding: 18px; overflow: auto; border: 1px solid var(--dl-border); border-radius: 15px; color: var(--dl-accent-text); background: var(--dl-night-soft); font: .7rem/1.8 "Cascadia Code", Consolas, monospace; }
 .paste-playground { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
 .paste-playground article { display: grid; justify-items: start; gap: 14px; padding: 22px; border: 1px solid var(--dl-border); border-radius: 18px; background: var(--dl-surface); }
 .paste-playground article > small { color: var(--dl-accent-text); font-size: .58rem; font-weight: 900; letter-spacing: .14em; }

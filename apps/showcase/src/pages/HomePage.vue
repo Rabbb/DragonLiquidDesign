@@ -54,7 +54,7 @@ function previewFor(group: ResolvedComponentGroup) {
         <DlBadge tone="accent" variant="outline" size="md">✦ DRAGON LIQUID DESIGN</DlBadge>
         <h1>让界面拥有<br><em>流动的生命力。</em></h1>
         <p>
-          Dragon Liquid Design 是面向 Vue 3 的液态玻璃组件系统。
+          龍琉是面向 Vue 3 的液态玻璃组件系统。
           它从 TodoMoe 的视觉语言中独立提取，用稳定的设计令牌与可访问组件，
           支撑从内容收藏到后台工具的多种产品界面。
         </p>
@@ -128,7 +128,7 @@ function previewFor(group: ResolvedComponentGroup) {
           ['REKA UI', '无障碍行为与交互原语'],
           ['VUE COMPONENTS', '稳定的 Props、Slots 与事件接口'],
           ['TAILWIND VARIANTS', '类型化的尺寸、色调与状态组合'],
-          ['DESIGN TOKENS', 'Dragon Liquid 视觉变量与主题边界'],
+          ['DESIGN TOKENS', '龍琉视觉变量与主题边界'],
         ]" :key="layer[0]" class="architecture-layer">
           <span>{{ String(index + 1).padStart(2, '0') }}</span>
           <div><b>{{ layer[0] }}</b><small>{{ layer[1] }}</small></div>

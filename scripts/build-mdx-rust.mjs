@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process'
 const root = resolve(import.meta.dirname, '..')
 const manifest = resolve(root, 'crates/dl-mdx-core/Cargo.toml')
 const wasm = resolve(root, 'crates/dl-mdx-core/target/wasm32-unknown-unknown/release/dl_mdx_core.wasm')
-const generated = resolve(root, 'packages/vue/src/components/dl-mdx-core.wasm.generated.ts')
+const generated = resolve(root, 'packages/mdx/src/components/dl-mdx-core.wasm.generated.ts')
 
 const build = spawnSync('cargo', ['build', '--manifest-path', manifest, '--target', 'wasm32-unknown-unknown', '--release'], {
   cwd: root,

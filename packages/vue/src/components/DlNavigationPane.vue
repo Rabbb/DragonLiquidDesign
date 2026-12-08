@@ -2,22 +2,22 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DlButton from './DlButton.vue'
 import DlPopover from './DlPopover.vue'
-import type { DlMdxOutlineItem } from './dl-mdx.outline'
+import type { DlNavigationPaneItem } from './navigation-pane.types'
 
 const props = withDefaults(defineProps<{
   title?: string
   targetId?: string
-  items?: DlMdxOutlineItem[]
+  items?: DlNavigationPaneItem[]
   minLevel?: number
   maxLevel?: number
   breakpoint?: number
   topOffset?: number
   width?: number
 }>(), { title: '本页目录', targetId: '', minLevel: 1, maxLevel: 6, breakpoint: 1100, topOffset: 68, width: 196 })
-const emit = defineEmits<{ select: [item: DlMdxOutlineItem] }>()
+const emit = defineEmits<{ select: [item: DlNavigationPaneItem] }>()
 const marker = ref<HTMLElement>()
 const links = ref<HTMLElement>()
-const entries = ref<DlMdxOutlineItem[]>([])
+const entries = ref<DlNavigationPaneItem[]>([])
 const activeId = ref('')
 const open = ref(false)
 const embedded = ref(false)
@@ -109,7 +109,7 @@ function scrollContainer(element: HTMLElement) {
   return scrollParent === document.documentElement ? null : scrollParent
 }
 
-function select(item: DlMdxOutlineItem, event: MouseEvent) {
+function select(item: DlNavigationPaneItem, event: MouseEvent) {
   if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
   const heading = headings.find(element => element.id === item.id)
   if (!heading) return

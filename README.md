@@ -1,6 +1,6 @@
-# Dragon Liquid Design
+# 龍琉（Dragon Liquid Design）
 
-Dragon Liquid Design 是从 `O:\DEV\Todo.Moe\fd` 的视觉语言中独立提取出的 Vue 3 UI 组件库。新实现以 Reka UI 提供无障碍交互原语，以 Tailwind CSS 提供样式基础，以 Tailwind Variants 管理组件变体；源 TodoMoe 工程保持只读。
+龍琉是从 `O:\DEV\Todo.Moe\fd` 的视觉语言中独立提取出的 Vue 3 UI 组件库。新实现以 Reka UI 提供无障碍交互原语，以 Tailwind CSS 提供样式基础，以 Tailwind Variants 管理组件变体；源 TodoMoe 工程保持只读。
 
 工程约束、迁移范围和发布流程见 [工程文档](docs/ENGINEERING.md)。
 
@@ -9,8 +9,9 @@ Dragon Liquid Design 是从 `O:\DEV\Todo.Moe\fd` 的视觉语言中独立提取�
 ## 目录
 
 - `packages/vue`：发布为 `@dragon-liquid/vue` 的组件包
+- `packages/mdx`：发布为 [@dragon-liquid/dlmdx](packages/mdx/README.md) 的 MarkdownX 编辑器与文档运行时
 - `crates/dl-mdx-core`：MarkdownX 解析、安全检查、完整性哈希和预览代码高亮使用的 Rust/WASM 核心
-- `apps/showcase`：通过本地 `.tgz` 消费组件包的静态展厅
+- `apps/showcase`：使用工作区组件包的静态展厅
 - `registry`：本地 npm 包产物（`.tgz`）
 - `docs`：工程与使用文档
 
@@ -55,10 +56,12 @@ MarkdownX 文档使用 `/mdx/{page}` 深链和固定侧栏分页展示概览、�
 @dragon-liquid:registry=http://192.168.2.101:4873/
 ```
 
+文档站内置白色、黑色、Dragon Forest 和龍琉四套配色。控件和 MarkdownX 使用同一套文字、表面、边框和状态色。
+
 安装固定版本：
 
 ```powershell
-npm install @dragon-liquid/vue@0.6.0-alpha.79 --save-exact
+npm install @dragon-liquid/vue@0.6.0-alpha.86 --save-exact
 ```
 
 对应依赖配置：
@@ -66,7 +69,7 @@ npm install @dragon-liquid/vue@0.6.0-alpha.79 --save-exact
 ```json
 {
   "dependencies": {
-    "@dragon-liquid/vue": "0.6.0-alpha.79"
+    "@dragon-liquid/vue": "0.6.0-alpha.86"
   }
 }
 ```

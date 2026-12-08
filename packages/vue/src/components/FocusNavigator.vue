@@ -307,7 +307,7 @@ defineExpose({ show, close, refresh, focusSelected })
 </template>
 
 <style scoped>
-.dl-focus-navigator-mask { position: fixed; z-index: 2147483000; inset: 0; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, var(--dl-night, #101315) 68%, transparent); backdrop-filter: blur(14px) saturate(.78); animation: dl-focus-mask-in .14s ease-out; }
+.dl-focus-navigator-mask { position: fixed; z-index: 2147483000; inset: 0; display: grid; place-items: center; padding: 20px; background: var(--dl-scrim); animation: dl-focus-mask-in .14s ease-out; }
 .dl-focus-navigator { width: min(860px, 94vw); max-height: min(720px, 88vh); padding: 18px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--dl-accent, #3b82f6) 34%, var(--dl-border, rgba(255,255,255,.12))); border-radius: 23px; outline: none; color: var(--dl-text, #f8fafc); background: color-mix(in srgb, var(--dl-panel, #171a1d) 96%, transparent); box-shadow: 0 32px 110px rgba(0,0,0,.42); animation: dl-focus-panel-in .16s ease-out; }
 .dl-focus-navigator > header { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 2px 4px 16px; }
 .dl-focus-navigator > header div { display: grid; gap: 4px; }

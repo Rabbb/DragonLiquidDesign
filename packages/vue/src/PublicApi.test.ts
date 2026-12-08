@@ -9,7 +9,7 @@ const componentNames = [
   'DlChoicePortal', 'DlCluster', 'DlCollapsible', 'DlColorArea', 'DlColorField', 'DlColorPicker', 'DlColorSlider', 'DlColorSwatch', 'DlColorSwatchPicker', 'DlCombobox', 'DlContainer', 'DlContextMenu', 'DlDataTable', 'DlDateField', 'DlDatePicker', 'DlDateRangeField', 'DlDateRangePicker', 'DlDialog', 'DlDrawer', 'DlDropdownMenu', 'DlEditable', 'DlGrid', 'DlHoverCard',
   'DlIconButton',
   'DlInputButton', 'DlInputCheckbox', 'DlInputColor', 'DlInputDatetimeLocal', 'DlInputEmail', 'DlInputFile', 'DlInputHidden', 'DlInputImage', 'DlInputNumber', 'DlInputPassword', 'DlInputRadio', 'DlInputRange', 'DlInputReset', 'DlInputSearch', 'DlInputSubmit', 'DlInputTel', 'DlInputText', 'DlInputUrl', 'DlInputWeek',
-  'DlLabel', 'DlListbox', 'DlMdx', 'DlMenubar', 'DlMultiChoice', 'DlNavigationMenu', 'DlNumberField',
+  'DlLabel', 'DlListbox', 'DlMenubar', 'DlMultiChoice', 'DlNavigationMenu', 'DlNumberField',
   'DlMonthPicker', 'DlMonthRangePicker', 'DlPagination', 'DlPageFrame', 'DlPathPicker', 'DlPinInput', 'DlPopover', 'DlProgress', 'DlRadioGroup', 'DlRangeCalendar', 'DlRating', 'DlScrollArea', 'DlSegmented', 'DlSelect',
   'DlSeparator', 'DlSiteHeader', 'DlSiteNavigation', 'DlSiteShell', 'DlSlider', 'DlSplitButton', 'DlSplitter', 'DlStack', 'DlStepper', 'DlSwitch', 'DlTabs', 'DlTagsInput', 'DlTextarea', 'DlTimeField', 'DlTimePicker', 'DlTimeRangeField',
   'DlToast', 'DlToggle', 'DlToggleGroup', 'DlToolbar', 'DlToolbarMenu', 'DlTooltip', 'DlTree', 'DlTreeMenu', 'DlVirtualList', 'DlYearPicker', 'DlYearRangePicker',
@@ -17,7 +17,7 @@ const componentNames = [
 
 describe('public component API', () => {
   it('exports every stable catalog component', () => {
-    expect(componentNames).toHaveLength(102)
+    expect(componentNames).toHaveLength(101)
     for (const name of componentNames) expect(library).toHaveProperty(name)
   })
 
@@ -32,13 +32,9 @@ describe('public component API', () => {
     expect(wrapper.get('path').attributes('d')).toBeTruthy()
   })
 
-  it('keeps the TodoMoe MarkdownX compatibility alias', () => {
-    expect(library.DlMarkdownX).toBe(library.DlMdx)
-    expect(library).toHaveProperty('parseDlMdx')
-    expect(library).toHaveProperty('createDlMdxRegistry')
-    expect(library).toHaveProperty('createDlMdxOfficialRegistry')
-    expect(library).toHaveProperty('createDlMdxSecurityPolicy')
-    expect(library).toHaveProperty('getDlMdxRustCoreStatus')
+  it('exposes UI controls independently from MarkdownX', () => {
+    expect(library).not.toHaveProperty('DlMdx')
+    expect(library).not.toHaveProperty('parseDlMdx')
   })
 
   it('associates labels with native fields', () => {

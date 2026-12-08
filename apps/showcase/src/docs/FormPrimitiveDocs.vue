@@ -146,7 +146,7 @@ const content = computed(() => ({
     : `${meta.value.title} · ${props.componentDefinition.scenarios.find(item => item.id === props.scenario)?.label ?? '案例'}`,
   description: meta.value.description,
   code: meta.value.code,
-  tips: ['控件标签和说明文本由同一个组件管理，点击区域完整且语义关联。', '交互行为来自 Reka UI，视觉变体由 Tailwind Variants 和 Dragon Liquid 令牌控制。'],
+  tips: ['控件标签和说明文本由同一个组件管理，点击区域完整且语义关联。', '交互行为来自 Reka UI，视觉变体由 Tailwind Variants 和龍琉令牌控制。'],
 }))
 </script>
 

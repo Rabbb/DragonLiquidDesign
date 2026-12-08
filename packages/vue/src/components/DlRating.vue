@@ -52,9 +52,9 @@ function updateRating(value: number) {
 
 <template>
   <RatingRoot v-slot="{ items }" data-dl data-slot="rating" :model-value="modelValue" :length="length" :step="step" :clearable="clearable" :hoverable="hoverable && !readonly" :disabled="disabled || readonly" :aria-readonly="readonly || undefined" :name="name" class="flex w-fit select-none items-center gap-1" @mouseleave="clearPreview" @focusout="clearPreview" @update:model-value="updateRating">
-    <RatingItem v-for="item in items" :key="item" v-slot="{ steps }" :item="item" :class="['relative grid place-items-center text-slate-600 transition focus-within:[filter:drop-shadow(0_0_6px_rgba(255,215,0,.7))]', !disabled && !readonly && 'hover:scale-110', disabled && 'opacity-40', size === 'sm' ? 'size-6 text-xl' : size === 'lg' ? 'size-10 text-4xl' : 'size-8 text-3xl']">
-      <svg class="pointer-events-none size-full overflow-visible [filter:drop-shadow(0_0_5px_rgba(255,193,7,.22))]" viewBox="0 0 100 100" aria-hidden="true">
-        <polygon :points="ratingStarPoints" class="fill-slate-600" />
+    <RatingItem v-for="item in items" :key="item" v-slot="{ steps }" :item="item" :class="['relative grid place-items-center rounded-sm transition focus-within:[box-shadow:var(--dl-focus)]', !disabled && !readonly && 'hover:scale-110', disabled && 'opacity-40', size === 'sm' ? 'size-6 text-xl' : size === 'lg' ? 'size-10 text-4xl' : 'size-8 text-3xl']">
+      <svg class="pointer-events-none size-full overflow-visible" viewBox="0 0 100 100" aria-hidden="true">
+        <polygon :points="ratingStarPoints" class="fill-[var(--dl-border-strong)]" />
         <polygon
           v-for="(segment, segmentIndex) in ratingSegments"
           :key="`fill-${segment}`"
@@ -62,7 +62,7 @@ function updateRating(value: number) {
           :data-rating-item="item"
           :data-rating-segment-index="segmentIndex"
           :points="segment"
-          class="fill-amber-300 stroke-amber-300 transition-opacity duration-100"
+          class="fill-[var(--dl-warning)] stroke-[var(--dl-warning)] transition-opacity duration-100"
           stroke-width="1.5"
           :style="{ opacity: segmentOpacity(item, segmentIndex) }"
         />

@@ -31,7 +31,7 @@ const textInputControlIds = inputControls
 const familyGroups: ComponentGroupDefinition[] = [
   group('site-layout', '网站布局与母版', 'SITE LAYOUT', '从内容排布、页面骨架到完整网站导航母版。', ['container', 'stack', 'cluster', 'grid', 'page-frame', 'breadcrumbs', 'site-navigation', 'site-header', 'site-shell']),
   group('actions', '操作按钮', 'ACTIONS', '执行主操作、快捷操作与组合命令。', ['button', 'split-button', 'icon-button', 'chevron-icon', 'theme-button', 'toggle', 'toggle-group']),
-  group('native-inputs', 'Input 独立控件', 'INPUT COMPONENTS', '每个原生 type 都由独立的 Dragon Liquid 控件固定封装。', inputControlIds),
+  group('native-inputs', 'Input 独立控件', 'INPUT COMPONENTS', '每个原生 type 都由独立的龍琉控件固定封装。', inputControlIds),
   group('text-entry', '文本录入', 'TEXT ENTRY', '输入、编辑和维护短文本或长文本。', ['textarea', 'editable', 'label', ...textInputControlIds]),
   group('structured-entry', '结构化录入', 'STRUCTURED ENTRY', '录入数字、验证码与多个标签值。', ['number-field', 'pin-input', 'tags-input']),
   group('single-choice', '单项选择', 'SINGLE CHOICE', '搜索、浏览并选择一个候选值。', ['select', 'choice-portal', 'path-picker', 'combobox', 'autocomplete', 'listbox', 'radio-group', 'segmented']),
