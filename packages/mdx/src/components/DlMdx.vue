@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useId, watch, type ComponentPublicInstance } from 'vue';
-import { DropdownMenuContent, DropdownMenuItem, DropdownMenuItemIndicator, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui';
+import { DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuItemIndicator, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuRoot, DropdownMenuSeparator, DropdownMenuTrigger } from 'reka-ui';
 import { tv } from 'tailwind-variants'
 import { applyDlMdxCommand, insertDlMdxSnippet, type DlMdxSelection } from './dl-mdx.commands'
 import {
@@ -41,7 +41,8 @@ import MdxDialog from './MdxDialog.vue'
 import MdxSplitPane from './MdxSplitPane.vue'
 import MdxEditor, { type DlMdxEditorDocumentLanguage } from './MdxEditor.vue'
 import MdxPreview from './MdxPreview.vue'
-import MdxPreviewLayout from './MdxPreviewLayout.vue';
+import MdxOutlineWorkspace from './MdxOutlineWorkspace.vue';
+import MdxRulerLayout from './MdxRulerLayout.vue';
 import MdxImage from './MdxImage.vue'
 import MdxRuntimeJsonTree from './MdxRuntimeJsonTree.vue'
 import { dlMdxTypographyStyle, parseDlMdxDocumentOptions, writeDlMdxDocumentOptions, type DlMdxDocumentTypography } from './dl-mdx-document-options';
@@ -102,6 +103,8 @@ const props = withDefaults(defineProps<{
   foldCode?: boolean
   showDocumentMenu?: boolean
   showPreviewOutline?: boolean;
+  showOutlinePane?: boolean;
+  showPreviewRuler?: boolean;
   density?: 'compact' | 'comfortable'
   bordered?: boolean
   optimizePreview?: boolean
@@ -149,6 +152,8 @@ const props = withDefaults(defineProps<{
   foldCode: true,
   showDocumentMenu: true,
   showPreviewOutline: false,
+  showOutlinePane: false,
+  showPreviewRuler: false,
   density: 'compact',
   bordered: true,
   optimizePreview: true,
@@ -207,8 +212,11 @@ const localMode = ref<DlMdxMode>(props.mode)
 const editorRef = ref<InstanceType<typeof MdxEditor>>()
 const previewRef = ref<InstanceType<typeof MdxPreview>>();
 const previewPane = ref<HTMLElement>();
-const outlineOpen = ref(false);
-const previewOutlineOpen = ref(true);
+const outlineOpen = defineModel<boolean>('outlineOpen', { default: true });
+const previewWidth = defineModel<number>('previewWidth', { default: 864 });
+const outlineDialogOpen = ref(false);
+const outlineWorkspace = ref<InstanceType<typeof MdxOutlineWorkspace>>();
+const outlineEnabled = computed(() => props.sourceLanguage === 'mdx' && (props.showOutlinePane || props.showPreviewOutline));
 const outlineCollapsed = ref(false);
 const codeFolding = useDlMdxFolding(props.foldCode);
 const { allCollapsed: defaultCodeCollapsed } = codeFolding;
@@ -440,6 +448,10 @@ const rootClass = computed(() => tv({
     density: { compact: 'dl-mdx--compact', comfortable: 'dl-mdx--comfortable' },
   },
 })({ mode: localMode.value, disabled: props.disabled, density: props.density }))
+const configuredPreviewWidth = computed(() => {
+  if (!props.showPreviewRuler) return undefined;
+  return `${previewWidth.value}px`;
+});
 const rootStyle = computed(() => {
   const typography = props.typography ?? storedDocument.value.options.typography;
   const documentStyle = dlMdxTypographyStyle(typography);
@@ -447,6 +459,7 @@ const rootStyle = computed(() => {
     ...documentStyle,
     '--dl-mdx-min-height': props.minHeight,
     '--dl-mdx-preview-max-height': props.maxPreviewHeight,
+    '--dl-mdx-preview-width': configuredPreviewWidth.value,
   };
 });
 
@@ -620,8 +633,12 @@ function openRuntimeEnvironment() {
 }
 
 function openOutline() {
+  if (outlineEnabled.value) {
+    outlineOpen.value = true;
+    return true;
+  }
   if (!canOpenOutline.value) return false;
-  outlineOpen.value = true;
+  outlineDialogOpen.value = true;
   return true;
 }
 
@@ -644,7 +661,8 @@ async function revealOutlineHeading(id: string) {
   const entry = headings.value.find((heading) => heading.id === id);
   if (!entry) return;
 
-  outlineOpen.value = false;
+  outlineDialogOpen.value = false;
+  outlineWorkspace.value?.closeCompactOutline();
   await nextTick();
   const synchronize = splitSyncEnabled.value && entry.sourceLine !== undefined;
   const found = previewRef.value?.revealHeading(id, !synchronize);
@@ -983,21 +1001,21 @@ function toggleTask(bodyLine: number) {
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
           <DropdownMenuContent class="dl-mdx__document-menu" align="end" :side-offset="6">
-            <DropdownMenuItem @select="openOutline">文档大纲</DropdownMenuItem>
+            <DropdownMenuItem v-if="!outlineEnabled" @select="openOutline">文档大纲</DropdownMenuItem>
             <DropdownMenuItem @select="expandAll">展开全部</DropdownMenuItem>
             <DropdownMenuItem @select="collapseAll">折叠全部</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenuPortal>
       </DropdownMenuRoot>
       <DropdownMenuRoot v-if="showModeSwitch">
-        <DropdownMenuTrigger class="dl-mdx__document-menu-trigger dl-mdx__mode-trigger" :aria-label="`编辑模式：${dlMdxModeLabels[localMode]}`">
-          {{ dlMdxModeLabels[localMode] }}
+        <DropdownMenuTrigger class="dl-mdx__document-menu-trigger dl-mdx__mode-trigger" :aria-label="`视图：${dlMdxModeLabels[localMode]}`">
+          视图 · {{ dlMdxModeLabels[localMode] }}
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
-          <DropdownMenuContent class="dl-mdx__document-menu" align="end" :side-offset="6" aria-label="编辑模式">
+          <DropdownMenuContent class="dl-mdx__document-menu" align="end" :side-offset="6" aria-label="视图">
             <DropdownMenuRadioGroup :model-value="localMode" @update:model-value="selectMode">
               <DropdownMenuRadioItem v-for="option in modeOptions" :key="option.value" :value="option.value">
                 {{ option.label }}
@@ -1008,12 +1026,21 @@ function toggleTask(bodyLine: number) {
                 </DropdownMenuItemIndicator>
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator v-if="outlineEnabled" class="dl-mdx__view-separator" />
+            <DropdownMenuCheckboxItem v-if="outlineEnabled" v-model="outlineOpen">
+              大纲
+              <DropdownMenuItemIndicator>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+                  <path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </DropdownMenuItemIndicator>
+            </DropdownMenuCheckboxItem>
           </DropdownMenuContent>
         </DropdownMenuPortal>
       </DropdownMenuRoot>
     </header>
 
-    <MdxDialog v-model:open="outlineOpen" title="文档大纲" description="按标题定位正文。">
+    <MdxDialog v-model:open="outlineDialogOpen" title="文档大纲" description="按标题定位正文。">
       <DlMdxOutline
         :items="headings"
         :initially-collapsed="outlineCollapsed"
@@ -1182,7 +1209,16 @@ function toggleTask(bodyLine: number) {
     <p v-if="showDocumentTabs && localMode !== 'preview' && scriptError" class="dl-mdx__companion-error" role="status">JSX · {{ scriptError }}</p>
     <p v-if="showDocumentTabs && localMode !== 'preview' && scssError" class="dl-mdx__companion-error" role="status">SCSS · {{ scssError }}</p>
 
-    <div class="dl-mdx__workspace">
+    <MdxOutlineWorkspace ref="outlineWorkspace" v-model:open="outlineOpen" :enabled="outlineEnabled">
+      <template #outline>
+        <DlMdxOutline
+          :items="headings"
+          :initially-collapsed="outlineCollapsed"
+          :has-code="hasCode"
+          @select="revealOutlineHeading"
+          @fold-all="setAllFolding"
+        />
+      </template>
       <MdxSplitPane
         v-if="localMode === 'split' && resizableSplit"
         class="dl-mdx__splitter"
@@ -1250,15 +1286,7 @@ function toggleTask(bodyLine: number) {
           </section>
         </template>
         <template #preview>
-          <MdxPreviewLayout
-            v-model:open="previewOutlineOpen"
-            :enabled="showPreviewOutline"
-            :items="headings"
-            :initially-collapsed="outlineCollapsed"
-            :has-code="hasCode"
-            @select="revealOutlineHeading"
-            @fold-all="setAllFolding"
-          >
+          <MdxRulerLayout v-model="previewWidth" :enabled="showPreviewRuler">
             <section ref="previewPane" class="dl-mdx__preview-pane" :aria-busy="parsing" @scroll.passive="splitSync.fromPreview">
               <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
               <MdxPreview
@@ -1281,96 +1309,92 @@ function toggleTask(bodyLine: number) {
                 @edit-request="setMode('edit')"
               />
             </section>
-          </MdxPreviewLayout>
+          </MdxRulerLayout>
         </template>
       </MdxSplitPane>
-      <section
+      <MdxRulerLayout
         v-if="localMode !== 'preview' && (localMode !== 'split' || !resizableSplit)"
-        class="dl-mdx__editor-pane"
-        :class="{ 'dl-mdx__editor-pane--companion': activeDocument !== 'mdx', 'dl-mdx__editor-pane--inline': inlinePreview && activeDocument === 'mdx' }"
-        :data-dl-mdx-scope="inlineScope"
-        :aria-label="sourcePaneLabel"
+        v-model="previewWidth"
+        :enabled="showPreviewRuler && inlinePreview !== undefined && activeDocument === 'mdx'"
       >
-        <MdxEditor
-          v-if="activeDocument === 'mdx'"
-          :key="sourceEditorKey"
-          ref="editorRef"
-          :model-value="localSource"
-          :placeholder="placeholder"
-          :readonly="readonly"
-          :disabled="disabled"
-          :line-wrapping="lineWrapping"
-          :fold-components="foldComponents && !inlinePreview"
-          :fold-code="defaultCodeCollapsed && !inlinePreview"
-          :inline-preview="inlinePreview"
-          :aria-label="`${ariaLabel}编辑器`"
-          :document-language="sourceLanguage"
-          :registry="activeRegistry"
-          :language-options="effectiveLanguageOptions"
-          :attachment-adapter="attachmentAdapter"
-          :html-paste="htmlPaste"
-          :rich-copy="richCopy"
-          @update:model-value="updateSource"
-          @selection-change="updateEditorSelection"
-          @command="execute"
-          @error="emit('error', $event)"
-          @html-paste="emit('html-paste', $event)"
-          @preview-request="setMode('preview')"
+        <section
+          class="dl-mdx__editor-pane"
+          :class="{ 'dl-mdx__editor-pane--companion': activeDocument !== 'mdx', 'dl-mdx__editor-pane--inline': inlinePreview && activeDocument === 'mdx' }"
+          :data-dl-mdx-scope="inlineScope"
+          :aria-label="sourcePaneLabel"
         >
-          <template #inline-block="{ blocks }">
-            <MdxPreview
-              :document="document"
-              :blocks="blocks"
-              :link-policy="policy"
-              :task-interactive="taskInteractive && canEdit && previewCurrent"
-              :lock-literal-bindings="lockLiteralBindings"
-              :empty-text="emptyText"
-              :component-slots="$slots"
-              :registry="activeRegistry"
-              :actions="props.actions"
-              :security-policy="injectedSecurityPolicy"
-              @toggle-task="toggleTask"
-              @error="emit('error', $event)"
-              @action="emit('action', $event)"
-            />
-          </template>
-        </MdxEditor>
-        <MdxEditor
-          v-else-if="activeDocument === 'script'"
-          :key="scriptLanguage"
-          :model-value="localScript"
-          placeholder="export function actionName(context) { }"
-          :readonly="readonly"
-          :disabled="disabled"
-          :line-wrapping="lineWrapping"
-          :aria-label="`${ariaLabel}脚本附加文档`"
-          :document-language="scriptLanguage"
-          @update:model-value="updateScript"
-          @error="emit('error', $event)"
-        />
-        <MdxEditor
-          v-else
-          :model-value="localStyle"
-          placeholder=".document-card { color: var(--dl-text); }"
-          :readonly="readonly"
-          :disabled="disabled"
-          :line-wrapping="lineWrapping"
-          :aria-label="`${ariaLabel}样式附加文档`"
-          :document-language="styleLanguage"
-          @update:model-value="updateStyle"
-          @error="emit('error', $event)"
-        />
-      </section>
-      <MdxPreviewLayout
-        v-if="localMode === 'preview' || (localMode === 'split' && !resizableSplit)"
-        v-model:open="previewOutlineOpen"
-        :enabled="showPreviewOutline"
-        :items="headings"
-        :initially-collapsed="outlineCollapsed"
-        :has-code="hasCode"
-        @select="revealOutlineHeading"
-        @fold-all="setAllFolding"
-      >
+          <MdxEditor
+            v-if="activeDocument === 'mdx'"
+            :key="sourceEditorKey"
+            ref="editorRef"
+            :model-value="localSource"
+            :placeholder="placeholder"
+            :readonly="readonly"
+            :disabled="disabled"
+            :line-wrapping="lineWrapping"
+            :fold-components="foldComponents && !inlinePreview"
+            :fold-code="defaultCodeCollapsed && !inlinePreview"
+            :inline-preview="inlinePreview"
+            :aria-label="`${ariaLabel}编辑器`"
+            :document-language="sourceLanguage"
+            :registry="activeRegistry"
+            :language-options="effectiveLanguageOptions"
+            :attachment-adapter="attachmentAdapter"
+            :html-paste="htmlPaste"
+            :rich-copy="richCopy"
+            @update:model-value="updateSource"
+            @selection-change="updateEditorSelection"
+            @command="execute"
+            @error="emit('error', $event)"
+            @html-paste="emit('html-paste', $event)"
+            @preview-request="setMode('preview')"
+          >
+            <template #inline-block="{ blocks }">
+              <MdxPreview
+                :document="document"
+                :blocks="blocks"
+                :link-policy="policy"
+                :task-interactive="taskInteractive && canEdit && previewCurrent"
+                :lock-literal-bindings="lockLiteralBindings"
+                :empty-text="emptyText"
+                :component-slots="$slots"
+                :registry="activeRegistry"
+                :actions="props.actions"
+                :security-policy="injectedSecurityPolicy"
+                @toggle-task="toggleTask"
+                @error="emit('error', $event)"
+                @action="emit('action', $event)"
+              />
+            </template>
+          </MdxEditor>
+          <MdxEditor
+            v-else-if="activeDocument === 'script'"
+            :key="scriptLanguage"
+            :model-value="localScript"
+            placeholder="export function actionName(context) { }"
+            :readonly="readonly"
+            :disabled="disabled"
+            :line-wrapping="lineWrapping"
+            :aria-label="`${ariaLabel}脚本附加文档`"
+            :document-language="scriptLanguage"
+            @update:model-value="updateScript"
+            @error="emit('error', $event)"
+          />
+          <MdxEditor
+            v-else
+            :model-value="localStyle"
+            placeholder=".document-card { color: var(--dl-text); }"
+            :readonly="readonly"
+            :disabled="disabled"
+            :line-wrapping="lineWrapping"
+            :aria-label="`${ariaLabel}样式附加文档`"
+            :document-language="styleLanguage"
+            @update:model-value="updateStyle"
+            @error="emit('error', $event)"
+          />
+        </section>
+      </MdxRulerLayout>
+      <MdxRulerLayout v-if="localMode === 'preview' || (localMode === 'split' && !resizableSplit)" v-model="previewWidth" :enabled="showPreviewRuler">
         <section class="dl-mdx__preview-pane" :aria-busy="parsing">
           <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
           <MdxPreview
@@ -1393,8 +1417,8 @@ function toggleTask(bodyLine: number) {
             @edit-request="setMode('edit')"
           />
         </section>
-      </MdxPreviewLayout>
-    </div>
+      </MdxRulerLayout>
+    </MdxOutlineWorkspace>
 
     <footer v-if="effectiveShowStatus" class="dl-mdx__status">
       <span :class="{ busy: parsing }"><i />{{ parsing ? '解析中' : '预览已同步' }}</span>

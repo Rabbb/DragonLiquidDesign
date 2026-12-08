@@ -274,7 +274,7 @@ describe('DlMdx', () => {
 
     await wrapper.setProps({ showModeSwitch: true });
     const trigger = wrapper.get('.dl-mdx__mode-trigger');
-    expect(trigger.attributes('aria-label')).toBe('编辑模式：预览');
+    expect(trigger.attributes('aria-label')).toBe('视图：预览');
     await trigger.trigger('keydown', { key: 'Enter' });
     const choices = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
     expect(choices.map((item) => item.textContent?.trim())).toEqual(['编辑', '预览', '分栏', '即时编辑']);

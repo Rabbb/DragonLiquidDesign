@@ -36,13 +36,13 @@
   font-size: 0.875rem;
 }
 
-.dl-mdx__document-menu :is([role='menuitem'], [role='menuitemradio']) {
+.dl-mdx__document-menu :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']) {
   padding: 0.45rem 0.65rem;
   border-radius: var(--dl-mdx-radius-sm);
   cursor: pointer;
 }
 
-.dl-mdx__document-menu [role='menuitemradio'],
+.dl-mdx__document-menu :is([role='menuitemradio'], [role='menuitemcheckbox']),
 .dl-mdx__document-menu-trigger.dl-mdx__mode-trigger {
   display: flex;
   align-items: center;
@@ -60,6 +60,12 @@
   outline: none;
   color: var(--dl-mdx-accent-text);
   background: var(--dl-mdx-accent-surface);
+}
+
+.dl-mdx__view-separator {
+  height: 1px;
+  margin-block: 0.25rem;
+  background: var(--dl-mdx-border);
 }
 
 .dl-mdx-outline {
@@ -152,25 +158,31 @@
   color: var(--dl-mdx-text-muted);
 }
 
-.dl-mdx__preview-layout {
-  container: dl-mdx-preview / inline-size;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+.dl-mdx__outline-workspace,
+.dl-mdx__outline-splitter {
   height: 100%;
   min-height: 0;
   min-width: 0;
 }
 
-.dl-mdx__preview-outline {
+.dl-mdx--split .dl-mdx__outline-workspace[data-docked='false'] {
+  overflow: auto;
+}
+
+.dl-mdx__outline-side {
+  min-width: 0;
+}
+
+.dl-mdx__outline-pane {
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-block-size: 0;
-  padding: 0.5rem;
-  border-inline-start: 1px solid var(--dl-mdx-border);
+  padding: 0.5rem 0.65rem;
   background: var(--dl-mdx-surface-solid);
 }
 
-.dl-mdx__preview-outline-bar {
+.dl-mdx__outline-pane-header {
   display: flex;
   flex: none;
   align-items: center;
@@ -180,36 +192,12 @@
   font-weight: 650;
 }
 
-.dl-mdx__preview-outline-list {
-  inline-size: clamp(9.5rem, 31cqi, 13rem);
+.dl-mdx__outline-pane-list {
   min-block-size: 0;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   padding-block: 0.5rem 0;
-}
-
-.dl-mdx__preview-outline .dl-mdx__outline-menu-trigger {
-  display: none;
-}
-
-.dl-mdx__outline-popover {
-  inline-size: min(17rem, calc(100vw - 1rem));
-  max-block-size: min(60dvh, var(--reka-popover-content-available-height, 100dvh));
-  padding: 0.5rem;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-
-@container dl-mdx-preview (max-width: 31rem) {
-  .dl-mdx__preview-outline-bar,
-  .dl-mdx__preview-outline-list {
-    display: none;
-  }
-
-  .dl-mdx__preview-outline .dl-mdx__outline-menu-trigger {
-    display: inline-grid;
-  }
 }
 
 @media screen {
@@ -220,8 +208,8 @@
 
 @media print {
   .dl-mdx__document-menu-trigger,
-  .dl-mdx__preview-outline,
-  .dl-mdx__outline-popover,
+  .dl-mdx__outline-side,
+  .dl-mdx__outline-splitter > .dl-mdx__split-handle,
   .dl-mdx__code-toggle {
     display: none !important;
   }

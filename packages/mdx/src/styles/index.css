@@ -2,6 +2,7 @@
 @import "./controls.css";
 @import "./document-typography.css";
 @import "./outline.css";
+@import "./ruler.css";
 
 .dl-mdx {
   position: relative;
@@ -295,7 +296,7 @@
 .dl-mdx__document {
   display: grid;
   align-content: start;
-  max-width: 54rem;
+  max-width: var(--dl-mdx-preview-width, 54rem);
   min-height: 100%;
   margin: 0 auto;
   padding: clamp(1.15rem, 3vw, 2.35rem);
