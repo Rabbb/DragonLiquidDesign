@@ -1,6 +1,50 @@
 import type * as CodeMirrorLanguage from '@codemirror/language';
 import type * as CodeMirrorView from '@codemirror/view';
 
+export function createDlMdxLineNumbers(view: typeof CodeMirrorView) {
+  class LineNumber extends view.GutterMarker {
+    constructor(readonly label: string, readonly lineHeight?: number) {
+      super();
+    }
+
+    eq(other: LineNumber) {
+      return this.label === other.label && this.lineHeight === other.lineHeight;
+    }
+
+    toDOM() {
+      const label = document.createElement('span');
+      label.textContent = this.label;
+      if (this.lineHeight !== undefined) {
+        const height = `${this.lineHeight}px`;
+        label.style.display = 'block';
+        label.style.lineHeight = height;
+        label.style.fontSize = `min(0.85em, ${height})`;
+      }
+      return label;
+    }
+  }
+
+  function makeSpacer(editor: CodeMirrorView.EditorView) {
+    const digits = String(editor.state.doc.lines).length;
+    const widest = '9'.repeat(digits);
+    return new LineNumber(widest);
+  }
+
+  return view.gutter({
+    class: 'cm-lineNumbers',
+    lineMarker(editor, block) {
+      const { number } = editor.state.doc.lineAt(block.from);
+      // Keep the number on the first visual row, including shortened blank lines.
+      const measuredHeight = Math.min(editor.defaultLineHeight, block.height);
+      const lineHeight = measuredHeight / editor.scaleY;
+      const label = String(number);
+      return new LineNumber(label, lineHeight);
+    },
+    initialSpacer: makeSpacer,
+    updateSpacer: (_spacer, update) => makeSpacer(update.view),
+  });
+}
+
 export function createDlMdxEditorTypography(
   language: typeof CodeMirrorLanguage,
   view: typeof CodeMirrorView,

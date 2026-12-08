@@ -5,7 +5,7 @@ import type { DlMdxSelection } from './dl-mdx.commands'
 import { DL_MDX_CLIPBOARD_TYPE, writeDlMdxClipboard } from './dl-mdx.clipboard'
 import { convertDlHtmlToMdx } from './dl-mdx.html'
 import { findDlMdxComponentFoldRangeAtLine, findDlMdxComponentFoldRanges } from './dl-mdx.folding'
-import { createDlMdxEditorTypography } from './dl-mdx-editor-typography';
+import { createDlMdxEditorTypography, createDlMdxLineNumbers } from './dl-mdx-editor-typography';
 import { analyzeDlMdx, completeDlMdx, hoverDlMdx, type DlMdxLanguageOptions } from './dl-mdx.language'
 import type { DlMdxRegistry } from './dl-mdx.registry'
 import type { DlMdxAttachmentAdapter, DlMdxHtmlPasteResult } from './dl-mdx.types'
@@ -360,7 +360,14 @@ onMounted(async () => {
       const inlineExtension = createInlinePreview(loadedState, loadedView, () => view);
       inlineExtensions.push(inlineExtension);
     } else {
-      gutterExtensions.push(loadedView.lineNumbers(), language.foldGutter({ markerDOM: createFoldMarker }));
+      if (props.documentLanguage === 'mdx') {
+        const lineNumbers = createDlMdxLineNumbers(loadedView);
+        gutterExtensions.push(lineNumbers);
+      } else {
+        gutterExtensions.push(loadedView.lineNumbers());
+      }
+      const foldGutter = language.foldGutter({ markerDOM: createFoldMarker });
+      gutterExtensions.push(foldGutter);
     }
 
     view = new loadedView.EditorView({

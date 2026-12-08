@@ -344,6 +344,10 @@ const activeRegistry = computed(() => {
   return merged
 })
 const showDocumentTabs = computed(() => props.showCompanionDocuments || props.scriptValue !== null || props.styleValue !== null)
+const documentTabsVisible = computed(() => {
+  if (props.embeddedDocumentOptions && localMode.value === 'preview') return false;
+  return showDocumentTabs.value;
+});
 const lightweightPreview = computed(() => props.optimizePreview && localMode.value === 'preview' && !showDocumentTabs.value)
 const effectiveShowToolbar = computed(() => props.showToolbar && (localMode.value !== 'preview' || props.showModeSwitch));
 const effectiveShowStatus = computed(() => props.showStatus && localMode.value !== 'preview')
@@ -912,7 +916,7 @@ function toggleTask(bodyLine: number) {
     :data-toolbar="effectiveShowToolbar ? 'true' : 'false'"
     :data-mode-switch="showModeSwitch ? 'true' : 'false'"
     :data-status="effectiveShowStatus ? 'true' : 'false'"
-    :data-documents="showDocumentTabs ? 'true' : 'false'"
+    :data-documents="documentTabsVisible"
     data-runtime="false"
     :data-bordered="effectiveBordered ? 'true' : 'false'"
     :data-lightweight-preview="lightweightPreview ? 'true' : 'false'"
@@ -1165,7 +1169,7 @@ function toggleTask(bodyLine: number) {
       </section>
     </Teleport>
 
-    <nav v-if="showDocumentTabs && (!embeddedDocumentOptions || localMode !== 'preview')" class="dl-mdx__document-tabs" aria-label="MarkdownX 文档工作区">
+    <nav v-if="documentTabsVisible" class="dl-mdx__document-tabs" aria-label="MarkdownX 文档工作区">
       <button type="button" :class="{ active: activeDocument === 'mdx' }" :aria-pressed="activeDocument === 'mdx'" @click="activeDocument = 'mdx'">MDX <small>STRUCTURE</small></button>
       <button type="button" :class="{ active: activeDocument === 'script' }" :aria-pressed="activeDocument === 'script'" @click="activeDocument = 'script'">{{ tabScriptLabel }} <small>FUNCTIONS</small></button>
       <button type="button" :class="{ active: activeDocument === 'style' }" :aria-pressed="activeDocument === 'style'" @click="activeDocument = 'style'">{{ tabStyleLabel }} <small>STYLES</small></button>
