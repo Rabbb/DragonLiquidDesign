@@ -41,6 +41,7 @@ import MdxDialog from './MdxDialog.vue'
 import MdxSplitPane from './MdxSplitPane.vue'
 import MdxEditor, { type DlMdxEditorDocumentLanguage } from './MdxEditor.vue'
 import MdxPreview from './MdxPreview.vue'
+import MdxPreviewLayout from './MdxPreviewLayout.vue';
 import MdxImage from './MdxImage.vue'
 import MdxRuntimeJsonTree from './MdxRuntimeJsonTree.vue'
 import { dlMdxTypographyStyle, parseDlMdxDocumentOptions, writeDlMdxDocumentOptions, type DlMdxDocumentTypography } from './dl-mdx-document-options';
@@ -100,6 +101,7 @@ const props = withDefaults(defineProps<{
   foldComponents?: boolean
   foldCode?: boolean
   showDocumentMenu?: boolean
+  showPreviewOutline?: boolean;
   density?: 'compact' | 'comfortable'
   bordered?: boolean
   optimizePreview?: boolean
@@ -146,6 +148,7 @@ const props = withDefaults(defineProps<{
   foldComponents: true,
   foldCode: true,
   showDocumentMenu: true,
+  showPreviewOutline: false,
   density: 'compact',
   bordered: true,
   optimizePreview: true,
@@ -205,6 +208,7 @@ const editorRef = ref<InstanceType<typeof MdxEditor>>()
 const previewRef = ref<InstanceType<typeof MdxPreview>>();
 const previewPane = ref<HTMLElement>();
 const outlineOpen = ref(false);
+const previewOutlineOpen = ref(true);
 const outlineCollapsed = ref(false);
 const codeFolding = useDlMdxFolding(props.foldCode);
 const { allCollapsed: defaultCodeCollapsed } = codeFolding;
@@ -1246,28 +1250,38 @@ function toggleTask(bodyLine: number) {
           </section>
         </template>
         <template #preview>
-          <section ref="previewPane" class="dl-mdx__preview-pane" :aria-busy="parsing" @scroll.passive="splitSync.fromPreview">
-            <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
-            <MdxPreview
-              ref="previewRef"
-              :data-dl-mdx-scope="scopedPreview"
-              :document="document"
-              :link-policy="policy"
-              :task-interactive="taskInteractive && canEdit"
-              :lock-literal-bindings="lockLiteralBindings"
-              :empty-text="emptyText"
-              :ariaLabel="`${ariaLabel}预览`"
-              :component-slots="$slots"
-              :registry="activeRegistry"
-              :actions="props.actions"
-              :security-policy="injectedSecurityPolicy"
-              :editable="previewEditable && canEdit"
-              @toggle-task="toggleTask"
-              @error="emit('error', $event)"
-              @action="emit('action', $event)"
-              @edit-request="setMode('edit')"
-            />
-          </section>
+          <MdxPreviewLayout
+            v-model:open="previewOutlineOpen"
+            :enabled="showPreviewOutline"
+            :items="headings"
+            :initially-collapsed="outlineCollapsed"
+            :has-code="hasCode"
+            @select="revealOutlineHeading"
+            @fold-all="setAllFolding"
+          >
+            <section ref="previewPane" class="dl-mdx__preview-pane" :aria-busy="parsing" @scroll.passive="splitSync.fromPreview">
+              <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
+              <MdxPreview
+                ref="previewRef"
+                :data-dl-mdx-scope="scopedPreview"
+                :document="document"
+                :link-policy="policy"
+                :task-interactive="taskInteractive && canEdit"
+                :lock-literal-bindings="lockLiteralBindings"
+                :empty-text="emptyText"
+                :ariaLabel="`${ariaLabel}预览`"
+                :component-slots="$slots"
+                :registry="activeRegistry"
+                :actions="props.actions"
+                :security-policy="injectedSecurityPolicy"
+                :editable="previewEditable && canEdit"
+                @toggle-task="toggleTask"
+                @error="emit('error', $event)"
+                @action="emit('action', $event)"
+                @edit-request="setMode('edit')"
+              />
+            </section>
+          </MdxPreviewLayout>
         </template>
       </MdxSplitPane>
       <section
@@ -1347,28 +1361,39 @@ function toggleTask(bodyLine: number) {
           @error="emit('error', $event)"
         />
       </section>
-      <section v-if="localMode === 'preview' || (localMode === 'split' && !resizableSplit)" class="dl-mdx__preview-pane" :aria-busy="parsing">
-        <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
-        <MdxPreview
-          ref="previewRef"
-          :data-dl-mdx-scope="scopedPreview"
-          :document="document"
-          :link-policy="policy"
-          :task-interactive="taskInteractive && canEdit"
-          :lock-literal-bindings="lockLiteralBindings"
-          :empty-text="emptyText"
-          :ariaLabel="`${ariaLabel}预览`"
-          :component-slots="$slots"
-          :registry="activeRegistry"
-          :actions="props.actions"
-          :security-policy="injectedSecurityPolicy"
-          :editable="previewEditable && canEdit"
-          @toggle-task="toggleTask"
-          @error="emit('error', $event)"
-          @action="emit('action', $event)"
-          @edit-request="setMode('edit')"
-        />
-      </section>
+      <MdxPreviewLayout
+        v-if="localMode === 'preview' || (localMode === 'split' && !resizableSplit)"
+        v-model:open="previewOutlineOpen"
+        :enabled="showPreviewOutline"
+        :items="headings"
+        :initially-collapsed="outlineCollapsed"
+        :has-code="hasCode"
+        @select="revealOutlineHeading"
+        @fold-all="setAllFolding"
+      >
+        <section class="dl-mdx__preview-pane" :aria-busy="parsing">
+          <div v-if="parsing" class="dl-mdx__parsing"><i />正在更新预览</div>
+          <MdxPreview
+            ref="previewRef"
+            :data-dl-mdx-scope="scopedPreview"
+            :document="document"
+            :link-policy="policy"
+            :task-interactive="taskInteractive && canEdit"
+            :lock-literal-bindings="lockLiteralBindings"
+            :empty-text="emptyText"
+            :ariaLabel="`${ariaLabel}预览`"
+            :component-slots="$slots"
+            :registry="activeRegistry"
+            :actions="props.actions"
+            :security-policy="injectedSecurityPolicy"
+            :editable="previewEditable && canEdit"
+            @toggle-task="toggleTask"
+            @error="emit('error', $event)"
+            @action="emit('action', $event)"
+            @edit-request="setMode('edit')"
+          />
+        </section>
+      </MdxPreviewLayout>
     </div>
 
     <footer v-if="effectiveShowStatus" class="dl-mdx__status">
