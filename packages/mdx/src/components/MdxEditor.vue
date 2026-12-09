@@ -630,7 +630,8 @@ defineExpose({ getSelection, getCursorLine, getViewportPosition, replaceDocument
     :class="{ 'is-disabled': disabled, 'dl-mdx__editor-host--text': documentLanguage === 'mdx' }"
   >
     <Teleport v-for="[target, widget] in inlineWidgets" :key="widget.key" :to="target">
-      <slot name="inline-block" :blocks="widget.blocks" />
+      <slot v-if="widget.table" name="inline-table" :editor="widget.table" />
+      <slot v-else name="inline-block" :blocks="widget.blocks" />
     </Teleport>
   </div>
 </template>

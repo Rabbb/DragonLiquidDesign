@@ -96,18 +96,21 @@ export function parseDlMdxInline(source: string): DlMdxInlineToken[] {
   return inlineHtmlTag.test(source) ? parseHtmlInline(source) ?? parseMarkdownInline(source) : parseMarkdownInline(source)
 }
 
-function splitTableRow(line: string): string[] {
-  const trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '')
+export function splitTableRow(line: string, preserveEscapes = false): string[] {
+  const trimmed = line.trim().replace(/^\|/, '')
   const cells: string[] = []
   let current = ''
   let escaped = false
-  for (const character of trimmed) {
+  for (let index = 0; index < trimmed.length; index++) {
+    const character = trimmed[index];
     if (escaped) {
       current += character
       escaped = false
     } else if (character === '\\') {
       escaped = true
+      if (preserveEscapes) current += character;
     } else if (character === '|') {
+      if (index === trimmed.length - 1) break;
       cells.push(current.trim())
       current = ''
     } else current += character

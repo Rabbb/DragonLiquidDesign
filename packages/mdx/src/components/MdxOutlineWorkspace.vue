@@ -4,7 +4,7 @@ import { SplitterGroup, SplitterPanel, SplitterResizeHandle } from 'reka-ui';
 import MdxDialog from './MdxDialog.vue';
 import { dlMdxOutlineWidth } from './dl-mdx-view-settings';
 
-const props = defineProps<{ enabled: boolean; compactActive: boolean }>();
+const props = defineProps<{ enabled: boolean; available: boolean; compactActive: boolean }>();
 const open = defineModel<boolean>('open', { required: true });
 const compactOpen = defineModel<boolean>('compactOpen', { required: true });
 const width = defineModel<number>('width', { required: true });
@@ -13,14 +13,14 @@ const container = ref<HTMLElement>();
 const outline = ref<InstanceType<typeof SplitterPanel>>();
 const workspaceWidth = ref(0);
 const docked = computed(() => workspaceWidth.value >= 620);
-const dockedOpen = computed(() => docked.value && open.value);
+const dockedOpen = computed(() => props.available && docked.value && open.value);
 const compactDialog = computed({
-  get: () => props.compactActive && compactOpen.value,
+  get: () => props.available && props.compactActive && compactOpen.value,
   set: (value) => { compactOpen.value = value; },
 });
 const visible = computed(() => {
   if (!props.enabled || !workspaceWidth.value) return false;
-  if (docked.value) return open.value;
+  if (docked.value) return dockedOpen.value;
   return compactDialog.value;
 });
 
@@ -52,7 +52,7 @@ function closeCompactOutline() {
 }
 
 function onCollapse() {
-  if (docked.value) open.value = false;
+  if (docked.value && props.available) open.value = false;
 }
 
 function recordWidth() {
@@ -76,7 +76,7 @@ defineExpose({ closeCompactOutline, setVisible, visible });
 </script>
 
 <template>
-  <div v-if="enabled" ref="container" class="dl-mdx__outline-workspace" :data-docked="docked">
+  <div v-if="enabled" ref="container" class="dl-mdx__outline-workspace" :data-docked="docked" :data-outline-open="dockedOpen">
     <SplitterGroup direction="horizontal" :keyboard-resize-by="2" class="dl-mdx__outline-splitter">
       <SplitterPanel :order="0" :min-size="40" class="dl-mdx__workspace">
         <slot />
@@ -85,6 +85,7 @@ defineExpose({ closeCompactOutline, setVisible, visible });
         <span />
       </SplitterResizeHandle>
       <SplitterPanel
+        v-show="dockedOpen"
         ref="outline"
         :order="1"
         size-unit="px"

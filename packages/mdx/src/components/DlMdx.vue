@@ -46,6 +46,7 @@ import MdxRulerLayout from './MdxRulerLayout.vue';
 import DlMdxViewMenu from './DlMdxViewMenu.vue';
 import { dlMdxOutlineWidth, dlMdxPreviewWidth, type DlMdxRulerMode } from './dl-mdx-view-settings';
 import MdxImage from './MdxImage.vue'
+import MdxInlineTable from './MdxInlineTable.vue';
 import MdxRuntimeJsonTree from './MdxRuntimeJsonTree.vue'
 import { dlMdxTypographyStyle, parseDlMdxDocumentOptions, writeDlMdxDocumentOptions, type DlMdxDocumentTypography } from './dl-mdx-document-options';
 import { useDlMdxScss } from './useDlMdxScss';
@@ -1222,6 +1223,7 @@ function toggleTask(bodyLine: number) {
       v-model:compact-open="compactOutlineOpen"
       v-model:width="outlineWidth"
       :enabled="outlineEnabled"
+      :available="canOpenOutline"
       :compact-active="outlineDialogActive"
     >
       <template #outline>
@@ -1365,6 +1367,9 @@ function toggleTask(bodyLine: number) {
             @html-paste="emit('html-paste', $event)"
             @preview-request="setMode('preview')"
           >
+            <template #inline-table="{ editor }">
+              <MdxInlineTable :editor="editor" :link-policy="policy" :security-policy="injectedSecurityPolicy" />
+            </template>
             <template #inline-block="{ blocks }">
               <MdxPreview
                 :document="document"
