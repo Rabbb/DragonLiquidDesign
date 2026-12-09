@@ -4,6 +4,7 @@ import { DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuP
 import { useDlPopoverLayer } from '../composables/useDlLayer'
 import { useDlHoverValue } from '../composables/useDlHoverValue'
 import type { DlMenuItem } from './primitive.types'
+import DlMenuBranch from './DlMenuBranch.vue';
 
 const props = withDefaults(defineProps<{
   open?: boolean
@@ -34,6 +35,7 @@ function select(value: string) { emit('select', value); hover.clear() }
         <DropdownMenuLabel v-if="label" class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[var(--dl-text-faint)]">{{ label }}</DropdownMenuLabel>
         <template v-for="item in items" :key="item.value">
           <DropdownMenuSeparator v-if="item.separator" class="my-1 h-px bg-[var(--dl-border)]" />
+          <DlMenuBranch v-else-if="item.children?.length" :item="item" kind="dropdown" @select="select" />
           <DropdownMenuItem v-else :disabled="item.disabled" class="flex min-h-9 cursor-default items-center justify-between gap-4 rounded-xl px-3 outline-none data-[disabled]:opacity-40 data-[highlighted]:bg-[var(--dl-surface-hover)] data-[highlighted]:text-[var(--dl-accent-text)]" @pointermove="hover.pointer($event, item.value)" @pointerleave="hover.leave(item.value)" @focus="hover.set(item.value)" @blur="hover.leave(item.value)" @select="select(item.value)">
             <slot name="item" :item="item">{{ item.label }}</slot><kbd v-if="item.shortcut" class="text-[10px] text-[var(--dl-text-faint)]">{{ item.shortcut }}</kbd>
           </DropdownMenuItem>

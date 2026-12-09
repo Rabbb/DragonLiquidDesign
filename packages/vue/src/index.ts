@@ -140,3 +140,6 @@ export type { DlCalendarDay, DlCalendarItem } from './components/calendar.types'
 export type { DlDialogDimensions, DlDialogDock, DlDialogPosition } from './components/dialog.types'
 export { DlOverlaySide, type DlOverlayBaseSide, type DlPopoverTone, type DlSize, type DlTone } from './types'
 export type { ColorChannel, ColorSpace, DateRange, DateValue, TimeValue } from 'reka-ui'
+export { default as DlWorkspaceGrid } from './components/DlWorkspaceGrid.vue';
+export type { DlWorkspaceGridLayout } from './components/workspace-grid-tracks';
+export { default as DlWatermark } from './components/DlWatermark.vue';

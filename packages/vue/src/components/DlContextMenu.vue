@@ -2,6 +2,7 @@
 import { ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRoot, ContextMenuSeparator, ContextMenuTrigger } from 'reka-ui'
 import { useDlPopoverLayer } from '../composables/useDlLayer'
 import type { DlMenuItem } from './primitive.types'
+import DlMenuBranch from './DlMenuBranch.vue';
 
 const props = withDefaults(defineProps<{ items: DlMenuItem[]; label?: string; modal?: boolean; zIndex?: number }>(), { label: undefined, modal: true, zIndex: undefined })
 const emit = defineEmits<{ select: [value: string] }>()
@@ -29,6 +30,7 @@ function handleTriggerKeydown(event: KeyboardEvent) {
         <ContextMenuLabel v-if="label" class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[var(--dl-text-faint)]">{{ label }}</ContextMenuLabel>
         <template v-for="item in items" :key="item.value">
           <ContextMenuSeparator v-if="item.separator" class="my-1 h-px bg-[var(--dl-border)]" />
+          <DlMenuBranch v-else-if="item.children?.length" :item="item" kind="context" @select="emit('select', $event)" />
           <ContextMenuItem v-else :disabled="item.disabled" class="flex min-h-9 cursor-default items-center justify-between gap-4 rounded-xl px-3 outline-none data-[disabled]:opacity-40 data-[highlighted]:bg-[var(--dl-surface-hover)] data-[highlighted]:text-[var(--dl-accent-text)]" @select="emit('select', item.value)">
             <slot name="item" :item="item">{{ item.label }}</slot><kbd v-if="item.shortcut" class="text-[10px] text-[var(--dl-text-faint)]">{{ item.shortcut }}</kbd>
           </ContextMenuItem>
